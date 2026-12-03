@@ -37,8 +37,6 @@ class AnilistClient {
   final String Function() _tokenProvider;
   int _rateLimitResetEpoch = 0;
 
-  /// AniList reports its sliding window in `x-ratelimit-*` headers. Reads are
-  /// spread over that window so a launch burst cannot burn the budget at once.
   int _remaining = -1;
   int _windowReset = 0;
 
@@ -91,7 +89,6 @@ class AnilistClient {
     if (_remaining <= 0 && left > 0) {
       gap = Duration(seconds: left);
     } else if (_remaining > 0 && left > 0) {
-      // Keep two requests in reserve so a small miscount never trips a 429.
       final budget = _remaining > 2 ? _remaining - 2 : 1;
       gap = Duration(milliseconds: left * 1100 ~/ budget);
     } else {
@@ -100,8 +97,6 @@ class AnilistClient {
     return since >= gap ? Duration.zero : gap - since;
   }
 
-  /// Reserves the next start time; concurrent callers queue behind each other
-  /// while still allowing requests to overlap in flight.
   Future<void> _pace() {
     final turn = _paceTail;
     final done = Completer<void>();
@@ -117,11 +112,20 @@ class AnilistClient {
     });
   }
 
+  static String? _header(Map<String, List<String>> headers, String name) {
+    for (final e in headers.entries) {
+      if (e.key.toLowerCase() == name && e.value.isNotEmpty) {
+        return e.value.first;
+      }
+    }
+    return null;
+  }
+
   void _noteRateLimit(NetworkResponse<dynamic> res) {
     final remaining = int.tryParse(
-      res.headers['x-ratelimit-remaining']?.first ?? '',
+      _header(res.headers, 'x-ratelimit-remaining') ?? '',
     );
-    final reset = int.tryParse(res.headers['x-ratelimit-reset']?.first ?? '');
+    final reset = int.tryParse(_header(res.headers, 'x-ratelimit-reset') ?? '');
     if (remaining != null) _remaining = remaining;
     if (reset != null) _windowReset = reset;
   }
@@ -152,11 +156,14 @@ class AnilistClient {
     Map<String, dynamic> variables,
     bool useToken,
   ) async {
+    final write = gql.trimLeft().startsWith('mutation');
     await _acquire();
     try {
       for (var attempt = 0; ; attempt++) {
         await _waitForWindow();
-        await _pace();
+        if (!write) {
+          await _pace();
+        }
         final nowSec = DateTime.now().millisecondsSinceEpoch ~/ 1000;
         final res = await _network.post(
           _endpoint,

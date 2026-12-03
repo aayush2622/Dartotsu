@@ -8,7 +8,6 @@ import '../../Utils/Extensions/Responsive.dart';
 import '../../Widgets/Components/AppControls.dart';
 import '../../Widgets/Components/CustomBottomDialog.dart';
 
-/// Minimum-score filter shared by the home, anime and manga feeds.
 class RatingFilterButton extends StatelessWidget {
   const RatingFilterButton({super.key});
 

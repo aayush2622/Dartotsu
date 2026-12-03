@@ -75,7 +75,7 @@ class ScreenWidgetListState extends ScreenState {
     ratingSub = onChange(PrefName.feedMinRating.rx, (v) {
       if (v == minRating) return;
       minRating = v;
-      if (mounted) compose(current.toList());
+      if (mounted && order.isNotEmpty) compose(current.toList());
     });
 
     final key = cacheId;
@@ -161,13 +161,15 @@ class ScreenWidgetListState extends ScreenState {
     current.value = painted;
   }
 
-  /// Titles without a known score stay visible; only scores below [minRating]
-  /// are dropped, so unrated local entries are never hidden.
   List<Media> _rated(List<Media> media) {
     if (minRating <= 0) return media;
     return [
       for (final m in media)
-        if (m.meanScore == null || m.meanScore! >= minRating) m,
+        if (m.userStatus != null ||
+            m.isLocal ||
+            m.meanScore == null ||
+            m.meanScore! >= minRating)
+          m,
     ];
   }
 

@@ -179,8 +179,6 @@ class ResumeStore {
   static const _verifiedKey = 'resumeVerified';
   static Map<String, DateTime>? _stamps;
 
-  /// Verification times survive launches, so reopening the app inside the
-  /// 15-minute window costs no AniList requests.
   static Map<String, DateTime> get _verified {
     final cached = _stamps;
     if (cached != null) return cached;
