@@ -9,6 +9,7 @@ import '../../Logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../Core/Preferences/PrefManager.dart';
 import '../../Core/Services/Model/Media.dart';
 import '../../Core/Services/Screens/ServiceScreens.dart';
 import '../../Core/Services/SectionCache.dart';
@@ -71,6 +72,11 @@ class ScreenWidgetListState extends ScreenState {
         dirty = true;
       }
     });
+    ratingSub = onChange(PrefName.feedMinRating.rx, (v) {
+      if (v == minRating) return;
+      minRating = v;
+      if (mounted) compose(current.toList());
+    });
 
     final key = cacheId;
     if (key != null) {
@@ -99,6 +105,7 @@ class ScreenWidgetListState extends ScreenState {
     cacheTimer?.cancel();
     reloadSub?.cancel();
     signalSub?.dispose();
+    ratingSub?.dispose();
     scroll.dispose();
   }
 
@@ -123,6 +130,8 @@ class ScreenWidgetListState extends ScreenState {
 
   StreamSubscription<Object?>? reloadSub;
   Disposer? signalSub;
+  Disposer? ratingSub;
+  int minRating = PrefName.feedMinRating.value;
   bool refreshing = false;
   bool queued = false;
   final loaded = false.live;
@@ -141,9 +150,24 @@ class ScreenWidgetListState extends ScreenState {
     for (final title in cached.keys) {
       types[title] = sectionTypeOf?.call(title) ?? SectionLayout.shelf;
     }
-    current.value = [
-      for (final e in cached.entries)
-        ScreenWidget.media(e.key, e.value, sectionType: typeFor(e.key)),
+    final painted = <ScreenWidget>[];
+    for (final e in cached.entries) {
+      final media = _rated(e.value);
+      if (media.isEmpty) continue;
+      painted.add(
+        ScreenWidget.media(e.key, media, sectionType: typeFor(e.key)),
+      );
+    }
+    current.value = painted;
+  }
+
+  /// Titles without a known score stay visible; only scores below [minRating]
+  /// are dropped, so unrated local entries are never hidden.
+  List<Media> _rated(List<Media> media) {
+    if (minRating <= 0) return media;
+    return [
+      for (final m in media)
+        if (m.meanScore == null || m.meanScore! >= minRating) m,
     ];
   }
 
@@ -268,15 +292,18 @@ class ScreenWidgetListState extends ScreenState {
   }
 
   void compose(List<ScreenWidget> latest) {
+    final sections = <ScreenWidget>[];
+    for (final title in order) {
+      final media = _rated(mediaByTitle[title]!);
+      if (media.isEmpty) continue;
+      sections.add(
+        ScreenWidget.media(title, media, sectionType: typeFor(title)),
+      );
+    }
     current.value = [
       for (final item in latest)
         if (!item.isMedia) item,
-      for (final title in order)
-        ScreenWidget.media(
-          title,
-          mediaByTitle[title]!,
-          sectionType: typeFor(title),
-        ),
+      ...sections,
     ];
   }
 
@@ -364,7 +391,9 @@ class ScreenWidgetListState extends ScreenState {
     try {
       final picked = chips.firstWhere((c) => c.id == id);
       final media = await onChip(picked);
-      if (chip.value == id) chipMedia.value = media;
+      if (chip.value == id) {
+        chipMedia.value = media == null ? null : _rated(media);
+      }
     } catch (e, st) {
       logError('ScreenWidgetListState', e, st);
       if (chip.value == id) chipMedia.value = null;

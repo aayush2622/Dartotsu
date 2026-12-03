@@ -37,14 +37,23 @@ class AnilistClient {
   final String Function() _tokenProvider;
   int _rateLimitResetEpoch = 0;
 
+  /// AniList reports its sliding window in `x-ratelimit-*` headers. Reads are
+  /// spread over that window so a launch burst cannot burn the budget at once.
+  int _remaining = -1;
+  int _windowReset = 0;
+
   AnilistClient(this._tokenProvider);
 
   NetworkManager get _network => find();
 
   static const _slots = 6;
   static const _maxWait = 70;
+  static const _minGap = Duration(milliseconds: 700);
   int _active = 0;
   final _queue = Queue<Completer<void>>();
+
+  DateTime _lastStart = DateTime.fromMillisecondsSinceEpoch(0);
+  Future<void> _paceTail = Future<void>.value();
 
   Future<void> _acquire() async {
     if (_active < _slots) {
@@ -72,6 +81,49 @@ class AnilistClient {
       throw AnilistException('Rate limited, wait ${left}s');
     }
     await Future<void>.delayed(Duration(seconds: left));
+  }
+
+  Duration _gap() {
+    final now = DateTime.now();
+    final left = _windowReset - now.millisecondsSinceEpoch ~/ 1000;
+    final since = now.difference(_lastStart);
+    final Duration gap;
+    if (_remaining <= 0 && left > 0) {
+      gap = Duration(seconds: left);
+    } else if (_remaining > 0 && left > 0) {
+      // Keep two requests in reserve so a small miscount never trips a 429.
+      final budget = _remaining > 2 ? _remaining - 2 : 1;
+      gap = Duration(milliseconds: left * 1100 ~/ budget);
+    } else {
+      gap = _minGap;
+    }
+    return since >= gap ? Duration.zero : gap - since;
+  }
+
+  /// Reserves the next start time; concurrent callers queue behind each other
+  /// while still allowing requests to overlap in flight.
+  Future<void> _pace() {
+    final turn = _paceTail;
+    final done = Completer<void>();
+    _paceTail = done.future;
+    return turn.then((_) async {
+      try {
+        final gap = _gap();
+        if (gap > Duration.zero) await Future<void>.delayed(gap);
+        _lastStart = DateTime.now();
+      } finally {
+        done.complete();
+      }
+    });
+  }
+
+  void _noteRateLimit(NetworkResponse<dynamic> res) {
+    final remaining = int.tryParse(
+      res.headers['x-ratelimit-remaining']?.first ?? '',
+    );
+    final reset = int.tryParse(res.headers['x-ratelimit-reset']?.first ?? '');
+    if (remaining != null) _remaining = remaining;
+    if (reset != null) _windowReset = reset;
   }
 
   Map<String, String> _headers(bool useToken) {
@@ -104,6 +156,7 @@ class AnilistClient {
     try {
       for (var attempt = 0; ; attempt++) {
         await _waitForWindow();
+        await _pace();
         final nowSec = DateTime.now().millisecondsSinceEpoch ~/ 1000;
         final res = await _network.post(
           _endpoint,
@@ -111,6 +164,7 @@ class AnilistClient {
           data: {'query': gql.trim(), 'variables': variables},
           decodeJson: false,
         );
+        _noteRateLimit(res);
         if (!_handle429(res, nowSec)) return res.data as String;
         if (attempt >= 2) {
           throw AnilistException('Rate limited, try again shortly');

@@ -324,6 +324,9 @@ class PrefName {
     1.0,
     PrefLocation.COMMON,
   );
+
+  /// Minimum AniList score (0–100) shown on the home / anime / manga feeds.
+  static const feedMinRating = Pref('feedMinRating', 0, PrefLocation.COMMON);
   static const useDifferentCacheManager = Pref(
     'useDifferentCacheManager',
     false,
