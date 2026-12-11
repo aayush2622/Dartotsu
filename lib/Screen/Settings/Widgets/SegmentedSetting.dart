@@ -12,6 +12,7 @@ Setting segmentedSetting<T>({
   required T value,
   required List<AppSegment<T>> segments,
   required ValueChanged<T> onChanged,
+  bool stacked = false,
 }) {
   final values = [for (final s in segments) s.value];
 
@@ -37,33 +38,33 @@ Setting segmentedSetting<T>({
       children: [
         SizedBox(
           width: double.infinity,
-          child: Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            runSpacing: 10,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(icon, size: 22, color: context.colorScheme.primary),
-                  const SizedBox(width: 20),
-                  Text(
-                    label,
-                    style: context.textTheme.bodyLarge?.copyWith(
-                      fontWeight: FontWeight.w600,
+          child: stacked
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _segmentLabel(context, icon, label),
+                    const SizedBox(height: 10),
+                    AppSegmented<T>(
+                      value: value,
+                      onChanged: onChanged,
+                      segments: segments,
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                ],
-              ),
-              AppSegmented<T>(
-                wrap: true,
-                value: value,
-                onChanged: onChanged,
-                segments: segments,
-              ),
-            ],
-          ),
+                  ],
+                )
+              : Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  runSpacing: 10,
+                  children: [
+                    _segmentLabel(context, icon, label),
+                    AppSegmented<T>(
+                      wrap: true,
+                      value: value,
+                      onChanged: onChanged,
+                      segments: segments,
+                    ),
+                  ],
+                ),
         ),
         if (description != null) ...[
           const SizedBox(height: 8),
@@ -81,3 +82,16 @@ Setting segmentedSetting<T>({
     ),
   );
 }
+
+Widget _segmentLabel(BuildContext context, IconData icon, String label) => Row(
+  mainAxisSize: MainAxisSize.min,
+  children: [
+    Icon(icon, size: 22, color: context.colorScheme.primary),
+    const SizedBox(width: 20),
+    Text(
+      label,
+      style: context.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+    ),
+    const SizedBox(width: 12),
+  ],
+);

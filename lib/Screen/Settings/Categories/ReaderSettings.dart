@@ -7,7 +7,9 @@ import '../../../Core/ThemeManager/LanguageSwitcher.dart';
 import '../../../Model/Setting.dart';
 import '../../../Core/ThemeManager/language.dart';
 import '../../../Widgets/Components/AlertDialogBuilder.dart';
+import '../../../Widgets/Components/AppControls.dart';
 import '../../../Widgets/Components/ChoiceSheet.dart';
+import '../Widgets/SegmentedSetting.dart';
 import '../Widgets/SettingRows.dart';
 import '../Widgets/SettingsGroup.dart';
 
@@ -73,6 +75,42 @@ String novelThemeLabel(String id) => switch (id) {
   'black' => getString.novelThemeBlack,
   _ => getString.novelThemeApp,
 };
+
+List<AppSegment<String>> novelAlignSegments(TextDirection direction) {
+  final rtl = direction == TextDirection.rtl;
+  final left = getString.novelAlignLeft;
+  final right = getString.novelAlignRight;
+  return [
+    AppSegment(
+      'start',
+      icon: rtl
+          ? Icons.format_align_right_rounded
+          : Icons.format_align_left_rounded,
+      iconSize: 20,
+      tooltip: rtl ? right : left,
+    ),
+    AppSegment(
+      'center',
+      icon: Icons.format_align_center_rounded,
+      iconSize: 20,
+      tooltip: getString.novelAlignCenter,
+    ),
+    AppSegment(
+      'justify',
+      icon: Icons.format_align_justify_rounded,
+      iconSize: 20,
+      tooltip: getString.novelAlignJustify,
+    ),
+    AppSegment(
+      'end',
+      icon: rtl
+          ? Icons.format_align_left_rounded
+          : Icons.format_align_right_rounded,
+      iconSize: 20,
+      tooltip: rtl ? left : right,
+    ),
+  ];
+}
 
 List<Setting> mangaReaderRows(
   BuildContext context, {
@@ -315,6 +353,18 @@ List<Setting> novelReaderRows(
       30,
       (v) => update((x) => x.novelLineHeight = v / 10),
     ),
+    segmentedSetting<String>(
+      name: getString.novelAlign,
+      description: getString.novelAlignDesc,
+      icon: Directionality.of(context) == TextDirection.rtl
+          ? Icons.format_align_right_rounded
+          : Icons.format_align_left_rounded,
+      label: getString.novelAlign,
+      value: s.novelAlign,
+      stacked: true,
+      onChanged: (v) => update((x) => x.novelAlign = v),
+      segments: novelAlignSegments(Directionality.of(context)),
+    ),
     sliderSetting(
       getString.novelParagraph,
       '${s.novelParagraph}',
@@ -350,13 +400,6 @@ List<Setting> novelReaderRows(
       values: novelThemes,
       label: novelThemeLabel,
       onPick: (v) => update((x) => x.novelTheme = v),
-    ),
-    switchSetting(
-      getString.novelJustify,
-      getString.novelJustifyDesc,
-      Icons.format_align_justify_rounded,
-      s.novelJustify,
-      (v) => update((x) => x.novelJustify = v),
     ),
     switchSetting(
       getString.novelIndent,
