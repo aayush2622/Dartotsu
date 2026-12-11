@@ -230,7 +230,7 @@ class _NovelScreenState extends State<NovelScreen>
         ),
         itemCount: blocks.length + 2,
         itemBuilder: (context, i) {
-          if (i == 0) return _heading(context, base);
+          if (i == 0) return _heading(context, base, s);
           if (i == blocks.length + 1) return _end(context);
           final at = i - 1;
           final key = state.blockKeys.putIfAbsent(at, GlobalKey.new);
@@ -246,7 +246,7 @@ class _NovelScreenState extends State<NovelScreen>
                   blocks[at] is NovelParagraph;
               final block = bilingual
                   ? Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         _block(
                           context,
@@ -519,32 +519,40 @@ class _NovelScreenState extends State<NovelScreen>
     final prefix = start == 0 && p.heading == 0 && s.novelIndent
         ? novelIndent
         : '';
-    return Text.rich(
-      TextSpan(
-        style: style,
-        children: buildSpans(
-          p.text,
-          style,
-          _marks(context, block),
-          from: start,
-          to: end,
-          prefix: prefix,
+    return SizedBox(
+      width: double.infinity,
+      child: Text.rich(
+        TextSpan(
+          style: style,
+          children: buildSpans(
+            p.text,
+            style,
+            _marks(context, block),
+            from: start,
+            to: end,
+            prefix: prefix,
+          ),
         ),
+        textAlign: s.novelTextAlign,
       ),
-      textAlign: s.novelJustify ? TextAlign.justify : TextAlign.start,
     );
   }
 
-  Widget _heading(BuildContext context, TextStyle base) => Padding(
-    padding: EdgeInsets.only(bottom: Dimens.gapLg),
-    child: Text(
-      state.title,
-      style: base.copyWith(
-        fontSize: base.fontSize! * 1.4,
-        fontWeight: FontWeight.w600,
-      ),
-    ),
-  );
+  Widget _heading(BuildContext context, TextStyle base, ReaderSettings s) =>
+      Padding(
+        padding: EdgeInsets.only(bottom: Dimens.gapLg),
+        child: SizedBox(
+          width: double.infinity,
+          child: Text(
+            state.title,
+            textAlign: s.novelTextAlign,
+            style: base.copyWith(
+              fontSize: base.fontSize! * 1.4,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      );
 
   Widget _block(
     BuildContext context,

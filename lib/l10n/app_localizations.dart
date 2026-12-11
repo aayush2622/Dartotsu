@@ -11813,6 +11813,42 @@ abstract class AppLocalizations {
   /// **'Black'**
   String get novelThemeBlack;
 
+  /// No description provided for @novelAlign.
+  ///
+  /// In en, this message translates to:
+  /// **'Text alignment'**
+  String get novelAlign;
+
+  /// No description provided for @novelAlignDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Left, center, justify, or right'**
+  String get novelAlignDesc;
+
+  /// No description provided for @novelAlignLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get novelAlignLeft;
+
+  /// No description provided for @novelAlignCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Center'**
+  String get novelAlignCenter;
+
+  /// No description provided for @novelAlignJustify.
+  ///
+  /// In en, this message translates to:
+  /// **'Justify'**
+  String get novelAlignJustify;
+
+  /// No description provided for @novelAlignRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Right'**
+  String get novelAlignRight;
+
   /// No description provided for @novelJustify.
   ///
   /// In en, this message translates to:
