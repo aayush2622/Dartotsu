@@ -1,3 +1,5 @@
+import 'package:flutter/painting.dart';
+
 import '../../../Core/Preferences/PrefManager.dart';
 import '../../../Core/Fonts/AppFonts.dart';
 import '../../../Core/State/State.dart';
@@ -12,6 +14,7 @@ const readerFilters = ['none', 'grayscale', 'invert', 'sepia'];
 const readerFilterQualities = ['none', 'low', 'medium', 'high', 'lanczos'];
 const readerOrientations = ['free', 'portrait', 'landscape'];
 const novelThemes = ['theme', 'light', 'sepia', 'dark', 'black'];
+const novelAligns = ['start', 'center', 'justify', 'end'];
 
 bool isScrollMode(String mode) =>
     mode == 'webtoon' || mode == 'continuous' || mode == 'vertical-scroll';
@@ -44,8 +47,15 @@ class ReaderSettings {
 
   ReaderSettings copy() => ReaderSettings(_v, autoMode);
 
-  ReaderSettings merged(Map<String, Object?> overrides) =>
-      ReaderSettings({..._v, ...overrides}, autoMode);
+  ReaderSettings merged(Map<String, Object?> overrides) {
+    final next = {..._v, ...overrides};
+    // Old per-title saves only stored novelJustify; don't let an inherited align hide that.
+    if (overrides.containsKey('novelJustify') &&
+        !overrides.containsKey('novelAlign')) {
+      next.remove('novelAlign');
+    }
+    return ReaderSettings(next, autoMode);
+  }
 
   Map<String, Object?> diff(ReaderSettings base) => {
     for (final e in _v.entries)
@@ -126,6 +136,24 @@ class ReaderSettings {
   set novelTheme(String v) => _v['novelTheme'] = v;
   bool get novelJustify => _get('novelJustify', false);
   set novelJustify(bool v) => _v['novelJustify'] = v;
+  String get novelAlign {
+    final stored = _v['novelAlign'];
+    if (stored is String && novelAligns.contains(stored)) return stored;
+    return novelJustify ? 'justify' : 'start';
+  }
+
+  set novelAlign(String v) {
+    final next = novelAligns.contains(v) ? v : 'start';
+    _v['novelAlign'] = next;
+    _v['novelJustify'] = next == 'justify';
+  }
+
+  TextAlign get novelTextAlign => switch (novelAlign) {
+    'center' => TextAlign.center,
+    'justify' => TextAlign.justify,
+    'end' => TextAlign.end,
+    _ => TextAlign.start,
+  };
   bool get novelBold => _get('novelBold', false);
   set novelBold(bool v) => _v['novelBold'] = v;
   bool get novelIndent => _get('novelIndent', false);

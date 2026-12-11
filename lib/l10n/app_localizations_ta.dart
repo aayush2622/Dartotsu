@@ -6557,6 +6557,24 @@ class AppLocalizationsTa extends AppLocalizations {
   String get novelThemeBlack => 'பிளாக்';
 
   @override
+  String get novelAlign => 'Text alignment';
+
+  @override
+  String get novelAlignDesc => 'Left, center, justify, or right';
+
+  @override
+  String get novelAlignLeft => 'Left';
+
+  @override
+  String get novelAlignCenter => 'Center';
+
+  @override
+  String get novelAlignJustify => 'Justify';
+
+  @override
+  String get novelAlignRight => 'Right';
+
+  @override
   String get novelJustify => 'ஜஸ்டிஃபை டெக்ஸ்ட்';
 
   @override
