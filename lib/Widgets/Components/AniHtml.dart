@@ -14,6 +14,8 @@ import 'package:html/dom.dart' as dom;
 import 'package:html/parser.dart' as html_parser;
 
 import '../../Core/NetworkManager/NetworkManager.dart';
+import '../../Screen/Detail/Trailer/TrailerSection.dart';
+import '../../Screen/Detail/Trailer/TrailerState.dart';
 import '../../Utils/Extensions/ContextExtensions.dart';
 import '../../Utils/Function.dart';
 import 'Clickable.dart';
@@ -68,19 +70,18 @@ class _AniHtmlState extends State<AniHtml> {
     'pre',
     'blockquote',
     'video',
+    'iframe',
     'details',
     'table',
   };
 
   static final _media = RegExp(r'anilist\.co/(anime|manga)/(\d+)');
-  static final _youtube = RegExp(
-    r'(?:v=|youtu\.be/|embed/|shorts/)([0-9A-Za-z_-]{11})',
-  );
 
   late dom.DocumentFragment _tree = _parse();
   final _revealed = <int>{};
   final _recognizers = <TapGestureRecognizer>[];
   int _spoilers = 0;
+  int _embeds = 0;
   final _expanded = false.live;
   final _overflows = false.live;
   final _revealTick = Trigger();
@@ -254,6 +255,7 @@ class _AniHtmlState extends State<AniHtml> {
   Widget _buildBody(BuildContext context) {
     _clearRecognizers();
     _spoilers = 0;
+    _embeds = 0;
     _revealTick.track();
     final blocks = _blocks(_tree.nodes, _base, TextAlign.start);
     final body = Column(
@@ -688,6 +690,8 @@ class _AniHtmlState extends State<AniHtml> {
             children: _blocks(e.nodes, style, align),
           ),
         );
+      case 'iframe':
+        return _inlineYoutube(e.attributes['src'] ?? '');
       case 'video':
         return _videoTile(e);
       default:
@@ -701,17 +705,36 @@ class _AniHtmlState extends State<AniHtml> {
   }
 
   Widget _youtubeTile(dom.Element e) {
-    final token = e.attributes['id'] ?? e.text;
-    final id = _youtube.firstMatch(token)?.group(1);
-    final url = id == null ? token : 'https://www.youtube.com/watch?v=$id';
-    final thumb = id == null
-        ? null
-        : 'https://img.youtube.com/vi/$id/hqdefault.jpg';
+    final token = (e.attributes['id'] ?? e.text).trim();
+    final url = _youtubeWatch(token);
+    if (url != null) return _inlineYoutube(url) ?? const SizedBox.shrink();
+    if (token.isEmpty) return const SizedBox.shrink();
     return _MediaTile(
-      thumbnail: thumb,
       icon: Icons.play_circle_fill_rounded,
       label: 'YouTube',
-      onTap: () => openLinkInBrowser(url),
+      onTap: () => openLinkInBrowser(token),
+    );
+  }
+
+  String? _youtubeWatch(String token) {
+    final id =
+        youtubeId(token) ??
+        (RegExp(r'^[\w-]{11}$').hasMatch(token) ? token : null);
+    return id == null ? null : 'https://www.youtube.com/watch?v=$id';
+  }
+
+  Widget? _inlineYoutube(String url) {
+    if (!TrailerSection.supports(url)) return null;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: SizedBox(
+        width: double.infinity,
+        child: TrailerSection(
+          key: ValueKey('yt-${_embeds++}-$url'),
+          url: url,
+          embedded: true,
+        ),
+      ),
     );
   }
 
@@ -726,11 +749,12 @@ class _AniHtmlState extends State<AniHtml> {
       }
     }
     if (src.isEmpty) return const SizedBox.shrink();
-    return _MediaTile(
-      icon: Icons.play_circle_outline_rounded,
-      label: getString.mediaVideo,
-      onTap: () => openLinkInBrowser(src),
-    );
+    return _inlineYoutube(src) ??
+        _MediaTile(
+          icon: Icons.play_circle_outline_rounded,
+          label: getString.mediaVideo,
+          onTap: () => openLinkInBrowser(src),
+        );
   }
 
   List<InlineSpan> _inlineSpans(
@@ -1034,13 +1058,11 @@ class _BrokenImage extends StatelessWidget {
 }
 
 class _MediaTile extends StatelessWidget {
-  final String? thumbnail;
   final IconData icon;
   final String label;
   final VoidCallback onTap;
 
   const _MediaTile({
-    this.thumbnail,
     required this.icon,
     required this.label,
     required this.onTap,
@@ -1065,12 +1087,6 @@ class _MediaTile extends StatelessWidget {
                   fit: StackFit.expand,
                   children: [
                     ColoredBox(color: scheme.surfaceContainerHighest),
-                    if (thumbnail != null)
-                      Image.network(
-                        thumbnail!,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                      ),
                     ColoredBox(color: Colors.black.withValues(alpha: 0.28)),
                     Center(child: Icon(icon, size: 56, color: Colors.white)),
                     PositionedDirectional(
