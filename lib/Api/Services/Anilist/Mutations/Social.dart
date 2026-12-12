@@ -109,4 +109,84 @@ mutation ($id: Int) { DeleteActivityReply(id: $id) { deleted } }''',
   );
 
   int? _int(String? value) => value == null ? null : int.tryParse(value);
+
+  Future<String?> _saveForumThread(
+    String? id,
+    String title,
+    String body,
+    List<int> categories,
+  ) async {
+    try {
+      final data = await client.query(
+        r'''
+mutation ($id: Int, $title: String, $body: String, $categories: [Int]) {
+  SaveThread(id: $id, title: $title, body: $body, categories: $categories) { id }
+}''',
+        variables: {
+          'id': ?_int(id),
+          'title': title.trim(),
+          'body': anilistSafeText(body),
+          'categories': categories,
+        },
+      );
+      final saved = (data['SaveThread'] as Map?)?['id'];
+      return saved == null ? null : '$saved';
+    } on AnilistException {
+      return null;
+    }
+  }
+
+  Future<bool> _deleteForumThread(String id) => _run(
+    r'''
+mutation ($id: Int) { DeleteThread(id: $id) { deleted } }''',
+    {'id': int.parse(id)},
+  );
+
+  Future<String?> _saveForumComment(
+    String? id,
+    String threadId,
+    String? parentId,
+    String text,
+  ) async {
+    try {
+      final data = await client.query(
+        r'''
+mutation ($id: Int, $threadId: Int, $parentCommentId: Int, $comment: String) {
+  SaveThreadComment(id: $id, threadId: $threadId, parentCommentId: $parentCommentId, comment: $comment) { id }
+}''',
+        variables: {
+          'id': ?_int(id),
+          'threadId': int.parse(threadId),
+          'parentCommentId': ?_int(parentId),
+          'comment': anilistSafeText(text),
+        },
+      );
+      final saved = (data['SaveThreadComment'] as Map?)?['id'];
+      return saved == null ? null : '$saved';
+    } on AnilistException {
+      return null;
+    }
+  }
+
+  Future<bool> _deleteForumComment(String id) => _run(
+    r'''
+mutation ($id: Int) { DeleteThreadComment(id: $id) { deleted } }''',
+    {'id': int.parse(id)},
+  );
+
+  Future<bool> _toggleForumLike(String id, bool comment) => _run(
+    r'''
+mutation ($id: Int, $type: LikeableType) {
+  ToggleLikeV2(id: $id, type: $type) { __typename }
+}''',
+    {'id': int.parse(id), 'type': comment ? 'THREAD_COMMENT' : 'THREAD'},
+  );
+
+  Future<bool> _toggleForumSubscription(String id, bool subscribe) => _run(
+    r'''
+mutation ($id: Int, $subscribe: Boolean) {
+  ToggleThreadSubscription(threadId: $id, subscribe: $subscribe) { id }
+}''',
+    {'id': int.parse(id), 'subscribe': subscribe},
+  );
 }

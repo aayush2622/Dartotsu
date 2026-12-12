@@ -8974,4 +8974,110 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get trailerFailed =>
       'Kon de trailer hier niet afspelen, omdat deze in de browser werd geopend';
+
+  @override
+  String get forum => 'Forum';
+
+  @override
+  String get forumCreate => 'Create thread';
+
+  @override
+  String get forumSearch => 'Search forum';
+
+  @override
+  String get forumSearchFeed => 'Search';
+
+  @override
+  String get forumFeed => 'Feed';
+
+  @override
+  String get forumOverview => 'Overview';
+
+  @override
+  String get forumRecent => 'Recent activity';
+
+  @override
+  String get forumNew => 'New threads';
+
+  @override
+  String get forumSubscribed => 'Subscribed';
+
+  @override
+  String get forumCategories => 'Categories';
+
+  @override
+  String get forumEmpty => 'No threads yet';
+
+  @override
+  String get forumSignIn => 'Sign in to use the forum';
+
+  @override
+  String get forumCouldntLoad => 'Couldn\'t load the forum';
+
+  @override
+  String get forumByPrefix => 'By';
+
+  @override
+  String forumReplied(String time) {
+    return 'replied $time';
+  }
+
+  @override
+  String get forumRecentSection => 'Recently active threads';
+
+  @override
+  String get forumReleaseSection => 'Release discussion threads';
+
+  @override
+  String get forumNewSection => 'Newly created threads';
+
+  @override
+  String get forumViewAll => 'View all';
+
+  @override
+  String get forumLocked => 'This thread is locked';
+
+  @override
+  String get forumNoComments => 'No comments yet';
+
+  @override
+  String get forumTitleHint => 'Thread title';
+
+  @override
+  String get forumBodyHint => 'Write something. Markdown works.';
+
+  @override
+  String get forumTitleShort => 'Title needs at least 6 characters';
+
+  @override
+  String get forumTooLong => 'That\'s too long to post';
+
+  @override
+  String get forumBodyEmpty => 'Write something first';
+
+  @override
+  String get forumPickCategory => 'Pick at least one category';
+
+  @override
+  String forumReplyTo(String name) {
+    return 'Reply to $name';
+  }
+
+  @override
+  String get forumDeleteThread => 'Delete this thread?';
+
+  @override
+  String get forumDeleteComment => 'Delete this comment?';
+
+  @override
+  String get forumDeleted => 'Deleted';
+
+  @override
+  String get forumLike => 'Like';
+
+  @override
+  String get forumSubscribe => 'Subscribe';
+
+  @override
+  String get forumUnsubscribe => 'Unsubscribe';
 }

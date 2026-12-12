@@ -25,6 +25,7 @@ export 'ScreenWidget.dart';
 export '../Model/Calendar.dart';
 export '../Model/MediaReaction.dart';
 export '../Model/Review.dart';
+export '../Model/Forum.dart';
 export '../Model/Social.dart';
 
 const localSectionPrefix = 'Local · ';
@@ -533,6 +534,48 @@ class SocialScreenView {
   Future<bool?> toggleGroup(SocialGroup group) async => null;
 
   Future<bool> postToGroup(String groupId, String text, {String? edit}) async =>
+      false;
+
+  bool get hasForum => false;
+
+  List<ForumCategory> get forumCategories => const [];
+
+  Future<ForumPage> forumThreads({
+    required ForumFeed feed,
+    int? categoryId,
+    String? search,
+    int page = 1,
+  }) async => const ForumPage([]);
+
+  Future<ForumOverview> forumOverview() async => const ForumOverview();
+
+  Future<({ForumThread? thread, ForumCommentPage comments})> forumThread(
+    String id, {
+    int page = 1,
+  }) async => (thread: null, comments: const ForumCommentPage([]));
+
+  Future<String?> saveForumThread({
+    String? id,
+    required String title,
+    required String body,
+    required List<int> categories,
+  }) async => null;
+
+  Future<bool> deleteForumThread(String id) async => false;
+
+  Future<String?> saveForumComment({
+    String? id,
+    required String threadId,
+    String? parentId,
+    required String text,
+  }) async => null;
+
+  Future<bool> deleteForumComment(String id) async => false;
+
+  Future<bool> toggleForumLike(String id, {bool comment = false}) async =>
+      false;
+
+  Future<bool> toggleForumSubscription(String id, bool subscribe) async =>
       false;
 
   String? profileUrl(String name) => null;

@@ -123,11 +123,36 @@ class _AniHtmlState extends State<AniHtml> {
   static final _textLink = RegExp(
     r'\[([^\]\[<>\n]+)\]\(\s*(?:<a\b[^>]*>)?\s*(https?://(?:[^)\s<]|<a\b[^>]*>[^<]*</a>)+)\s*(?:</a>)?\s*\)',
   );
-  static final _underBold = RegExp(r'(?<![\w=])__([^_<>\n]+?)__(?!\w)');
+  static final _underBold = RegExp(
+    r'(?<![\w=])__((?:[^_<>\n]|<[^>]+>)+?)__(?!\w)',
+  );
+  static final _starBold = RegExp(
+    r'(?<![\w*])\*\*((?:[^*\n<>]|<[^>]+>)+?)\*\*(?!\*)',
+  );
+  static final _tickCode = RegExp(r'`([^`\n<>]+)`');
+  static final _underItalic = RegExp(r'(?<![\w_])_([^_\n<>]+?)_(?!_)');
 
   static String _bareUrl(String url) => url.replaceAll(_anyTag, '');
 
-  static String _markdownLeft(String html) => html
+  static final _keptBlock = RegExp(
+    r'<pre\b[^>]*>[\s\S]*?</pre>|<code\b[^>]*>[\s\S]*?</code>',
+    caseSensitive: false,
+  );
+
+  static String _markdownLeft(String html) {
+    final out = StringBuffer();
+    var cursor = 0;
+    for (final kept in _keptBlock.allMatches(html)) {
+      out
+        ..write(_markdownOutside(html.substring(cursor, kept.start)))
+        ..write(kept.group(0));
+      cursor = kept.end;
+    }
+    out.write(_markdownOutside(html.substring(cursor)));
+    return out.toString();
+  }
+
+  static String _markdownOutside(String html) => html
       .replaceAllMapped(
         _imageLink,
         (m) => '<a href="${_bareUrl(m.group(2)!)}">${m.group(1)}</a>',
@@ -136,7 +161,10 @@ class _AniHtmlState extends State<AniHtml> {
         _textLink,
         (m) => '<a href="${_bareUrl(m.group(2)!)}">${m.group(1)}</a>',
       )
-      .replaceAllMapped(_underBold, (m) => '<b>${m.group(1)}</b>');
+      .replaceAllMapped(_underBold, (m) => '<b>${m.group(1)}</b>')
+      .replaceAllMapped(_starBold, (m) => '<b>${m.group(1)}</b>')
+      .replaceAllMapped(_tickCode, (m) => '<code>${m.group(1)}</code>')
+      .replaceAllMapped(_underItalic, (m) => '<i>${m.group(1)}</i>');
 
   static String _normalize(String source) {
     final html = _markdownLeft(_unescapeImages(source))
@@ -575,14 +603,30 @@ class _AniHtmlState extends State<AniHtml> {
           ),
         );
       case 'ul' || 'ol':
+        final lis = e.children.where((c) => c.localName == 'li').toList();
+        if (lis.isEmpty) {
+          final children = _blocks(e.nodes, style, align, centered: centered);
+          if (children.isEmpty) return null;
+          return Padding(
+            padding: const EdgeInsetsDirectional.only(
+              start: 16,
+              top: 2,
+              bottom: 2,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: children,
+            ),
+          );
+        }
         final ordered = e.localName == 'ol';
-        var index = 0;
+        var index = (int.tryParse(e.attributes['start'] ?? '') ?? 1) - 1;
         return Padding(
           padding: const EdgeInsets.symmetric(vertical: 4),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (final li in e.children.where((c) => c.localName == 'li'))
+              for (final li in lis)
                 Padding(
                   padding: const EdgeInsetsDirectional.only(
                     start: 6,

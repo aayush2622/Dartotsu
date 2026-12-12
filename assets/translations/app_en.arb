@@ -4702,5 +4702,53 @@
     "playerDownloadCopy": "Copy details",
     "removePlayerTitle": "Remove the player?",
     "removePlayerMessage": "Videos can't play until the player is downloaded again.",
-    "trailerFailed": "Could not play the trailer here, opening it in the browser"
+    "trailerFailed": "Could not play the trailer here, opening it in the browser",
+    "forum": "Forum",
+    "forumCreate": "Create thread",
+    "forumSearch": "Search forum",
+    "forumSearchFeed": "Search",
+    "forumFeed": "Feed",
+    "forumOverview": "Overview",
+    "forumRecent": "Recent activity",
+    "forumNew": "New threads",
+    "forumSubscribed": "Subscribed",
+    "forumCategories": "Categories",
+    "forumEmpty": "No threads yet",
+    "forumSignIn": "Sign in to use the forum",
+    "forumCouldntLoad": "Couldn't load the forum",
+    "forumByPrefix": "By",
+    "forumReplied": "replied {time}",
+    "@forumReplied": {
+        "placeholders": {
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "forumRecentSection": "Recently active threads",
+    "forumReleaseSection": "Release discussion threads",
+    "forumNewSection": "Newly created threads",
+    "forumViewAll": "View all",
+    "forumLocked": "This thread is locked",
+    "forumNoComments": "No comments yet",
+    "forumTitleHint": "Thread title",
+    "forumBodyHint": "Write something. Markdown works.",
+    "forumTitleShort": "Title needs at least 6 characters",
+    "forumTooLong": "That's too long to post",
+    "forumBodyEmpty": "Write something first",
+    "forumPickCategory": "Pick at least one category",
+    "forumReplyTo": "Reply to {name}",
+    "@forumReplyTo": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "forumDeleteThread": "Delete this thread?",
+    "forumDeleteComment": "Delete this comment?",
+    "forumDeleted": "Deleted",
+    "forumLike": "Like",
+    "forumSubscribe": "Subscribe",
+    "forumUnsubscribe": "Unsubscribe"
 }

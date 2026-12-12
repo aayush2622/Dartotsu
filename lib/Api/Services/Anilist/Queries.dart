@@ -13,6 +13,7 @@ import '../../../Core/Services/Model/Author.dart';
 import '../../../Core/Services/Model/Character.dart';
 import '../../../Core/Services/Model/Media.dart';
 import '../../../Core/Services/Model/Review.dart';
+import '../../../Core/Services/Model/Forum.dart';
 import '../../../Core/Services/Model/Social.dart';
 import '../../../Core/Services/Model/Studio.dart';
 import '../../../Core/Services/Model/User.dart';
@@ -21,6 +22,7 @@ import '../../../Model/SearchResults.dart';
 import '../../../Utils/Functions/SnackBar.dart';
 import 'Client.dart';
 import 'Data/Entity.dart';
+import 'Data/Forum.dart';
 import 'Data/Mapper.dart';
 import 'Data/Notification.dart';
 import 'Data/Social.dart';
@@ -44,6 +46,7 @@ part 'Queries/GetMediaDetails.dart';
 part 'Queries/GetMissingSequels.dart';
 part 'Queries/GetNotifications.dart';
 part 'Queries/GetReviews.dart';
+part 'Queries/GetForum.dart';
 part 'Queries/GetSocialData.dart';
 part 'Queries/GetUserMediaList.dart';
 part 'Queries/Search.dart';
@@ -122,6 +125,25 @@ class AnilistQueries extends Queries {
   Future<List<StoryGroup>> storyGroups() => _stories();
 
   Future<Map<String, Media>> mediaByIds(List<String> ids) => _mediaByIds(ids);
+
+  Future<ForumPage> forumThreads({
+    required ForumFeed feed,
+    int? categoryId,
+    String? search,
+    int page = 1,
+  }) => _forumThreads(
+    feed: feed,
+    categoryId: categoryId,
+    search: search,
+    page: page,
+  );
+
+  Future<ForumOverview> forumOverview() => _forumOverview();
+
+  Future<({ForumThread? thread, ForumCommentPage comments})> forumThread(
+    String id, {
+    int page = 1,
+  }) => _forumThread(id, page: page);
 
   Future<List<Media>?> studioMedia(String id, bool main, int page) =>
       _studioMedia(id, main, page);

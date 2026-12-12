@@ -73,6 +73,30 @@ class AnilistMutations extends Mutations {
 
   Future<bool> deleteReply(String id) => _deleteReply(id);
 
+  Future<String?> saveForumThread({
+    String? id,
+    required String title,
+    required String body,
+    required List<int> categories,
+  }) => _saveForumThread(id, title, body, categories);
+
+  Future<bool> deleteForumThread(String id) => _deleteForumThread(id);
+
+  Future<String?> saveForumComment({
+    String? id,
+    required String threadId,
+    String? parentId,
+    required String text,
+  }) => _saveForumComment(id, threadId, parentId, text);
+
+  Future<bool> deleteForumComment(String id) => _deleteForumComment(id);
+
+  Future<bool> toggleForumLike(String id, {bool comment = false}) =>
+      _toggleForumLike(id, comment);
+
+  Future<bool> toggleForumSubscription(String id, bool subscribe) =>
+      _toggleForumSubscription(id, subscribe);
+
   Future<bool> updateSettings(Map<String, dynamic> changes) =>
       _updateSettings(changes);
 

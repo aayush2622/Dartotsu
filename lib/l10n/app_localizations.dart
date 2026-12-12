@@ -15886,6 +15886,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not play the trailer here, opening it in the browser'**
   String get trailerFailed;
+
+  /// No description provided for @forum.
+  ///
+  /// In en, this message translates to:
+  /// **'Forum'**
+  String get forum;
+
+  /// No description provided for @forumCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create thread'**
+  String get forumCreate;
+
+  /// No description provided for @forumSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search forum'**
+  String get forumSearch;
+
+  /// No description provided for @forumSearchFeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get forumSearchFeed;
+
+  /// No description provided for @forumFeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Feed'**
+  String get forumFeed;
+
+  /// No description provided for @forumOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get forumOverview;
+
+  /// No description provided for @forumRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent activity'**
+  String get forumRecent;
+
+  /// No description provided for @forumNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New threads'**
+  String get forumNew;
+
+  /// No description provided for @forumSubscribed.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribed'**
+  String get forumSubscribed;
+
+  /// No description provided for @forumCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get forumCategories;
+
+  /// No description provided for @forumEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No threads yet'**
+  String get forumEmpty;
+
+  /// No description provided for @forumSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to use the forum'**
+  String get forumSignIn;
+
+  /// No description provided for @forumCouldntLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the forum'**
+  String get forumCouldntLoad;
+
+  /// No description provided for @forumByPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'By'**
+  String get forumByPrefix;
+
+  /// No description provided for @forumReplied.
+  ///
+  /// In en, this message translates to:
+  /// **'replied {time}'**
+  String forumReplied(String time);
+
+  /// No description provided for @forumRecentSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently active threads'**
+  String get forumRecentSection;
+
+  /// No description provided for @forumReleaseSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Release discussion threads'**
+  String get forumReleaseSection;
+
+  /// No description provided for @forumNewSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Newly created threads'**
+  String get forumNewSection;
+
+  /// No description provided for @forumViewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'View all'**
+  String get forumViewAll;
+
+  /// No description provided for @forumLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This thread is locked'**
+  String get forumLocked;
+
+  /// No description provided for @forumNoComments.
+  ///
+  /// In en, this message translates to:
+  /// **'No comments yet'**
+  String get forumNoComments;
+
+  /// No description provided for @forumTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Thread title'**
+  String get forumTitleHint;
+
+  /// No description provided for @forumBodyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write something. Markdown works.'**
+  String get forumBodyHint;
+
+  /// No description provided for @forumTitleShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Title needs at least 6 characters'**
+  String get forumTitleShort;
+
+  /// No description provided for @forumTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s too long to post'**
+  String get forumTooLong;
+
+  /// No description provided for @forumBodyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Write something first'**
+  String get forumBodyEmpty;
+
+  /// No description provided for @forumPickCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick at least one category'**
+  String get forumPickCategory;
+
+  /// No description provided for @forumReplyTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply to {name}'**
+  String forumReplyTo(String name);
+
+  /// No description provided for @forumDeleteThread.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this thread?'**
+  String get forumDeleteThread;
+
+  /// No description provided for @forumDeleteComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this comment?'**
+  String get forumDeleteComment;
+
+  /// No description provided for @forumDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get forumDeleted;
+
+  /// No description provided for @forumLike.
+  ///
+  /// In en, this message translates to:
+  /// **'Like'**
+  String get forumLike;
+
+  /// No description provided for @forumSubscribe.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribe'**
+  String get forumSubscribe;
+
+  /// No description provided for @forumUnsubscribe.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsubscribe'**
+  String get forumUnsubscribe;
 }
 
 class _AppLocalizationsDelegate
