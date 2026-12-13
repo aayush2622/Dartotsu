@@ -3,7 +3,6 @@ import 'package:dartotsu_extension_bridge/dartotsu_extension_bridge.dart'
     show Mpv;
 
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/material.dart' show Colors;
 import 'package:webview_all/webview_all.dart';
@@ -19,10 +18,6 @@ import '../../Player/Engine/StreamProxy.dart';
 
 const _agent =
     'com.google.ios.youtube/20.10.4 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X;)';
-
-/// YouTube rejects an embed whose page origin is youtube.com (error 152)
-/// or missing (error 153). Identify the app instead.
-const _embedOrigin = 'https://ani.aayush262.dartotsu';
 
 String? youtubeId(String url) {
   final uri = Uri.tryParse(url.trim());
