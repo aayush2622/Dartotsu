@@ -41,7 +41,13 @@ class MediaRowFacts {
 
   String? get season => media.anime?.season?.titleCase;
 
-  String? get count => total == null ? null : '$total $unit';
+  String? get count {
+    if (media.volumeFirst) {
+      final volumes = media.totalVolumes;
+      return volumes == null ? null : '$volumes vol';
+    }
+    return total == null ? null : '$total $unit';
+  }
 
   String? get duration {
     final d = media.anime?.episodeDuration;
@@ -94,6 +100,7 @@ class MediaRowFacts {
   late final int? unread = _unread();
 
   int? _unread() {
+    if (media.volumeFirst) return null;
     final done = media.userProgress;
     final latest = released;
     if (done == null || latest == null) return null;

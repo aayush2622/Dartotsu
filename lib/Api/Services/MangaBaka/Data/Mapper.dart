@@ -176,6 +176,7 @@ Media mapMangaBakaSeries(Map<String, dynamic> s) {
     tags: tags,
     status: _status(s['status'] as String?),
     format: type.toUpperCase(),
+    totalVolumes: int.tryParse('${s['final_volume'] ?? ''}'),
     description: (s['description'] as String?)?.trim(),
     synonyms: {
       for (final t in titles)

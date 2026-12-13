@@ -58,6 +58,7 @@ class Media {
   String? source;
   String? countryOfOrigin;
   int? meanScore;
+  int? totalVolumes;
   List<String> genres;
   List<String> tags;
   String? description;
@@ -129,6 +130,7 @@ class Media {
     this.source,
     this.countryOfOrigin,
     this.meanScore,
+    this.totalVolumes,
     this.genres = const [],
     this.tags = const [],
     this.description,
@@ -162,6 +164,9 @@ class Media {
   bool get isAnime => anime != null;
 
   int? get totalUnits => anime?.totalEpisodes ?? manga?.totalChapters;
+
+  bool get volumeFirst =>
+      format?.toUpperCase() == 'NOVEL' && userVolume != null;
 
   factory Media.skeleton() {
     final random = Random();
