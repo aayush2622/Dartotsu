@@ -126,8 +126,11 @@ class MediaSection extends StatelessWidget {
   }
 
   static double? _progress(Media media) {
-    final done = media.userProgress ?? 0;
-    final total = media.anime?.totalEpisodes ?? media.manga?.totalChapters;
+    final volumes = media.volumeFirst;
+    final done = (volumes ? media.userVolume : media.userProgress) ?? 0;
+    final total = volumes
+        ? media.totalVolumes
+        : media.anime?.totalEpisodes ?? media.manga?.totalChapters;
     if (done <= 0 || total == null || total <= 0 || done >= total) return null;
     return done / total;
   }

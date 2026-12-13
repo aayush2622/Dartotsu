@@ -125,6 +125,7 @@ void main(List<String> args) async {
       runApp(const MyApp());
     },
     (error, stackTrace) {
+      if (error.toString().contains('STREAM_CANCEL_ERROR')) return;
       logger('Uncaught error: $error\n$stackTrace', logLevel: LogLevel.error);
       handleError(error, stackTrace, softCrash: true);
     },

@@ -1,6 +1,7 @@
 import '../../../Utils/Extensions/StringExtensions.dart';
 import '../../Reader/Engine/NovelSpeech.dart';
 import 'SpeakButton.dart';
+import 'TranslateButton.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -34,6 +35,7 @@ class DataSection extends StatefulWidget {
 
 class _DataSectionState extends State<DataSection> {
   final _expanded = false.live;
+  final _translated = Live<(String, String)?>(null);
 
   String? get title => widget.title;
   ScreenData get data => widget.data;
@@ -49,6 +51,8 @@ class _DataSectionState extends State<DataSection> {
     final spoken = data.html != null && data.html!.trim().isNotEmpty
         ? data.html!.stripHtml.trim()
         : text;
+    final saved = _translated.value;
+    final shown = saved != null && saved.$1 == spoken ? saved.$2 : null;
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: Dimens.pagePad),
       child: Column(
@@ -65,13 +69,22 @@ class _DataSectionState extends State<DataSection> {
                     ),
                   ),
                 ),
+                if (spoken.isNotEmpty)
+                  TranslateButton(
+                    text: spoken,
+                    translated: shown,
+                    onChanged: (v) =>
+                        _translated.value = v == null ? null : (spoken, v),
+                  ),
                 if (NovelSpeech.supported && spoken.isNotEmpty)
-                  SpeakButton(text: spoken),
+                  SpeakButton(text: shown ?? spoken),
               ],
             ),
             SizedBox(height: Dimens.gapSm),
           ],
-          if (data.html != null && data.html!.trim().isNotEmpty)
+          if (shown != null)
+            ExpandableText(text: shown)
+          else if (data.html != null && data.html!.trim().isNotEmpty)
             AniHtml(
               html: data.html!,
               collapsedHeight: 150,

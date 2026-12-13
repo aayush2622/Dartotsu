@@ -321,13 +321,25 @@ class TrackerListEditorView extends ListEditorScreenView {
         statuses: statuses(anime: media.isAnime),
       ),
     ),
-    ScreenWidget.extra(
-      ListProgressField(draft: draft, total: media.totalUnits),
-    ),
-    if (hasVolumes && !media.isAnime)
+    if (hasVolumes && media.format?.toUpperCase() == 'NOVEL') ...[
       ScreenWidget.extra(
-        ListVolumeField(draft: draft, total: volumeTotal(media)),
+        ListVolumeField(
+          draft: draft,
+          total: volumeTotal(media) ?? media.totalVolumes,
+        ),
       ),
+      ScreenWidget.extra(
+        ListProgressField(draft: draft, total: media.totalUnits),
+      ),
+    ] else ...[
+      ScreenWidget.extra(
+        ListProgressField(draft: draft, total: media.totalUnits),
+      ),
+      if (hasVolumes && !media.isAnime)
+        ScreenWidget.extra(
+          ListVolumeField(draft: draft, total: volumeTotal(media)),
+        ),
+    ],
     ScreenWidget.extra(ListScoreField(draft: draft)),
     ScreenWidget.extra(ListDatesField(draft: draft)),
     ScreenWidget.extra(

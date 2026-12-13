@@ -1,3 +1,5 @@
+import '../../Detail/ListEditorSheet.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -81,7 +83,8 @@ ShelfCardItem resumeItem(
     progress: entry.fraction.clamp(0.0, 1.0),
     progressText: left,
     onTap: () => openResume(context, service, entry),
-    onLongPress: () => ResumeStore.remove(entry),
+    onLongPress: () =>
+        showQuickListEditor(context, service, entry.buildMedia()),
     cardBuilder: (card) => Stack(
       children: [
         card,

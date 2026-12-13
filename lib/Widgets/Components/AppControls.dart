@@ -12,8 +12,17 @@ class AppSegment<T> {
   final T value;
   final String? label;
   final IconData? icon;
+  final double iconSize;
+  final String? tooltip;
   final bool enabled;
-  const AppSegment(this.value, {this.label, this.icon, this.enabled = true});
+  const AppSegment(
+    this.value, {
+    this.label,
+    this.icon,
+    this.iconSize = 16,
+    this.tooltip,
+    this.enabled = true,
+  });
 }
 
 class AppSegmented<T> extends StatelessWidget {
@@ -47,6 +56,7 @@ class AppSegmented<T> extends StatelessWidget {
               selected: segments[i].value == value,
               first: i == 0,
               last: i == last,
+              fill: false,
               onTap: () => onChanged(segments[i].value),
             ),
         ],
@@ -63,6 +73,7 @@ class AppSegmented<T> extends StatelessWidget {
               selected: segments[i].value == value,
               first: i == 0,
               last: i == last,
+              fill: expand,
               onTap: () => onChanged(segments[i].value),
             ),
           ),
@@ -80,6 +91,7 @@ class _SegmentButton<T> extends StatelessWidget {
   final bool selected;
   final bool first;
   final bool last;
+  final bool fill;
   final VoidCallback onTap;
 
   const _SegmentButton({
@@ -87,6 +99,7 @@ class _SegmentButton<T> extends StatelessWidget {
     required this.selected,
     required this.first,
     required this.last,
+    required this.fill,
     required this.onTap,
   });
 
@@ -105,7 +118,7 @@ class _SegmentButton<T> extends StatelessWidget {
     final foreground = selected
         ? scheme.onPrimary
         : scheme.onSecondaryContainer;
-    return AnimatedContainer(
+    final button = AnimatedContainer(
       duration: animDuration(220),
       curve: Curves.easeOutCubic,
       height: 36,
@@ -132,11 +145,11 @@ class _SegmentButton<T> extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(
-              mainAxisSize: MainAxisSize.min,
+              mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 if (segment.icon != null)
-                  Icon(segment.icon, size: 16, color: foreground),
+                  Icon(segment.icon, size: segment.iconSize, color: foreground),
                 if (segment.icon != null && segment.label != null)
                   const SizedBox(width: 6),
                 if (segment.label != null)
@@ -159,6 +172,9 @@ class _SegmentButton<T> extends StatelessWidget {
         ),
       ),
     );
+    final tip = segment.tooltip;
+    if (tip == null || tip.isEmpty) return button;
+    return Tooltip(message: tip, child: button);
   }
 }
 

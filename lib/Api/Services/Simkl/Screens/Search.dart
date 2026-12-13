@@ -45,12 +45,19 @@ class SimklSearchView extends SearchScreenView {
 
   @override
   Future<SearchResults?> search(SearchResults query) async {
-    if (!simklAuth.isLoggedIn) {
-      snackString(getString.simklSignInToSearch);
-      return query
+    if (simklAuth.isLoggedIn) return simklAuth.queries.search(query);
+    SearchResults? found;
+    try {
+      found = await simklAuth.queries.search(query);
+    } catch (_) {}
+    if (found == null || (found.results?.isEmpty ?? true)) {
+      if ((query.search ?? '').trim().isNotEmpty) {
+        snackString(getString.simklSignInToSearch);
+      }
+      return (found ?? query)
         ..results = const []
         ..hasNextPage = false;
     }
-    return simklAuth.queries.search(query);
+    return found;
   }
 }

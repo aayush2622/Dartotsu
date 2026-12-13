@@ -48,31 +48,31 @@ dependencies:
 
   # UI Components
   flutter_animate: ^4.5.2
-  cached_network_image: ^4.0.7
-  flutter_cache_manager: ^3.5.0
+  cached_network_image: ^4.1.1
+  flutter_cache_manager: ^3.6.0
   precached_network_image: ^1.4.1
-  flutter_svg: ^2.5.0
+  flutter_svg: ^2.6.0
   skeletonizer: ^3.0.0
   markdown_widget: ^2.3.2+8
   dpad: ^3.3.0
   dynamic_color: ^2.1.0
   # dynamic_color 2.x exposes material_ui's ColorScheme; see Core/ThemeManager/DynamicColorScheme.dart
-  material_ui: ^1.11.1
+  material_ui: ^1.13.0
 
   # UI Enhancements
-  html: ^0.15.7
-  intl: any
+  html: ^0.15.8
+  intl: ^0.20.3
 
   # Platform Specific
-  window_manager: ^0.7.1
-  nativeapi: ^0.6.2
+  window_manager: ^0.7.2
+  nativeapi: ^0.6.3
   gamepads: ^0.1.15
-  screen_retriever: ^0.4.1
+  screen_retriever: ^0.4.2
   dbus: ^0.8.1
-  permission_handler: ^13.0.2
+  permission_handler: ^13.1.1
   flutter_local_notifications: ^23.0.4
   wakelock_plus: ^1.8.2
-  flutter_media_session: ^3.2.1
+  flutter_media_session: ^3.3.1
   volume_controller: ^3.7.1
   screen_brightness:
     git:
@@ -90,11 +90,11 @@ dependencies:
   receive_sharing_intent: ^1.9.0
   device_info_plus: ^13.3.0
   package_info_plus: ^10.2.2
-  file_picker: ^13.4.1
+  file_picker: ^13.6.3
   share_plus: ^13.3.1
   url_launcher: ^6.3.3
   collection: ^1.19.1
-  webview_all: ^1.5.2
+  webview_all: ^1.5.5
   dartotsu_extension_bridge:
     #path: ../DartotsuExtensionBridge
     git:
@@ -105,9 +105,9 @@ dependencies:
   xml: ^6.6.1
   flutter_displaymode: ^0.7.0
   flutter_tts: ^4.2.5
-  mobile_scanner: ^7.5.0
-  local_auth: ^3.0.2
-  pdfrx: ^3.1.0
+  mobile_scanner: ^7.5.1
+  local_auth: ^3.0.3
+  pdfrx: ^3.7.0
   youtube_explode_dart: ^3.1.0
 
 # Development dependencies

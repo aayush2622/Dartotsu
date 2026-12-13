@@ -6383,6 +6383,24 @@ class AppLocalizationsKo extends AppLocalizations {
   String get novelThemeBlack => '검정';
 
   @override
+  String get novelAlign => 'Text alignment';
+
+  @override
+  String get novelAlignDesc => 'Left, center, justify, or right';
+
+  @override
+  String get novelAlignLeft => 'Left';
+
+  @override
+  String get novelAlignCenter => 'Center';
+
+  @override
+  String get novelAlignJustify => 'Justify';
+
+  @override
+  String get novelAlignRight => 'Right';
+
+  @override
   String get novelJustify => '양쪽 맞춤';
 
   @override

@@ -76,30 +76,6 @@ List<TrailerQuality> trailerQualities(StreamManifest manifest) {
   ];
 }
 
-/// Adaptive streams (separate video and audio). The iOS client returns these
-/// when it has no HLS manifest.
-List<TrailerQuality> trailerAdaptive(StreamManifest manifest) {
-  final audio =
-      (manifest.audioOnly.toList()
-            ..sort((a, b) => b.bitrate.compareTo(a.bitrate)))
-          .firstOrNull;
-  final byHeight = <int, VideoOnlyStreamInfo>{};
-  for (final s in manifest.videoOnly) {
-    final h = s.videoResolution.height;
-    final current = byHeight[h];
-    if (current == null ||
-        (!current.videoCodec.startsWith('avc1') &&
-            s.videoCodec.startsWith('avc1'))) {
-      byHeight[h] = s;
-    }
-  }
-  final heights = byHeight.keys.toList()..sort((a, b) => b.compareTo(a));
-  return [
-    for (final h in heights)
-      TrailerQuality(h, byHeight[h]!.url.toString(), audio?.url.toString()),
-  ];
-}
-
 List<TrailerQuality> trailerMuxed(StreamManifest manifest) {
   final byHeight = <int, MuxedStreamInfo>{};
   for (final s in manifest.muxed) {
@@ -147,26 +123,18 @@ class TrailerState extends ScreenState {
   String get fallbackThumbnail =>
       'https://img.youtube.com/vi/$videoId/hqdefault.jpg';
 
-  List<TrailerQuality> _from(StreamManifest manifest) {
-    final hls = trailerQualities(manifest);
-    if (hls.isNotEmpty) return hls;
-    final adaptive = trailerAdaptive(manifest);
-    if (adaptive.isNotEmpty) return adaptive;
-    return trailerMuxed(manifest);
-  }
-
   Future<List<TrailerQuality>> _find(YoutubeExplode yt) async {
     final streams = yt.videos.streamsClient;
     try {
-      final found = _from(
+      final hls = trailerQualities(
         await streams.getManifest(videoId, ytClients: [YoutubeApiClient.ios]),
       );
-      if (found.isNotEmpty) return found;
+      if (hls.isNotEmpty) return hls;
     } catch (e) {
       logger('Trailer: iOS client failed: $e', tag: 'PLAYER');
     }
     try {
-      return _from(
+      return trailerMuxed(
         await streams.getManifest(
           videoId,
           ytClients: [YoutubeApiClient.androidSdkless],
@@ -178,38 +146,40 @@ class TrailerState extends ScreenState {
     }
   }
 
-  /// The downloaded player addon is optional on Linux when libmpv is already
-  /// installed on the system.
-  Future<bool> _engine() async {
-    if (await Mpv.ensureIfInstalled()) return true;
-    if (!Platform.isLinux) return false;
-    const paths = [
-      '/usr/lib/libmpv.so.2',
-      '/usr/lib64/libmpv.so.2',
-      '/usr/lib/libmpv.so',
-    ];
-    for (final path in paths) {
-      if (!File(path).existsSync()) continue;
-      try {
-        MediaKit.ensureInitialized(libmpv: path);
-        return true;
-      } catch (e, st) {
-        logError('Trailer', e, st);
-      }
-    }
-    return false;
+  static bool _leavesPlayer(Uri? uri) {
+    if (uri == null) return false;
+    final host = uri.host.toLowerCase();
+    final site =
+        host == 'youtu.be' ||
+        host == 'youtube.com' ||
+        host.endsWith('.youtube.com');
+    return site && !uri.path.startsWith('/embed');
   }
 
   Future<void> _embed() async {
     final c = WebViewController();
     await c.setJavaScriptMode(JavaScriptMode.unrestricted);
     await c.setBackgroundColor(Colors.black);
-    await c.loadRequest(
-      Uri.parse(
-        'https://www.youtube-nocookie.com/embed/$videoId'
-        '?autoplay=1&playsinline=1&rel=0',
+    await c.setNavigationDelegate(
+      NavigationDelegate(
+        onNavigationRequest: (request) {
+          if (!request.isMainFrame ||
+              !_leavesPlayer(Uri.tryParse(request.url))) {
+            return NavigationDecision.navigate;
+          }
+          unawaited(openBrowser());
+          return NavigationDecision.prevent;
+        },
       ),
-      headers: const {'Referer': '$_embedOrigin/'},
+    );
+    await c.loadRequest(
+      Uri.https('www.youtube-nocookie.com', '/embed/$videoId', {
+        'autoplay': '1',
+        'playsinline': '1',
+        'rel': '0',
+        'modestbranding': '1',
+      }),
+      headers: const {'Referer': 'https://www.youtube.com/'},
     );
     web = c;
     embed.value = true;
@@ -221,7 +191,7 @@ class TrailerState extends ScreenState {
     started.value = true;
     loading.value = true;
     failed.value = false;
-    if (!await _engine()) {
+    if (!await Mpv.ensureIfInstalled()) {
       await _fallback();
       return;
     }

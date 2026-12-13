@@ -1,3 +1,5 @@
+import '../Detail/ListEditorSheet.dart';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:skeletonizer/skeletonizer.dart';
@@ -162,6 +164,9 @@ class _CalendarScreenState extends BaseScreen<CalendarScreen>
             onTap: () => e.open != null
                 ? e.open!()
                 : openDetail(context, service, e.media),
+            onLongPress: e.open != null
+                ? null
+                : () => showQuickListEditor(context, service, e.media),
             child: Padding(
               padding: EdgeInsets.all(Dimens.gapSm + 2),
               child: Row(

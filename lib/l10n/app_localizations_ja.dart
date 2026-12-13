@@ -6380,6 +6380,24 @@ class AppLocalizationsJa extends AppLocalizations {
   String get novelThemeBlack => 'ブラック';
 
   @override
+  String get novelAlign => 'Text alignment';
+
+  @override
+  String get novelAlignDesc => 'Left, center, justify, or right';
+
+  @override
+  String get novelAlignLeft => 'Left';
+
+  @override
+  String get novelAlignCenter => 'Center';
+
+  @override
+  String get novelAlignJustify => 'Justify';
+
+  @override
+  String get novelAlignRight => 'Right';
+
+  @override
   String get novelJustify => '両端揃え';
 
   @override

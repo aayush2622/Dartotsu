@@ -46,6 +46,7 @@ Media _$MediaFromJson(Map<String, dynamic> json) => Media(
   source: json['source'] as String?,
   countryOfOrigin: json['countryOfOrigin'] as String?,
   meanScore: (json['meanScore'] as num?)?.toInt(),
+  totalVolumes: (json['totalVolumes'] as num?)?.toInt(),
   genres:
       (json['genres'] as List<dynamic>?)?.map((e) => e as String).toList() ??
       const [],
@@ -103,6 +104,7 @@ Map<String, dynamic> _$MediaToJson(Media instance) => <String, dynamic>{
   'source': instance.source,
   'countryOfOrigin': instance.countryOfOrigin,
   'meanScore': instance.meanScore,
+  'totalVolumes': instance.totalVolumes,
   'genres': instance.genres,
   'tags': instance.tags,
   'description': instance.description,

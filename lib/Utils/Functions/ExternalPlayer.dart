@@ -156,7 +156,7 @@ Future<bool> openInWebVideoCast(v.Video video) async {
         for (final t in tracks) CastSubtitle(t.file!, t.label ?? 'Subtitles'),
       ],
     );
-    if (proxy == null) return false;
+    if (proxy == null) return _openChooser(video, package: webVideoCastPackage);
     shared = v.Video(
       video.title,
       proxy.url,

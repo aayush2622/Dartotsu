@@ -369,11 +369,12 @@ class DetailState extends ScreenState {
 
   String listLabel(Media m) {
     final label = statusLabel(m.userStatus);
-    final done = m.userProgress ?? 0;
+    final volumes = m.volumeFirst;
+    final done = (volumes ? m.userVolume : m.userProgress) ?? 0;
     if (m.userStatus == null || m.userStatus == 'PLANNING' || done <= 0) {
       return label;
     }
-    final total = m.totalUnits;
+    final total = volumes ? m.totalVolumes : m.totalUnits;
     return total == null || total <= 0
         ? '$label · $done'
         : '$label · $done/$total';

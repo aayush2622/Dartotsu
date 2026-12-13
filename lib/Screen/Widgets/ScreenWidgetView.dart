@@ -18,6 +18,7 @@ class ScreenWidgetView extends StatelessWidget {
   final ScreenWidget item;
   final String heroPrefix;
   final void Function(Media media, String? heroTag)? onMediaTap;
+  final void Function(Media media)? onMediaLongPress;
   final void Function(Character character)? onCharacterTap;
   final void Function(Author staff)? onStaffTap;
 
@@ -26,6 +27,7 @@ class ScreenWidgetView extends StatelessWidget {
     super.key,
     this.heroPrefix = '',
     this.onMediaTap,
+    this.onMediaLongPress,
     this.onCharacterTap,
     this.onStaffTap,
   });
@@ -94,6 +96,9 @@ class ScreenWidgetView extends StatelessWidget {
       mediaList: item.media,
       heroPrefix: heroPrefix,
       onMediaTap: (ctx, i, media, tag) => onMediaTap?.call(media, tag),
+      onMediaLongPress: onMediaLongPress == null
+          ? null
+          : (ctx, i, media) => onMediaLongPress!(media),
       onLoadMore: item.onLoadMore == null ? null : _more,
     );
     return item.section?.call(data) ?? MediaSection(data: data);

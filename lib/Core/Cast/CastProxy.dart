@@ -47,7 +47,9 @@ class CastProxy {
     final sniffed = await _sniff(video);
     isHls = sniffed.hls;
     contentType = isHls ? 'application/x-mpegURL' : sniffed.type;
-    videoUrl = isHls ? '$base/hls/master.m3u8' : '$base/video';
+    videoUrl = isHls
+        ? '$base/hls/master.m3u8'
+        : '$base/video${_extension(contentType)}';
     subtitleUrls = [
       for (var i = 0; i < _subtitles.length; i++) '$base/subtitles/$i.vtt',
     ];
@@ -74,6 +76,15 @@ class CastProxy {
   }
 
   String get _base => 'http://$_host:${_server?.port}';
+
+  static String _extension(String type) {
+    final lower = type.toLowerCase();
+    if (lower.contains('webm')) return '.webm';
+    if (lower.contains('matroska')) return '.mkv';
+    if (lower.startsWith('audio/mpeg')) return '.mp3';
+    if (lower.startsWith('audio/')) return '.m4a';
+    return '.mp4';
+  }
 
   static String _typeByName(String url) {
     final path = Uri.tryParse(url)?.path.toLowerCase() ?? url.toLowerCase();
@@ -211,7 +222,7 @@ class CastProxy {
         return;
       }
       switch (request.uri.path) {
-        case '/video':
+        case final path when path == '/video' || path.startsWith('/video.'):
           await _serveVideo(request);
         case '/hls/master.m3u8':
           await _serveMaster(request);

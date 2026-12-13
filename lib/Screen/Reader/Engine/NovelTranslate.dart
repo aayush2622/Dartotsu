@@ -122,3 +122,16 @@ String _code(String lang) => switch (lang.toLowerCase()) {
   'fil' => 'tl',
   _ => lang,
 };
+
+final _synopsisTranslator = NovelTranslator();
+
+Future<String> translateSynopsis(String text, String to) async {
+  final lines = [
+    for (final l in text.split(RegExp(r'\n+')))
+      if (l.trim().isNotEmpty) l.trim(),
+  ];
+  final out = await _synopsisTranslator.translate([
+    for (final l in lines) NovelParagraph(l),
+  ], to);
+  return [for (final b in out) (b as NovelParagraph).text].join('\n\n');
+}
