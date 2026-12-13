@@ -119,6 +119,7 @@ class IdMapper {
         final res = await find<NetworkManager>().get(
           anime ? _animeSource : _mangaSource,
           decodeJson: false,
+          unlimited: true,
         );
         if (res.statusCode == 200 && res.data is String) {
           final flat = await compute(
