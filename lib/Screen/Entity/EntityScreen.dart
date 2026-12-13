@@ -1,3 +1,5 @@
+import '../Detail/ListEditorSheet.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -173,6 +175,8 @@ class _EntityScreenState extends BaseScreen<EntityScreen>
         item,
         heroPrefix: 'entity:${widget.id}',
         onMediaTap: (media, _) => state.host.openMedia(media),
+        onMediaLongPress: (media) =>
+            showQuickListEditor(context, state.service, media),
         onCharacterTap: (c) =>
             state.host.openCharacter(c.id, name: c.name, image: c.image),
         onStaffTap: (s) =>

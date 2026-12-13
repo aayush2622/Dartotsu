@@ -1,3 +1,5 @@
+import 'ListEditorSheet.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -227,6 +229,8 @@ class _DetailScreenState extends BaseScreen<DetailScreen>
                   item,
                   heroPrefix: 'detail:${state.host.media.value.id}',
                   onMediaTap: state.open,
+                  onMediaLongPress: (m) =>
+                      showQuickListEditor(context, state.view.service, m),
                   onCharacterTap: state.openCharacter,
                   onStaffTap: state.openStaff,
                 ).animateFadeUp(

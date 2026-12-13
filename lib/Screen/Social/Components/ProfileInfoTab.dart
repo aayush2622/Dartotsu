@@ -1,3 +1,4 @@
+import '../../Detail/ListEditorSheet.dart';
 import '../../../Logger.dart';
 
 import 'dart:async';
@@ -184,6 +185,7 @@ class _ProfileInfoTabState extends State<ProfileInfoTab>
       w,
       heroPrefix: 'profile:${widget.userId}',
       onMediaTap: (m, tag) => openDetail(context, service, m, heroTag: tag),
+      onMediaLongPress: (m) => showQuickListEditor(context, service, m),
       onCharacterTap: (c) => openEntity(
         context,
         service,
