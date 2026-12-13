@@ -141,20 +141,40 @@ class TrailerState extends ScreenState {
     }
   }
 
+  static bool _leavesPlayer(Uri? uri) {
+    if (uri == null) return false;
+    final host = uri.host.toLowerCase();
+    final site =
+        host == 'youtu.be' ||
+        host == 'youtube.com' ||
+        host.endsWith('.youtube.com');
+    return site && !uri.path.startsWith('/embed');
+  }
+
   Future<void> _embed() async {
     final c = WebViewController();
     await c.setJavaScriptMode(JavaScriptMode.unrestricted);
     await c.setBackgroundColor(Colors.black);
-    await c.loadHtmlString(
-      '<!DOCTYPE html><html><head>'
-      '<meta name="viewport" content="width=device-width,initial-scale=1">'
-      '<style>html,body{margin:0;height:100%;background:#000}'
-      'iframe{border:0;width:100%;height:100%}</style></head><body>'
-      '<iframe src="https://www.youtube.com/embed/$videoId'
-      '?autoplay=1&playsinline=1&rel=0&modestbranding=1" '
-      'allow="autoplay; encrypted-media; picture-in-picture; fullscreen" '
-      'allowfullscreen></iframe></body></html>',
-      baseUrl: 'https://www.youtube.com',
+    await c.setNavigationDelegate(
+      NavigationDelegate(
+        onNavigationRequest: (request) {
+          if (!request.isMainFrame ||
+              !_leavesPlayer(Uri.tryParse(request.url))) {
+            return NavigationDecision.navigate;
+          }
+          unawaited(openBrowser());
+          return NavigationDecision.prevent;
+        },
+      ),
+    );
+    await c.loadRequest(
+      Uri.https('www.youtube-nocookie.com', '/embed/$videoId', {
+        'autoplay': '1',
+        'playsinline': '1',
+        'rel': '0',
+        'modestbranding': '1',
+      }),
+      headers: const {'Referer': 'https://www.youtube.com/'},
     );
     web = c;
     embed.value = true;
