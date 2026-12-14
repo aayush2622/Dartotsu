@@ -33,7 +33,7 @@ jobs:
       dmg_link: ${{ steps.gdriveUpload.outputs.web-content-link }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Flutter env
         uses: ./.github/actions/setup-flutter-env
@@ -64,7 +64,7 @@ jobs:
 
       - name: Upload macOS artifact
         if: ${{ inputs.publish-mode == 'artifact' || inputs.publish-mode == 'both' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: macos-dmg
           path: build/macos/Release/Dartotsu-macos-${{ env.SAFE_REF }}.dmg

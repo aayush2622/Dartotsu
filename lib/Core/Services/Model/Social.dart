@@ -12,6 +12,7 @@ enum AppLinkKind {
   studio,
   activity,
   group,
+  thread,
 }
 
 class AppLink {

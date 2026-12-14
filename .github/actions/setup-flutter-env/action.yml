@@ -27,6 +27,57 @@ runs:
           echo "FLUTTER_VERSION=${FLUTTER_VERSION_DEFAULT}" >> "$GITHUB_ENV"
         fi
 
+    - name: Provide unzip shim on Windows
+      if: runner.os == 'Windows'
+      shell: bash
+      run: |
+        set -euo pipefail
+
+        if command -v unzip >/dev/null 2>&1; then
+          echo "unzip is already available: $(command -v unzip)"
+          exit 0
+        fi
+
+        # Git for Windows 2.56.1.windows.2 removed unzip from runner images (20261207+),
+        # breaking subosito/flutter-action's SDK extraction on cache misses
+        # (actions/runner-images#15504, subosito/flutter-action#408).
+        # Provide a minimal shim backed by Windows' built-in tar.exe (bsdtar).
+        shim_dir="$(cygpath -u "$RUNNER_TEMP")/unzip-shim"
+        mkdir -p "$shim_dir"
+        cat > "$shim_dir/unzip" <<'SHIM'
+        #!/usr/bin/env bash
+        set -euo pipefail
+
+        archive=""
+        dest="."
+        while [ $# -gt 0 ]; do
+          case "$1" in
+            -q | -o | -qo | -oq) ;;
+            -d)
+              [ $# -ge 2 ] || { echo "unzip shim: -d requires a directory" >&2; exit 2; }
+              dest="$2"
+              shift
+              ;;
+            -*)
+              echo "unzip shim: unsupported option: $1" >&2
+              exit 2
+              ;;
+            *)
+              [ -z "$archive" ] || { echo "unzip shim: unexpected extra argument: $1" >&2; exit 2; }
+              archive="$1"
+              ;;
+          esac
+          shift
+        done
+
+        [ -n "$archive" ] || { echo "unzip shim: no archive specified" >&2; exit 2; }
+        mkdir -p "$dest"
+        exec "$(cygpath --sysdir)/tar.exe" -xf "$archive" -C "$dest"
+        SHIM
+        chmod +x "$shim_dir/unzip"
+        cygpath -w "$shim_dir" >> "$GITHUB_PATH"
+        echo "Installed tar.exe-backed unzip shim at $shim_dir/unzip"
+
     - name: Setup Flutter
       id: setup-flutter
       uses: subosito/flutter-action@v2

@@ -10,6 +10,8 @@ import '../../Widgets/Components/NotImplemented.dart';
 import '../Feed/FeedNavigation.dart';
 import 'ActivityFeedScreen.dart';
 import 'FollowScreen.dart';
+import 'ForumScreen.dart';
+import 'ForumThreadScreen.dart';
 import 'GroupScreen.dart';
 import 'InboxScreen.dart';
 import 'ProfileScreen.dart';
@@ -141,7 +143,27 @@ Future<void> openAppLink(
       openActivityFeed(context, service, activityId: link.value);
     case AppLinkKind.group:
       openGroup(context, service, link.value);
+    case AppLinkKind.thread:
+      openForumThread(context, service, link.value);
   }
+}
+
+void openForum(BuildContext context, MediaService service) {
+  if (service.socialView?.hasForum != true) return;
+  navigateToPage(context, ForumScreen(service: service));
+}
+
+void openForumThread(
+  BuildContext context,
+  MediaService service,
+  String id, {
+  ForumThread? seed,
+}) {
+  if (service.socialView?.hasForum != true) return;
+  navigateToPage(
+    context,
+    ForumThreadScreen(service: service, id: id, seed: seed),
+  );
 }
 
 void openGroup(

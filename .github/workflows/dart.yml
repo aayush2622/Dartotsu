@@ -52,7 +52,7 @@ jobs:
       actions: write
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Prune stale Actions caches
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -156,12 +156,12 @@ jobs:
       commit_logs: ${{ steps.commit_logs.outputs.commit_logs }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Download last SHA artifact
-        uses: dawidd6/action-download-artifact@v6
+        uses: dawidd6/action-download-artifact@v28
         with:
           workflow: dart.yml
           name: last-sha
@@ -216,13 +216,13 @@ jobs:
 
       - name: Upload Current SHA as Artifact
         if: github.event_name == 'push' || inputs.dry_run != true
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: last-sha
           path: last_sha.txt
 
       - name: Download all build artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: raw-artifacts
           merge-multiple: true

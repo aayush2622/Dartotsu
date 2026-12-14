@@ -39,7 +39,7 @@ jobs:
       zip_link: ${{ steps.gdriveUpload.outputs.web-content-link }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Signing Tool
         shell: pwsh
@@ -54,7 +54,7 @@ jobs:
           flutter-version-secret: ${{ secrets.FLUTTER_VERSION }}
 
       - name: Setup NuGet.exe for use with actions
-        uses: NuGet/setup-nuget@v2.0.1
+        uses: NuGet/setup-nuget@v4
         with:
           nuget-version: latest
 
@@ -92,7 +92,7 @@ jobs:
 
       - name: Upload Windows artifact
         if: ${{ inputs.publish-mode == 'artifact' || inputs.publish-mode == 'both' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: windows-installer
           path: build/windows/x64/installer/Release/Dartotsu-x86_64-${{ env.version }}-Installer.exe

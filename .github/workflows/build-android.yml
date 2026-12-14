@@ -45,7 +45,7 @@ jobs:
       apk_link: ${{ steps.gdriveUpload_arm64.outputs.web-content-link }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Flutter env
         uses: ./.github/actions/setup-flutter-env
@@ -68,7 +68,7 @@ jobs:
 
       - name: Cache Rust toolchain
         if: ${{ inputs.clean-build != true && !contains(github.event.head_commit.message || '', '[clean]') }}
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ~/.rustup
@@ -96,7 +96,7 @@ jobs:
 
       - name: Cache rhttp cargo target
         if: ${{ inputs.clean-build != true && !contains(github.event.head_commit.message || '', '[clean]') && steps.rhttp-cargo.outputs.hash != 'missing' }}
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: build/rhttp/build/aarch64-linux-android
           key: v1-${{ runner.os }}-rhttp-target-${{ steps.rhttp-cargo.outputs.hash }}
@@ -106,7 +106,7 @@ jobs:
 
       - name: Save Gradle cache
         if: ${{ !cancelled() && steps.android.outputs.gradle-restored != 'true' && steps.android.outputs.gradle-cache-key != '' && inputs.clean-build != true && !contains(github.event.head_commit.message || '', '[clean]') }}
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: |
             ~/.gradle/caches/modules-2
@@ -134,7 +134,7 @@ jobs:
 
       - name: Upload Android artifacts
         if: ${{ inputs.publish-mode == 'artifact' || inputs.publish-mode == 'both' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: android-apks
           path: build/app/outputs/flutter-apk/Dartotsu_Android_*.apk

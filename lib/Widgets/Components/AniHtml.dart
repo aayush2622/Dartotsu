@@ -14,6 +14,8 @@ import 'package:html/dom.dart' as dom;
 import 'package:html/parser.dart' as html_parser;
 
 import '../../Core/NetworkManager/NetworkManager.dart';
+import '../../Screen/Detail/Trailer/TrailerSection.dart';
+import '../../Screen/Detail/Trailer/TrailerState.dart';
 import '../../Utils/Extensions/ContextExtensions.dart';
 import '../../Utils/Function.dart';
 import 'Clickable.dart';
@@ -68,19 +70,18 @@ class _AniHtmlState extends State<AniHtml> {
     'pre',
     'blockquote',
     'video',
+    'iframe',
     'details',
     'table',
   };
 
   static final _media = RegExp(r'anilist\.co/(anime|manga)/(\d+)');
-  static final _youtube = RegExp(
-    r'(?:v=|youtu\.be/|embed/|shorts/)([0-9A-Za-z_-]{11})',
-  );
 
   late dom.DocumentFragment _tree = _parse();
   final _revealed = <int>{};
   final _recognizers = <TapGestureRecognizer>[];
   int _spoilers = 0;
+  int _embeds = 0;
   final _expanded = false.live;
   final _overflows = false.live;
   final _revealTick = Trigger();
@@ -123,11 +124,36 @@ class _AniHtmlState extends State<AniHtml> {
   static final _textLink = RegExp(
     r'\[([^\]\[<>\n]+)\]\(\s*(?:<a\b[^>]*>)?\s*(https?://(?:[^)\s<]|<a\b[^>]*>[^<]*</a>)+)\s*(?:</a>)?\s*\)',
   );
-  static final _underBold = RegExp(r'(?<![\w=])__([^_<>\n]+?)__(?!\w)');
+  static final _underBold = RegExp(
+    r'(?<![\w=])__((?:[^_<>\n]|<[^>]+>)+?)__(?!\w)',
+  );
+  static final _starBold = RegExp(
+    r'(?<![\w*])\*\*((?:[^*\n<>]|<[^>]+>)+?)\*\*(?!\*)',
+  );
+  static final _tickCode = RegExp(r'`([^`\n<>]+)`');
+  static final _underItalic = RegExp(r'(?<![\w_])_([^_\n<>]+?)_(?!_)');
 
   static String _bareUrl(String url) => url.replaceAll(_anyTag, '');
 
-  static String _markdownLeft(String html) => html
+  static final _keptBlock = RegExp(
+    r'<pre\b[^>]*>[\s\S]*?</pre>|<code\b[^>]*>[\s\S]*?</code>',
+    caseSensitive: false,
+  );
+
+  static String _markdownLeft(String html) {
+    final out = StringBuffer();
+    var cursor = 0;
+    for (final kept in _keptBlock.allMatches(html)) {
+      out
+        ..write(_markdownOutside(html.substring(cursor, kept.start)))
+        ..write(kept.group(0));
+      cursor = kept.end;
+    }
+    out.write(_markdownOutside(html.substring(cursor)));
+    return out.toString();
+  }
+
+  static String _markdownOutside(String html) => html
       .replaceAllMapped(
         _imageLink,
         (m) => '<a href="${_bareUrl(m.group(2)!)}">${m.group(1)}</a>',
@@ -136,7 +162,10 @@ class _AniHtmlState extends State<AniHtml> {
         _textLink,
         (m) => '<a href="${_bareUrl(m.group(2)!)}">${m.group(1)}</a>',
       )
-      .replaceAllMapped(_underBold, (m) => '<b>${m.group(1)}</b>');
+      .replaceAllMapped(_underBold, (m) => '<b>${m.group(1)}</b>')
+      .replaceAllMapped(_starBold, (m) => '<b>${m.group(1)}</b>')
+      .replaceAllMapped(_tickCode, (m) => '<code>${m.group(1)}</code>')
+      .replaceAllMapped(_underItalic, (m) => '<i>${m.group(1)}</i>');
 
   static String _normalize(String source) {
     final html = _markdownLeft(_unescapeImages(source))
@@ -226,6 +255,7 @@ class _AniHtmlState extends State<AniHtml> {
   Widget _buildBody(BuildContext context) {
     _clearRecognizers();
     _spoilers = 0;
+    _embeds = 0;
     _revealTick.track();
     final blocks = _blocks(_tree.nodes, _base, TextAlign.start);
     final body = Column(
@@ -575,14 +605,30 @@ class _AniHtmlState extends State<AniHtml> {
           ),
         );
       case 'ul' || 'ol':
+        final lis = e.children.where((c) => c.localName == 'li').toList();
+        if (lis.isEmpty) {
+          final children = _blocks(e.nodes, style, align, centered: centered);
+          if (children.isEmpty) return null;
+          return Padding(
+            padding: const EdgeInsetsDirectional.only(
+              start: 16,
+              top: 2,
+              bottom: 2,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: children,
+            ),
+          );
+        }
         final ordered = e.localName == 'ol';
-        var index = 0;
+        var index = (int.tryParse(e.attributes['start'] ?? '') ?? 1) - 1;
         return Padding(
           padding: const EdgeInsets.symmetric(vertical: 4),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (final li in e.children.where((c) => c.localName == 'li'))
+              for (final li in lis)
                 Padding(
                   padding: const EdgeInsetsDirectional.only(
                     start: 6,
@@ -644,6 +690,8 @@ class _AniHtmlState extends State<AniHtml> {
             children: _blocks(e.nodes, style, align),
           ),
         );
+      case 'iframe':
+        return _inlineYoutube(e.attributes['src'] ?? '');
       case 'video':
         return _videoTile(e);
       default:
@@ -657,17 +705,36 @@ class _AniHtmlState extends State<AniHtml> {
   }
 
   Widget _youtubeTile(dom.Element e) {
-    final token = e.attributes['id'] ?? e.text;
-    final id = _youtube.firstMatch(token)?.group(1);
-    final url = id == null ? token : 'https://www.youtube.com/watch?v=$id';
-    final thumb = id == null
-        ? null
-        : 'https://img.youtube.com/vi/$id/hqdefault.jpg';
+    final token = (e.attributes['id'] ?? e.text).trim();
+    final url = _youtubeWatch(token);
+    if (url != null) return _inlineYoutube(url) ?? const SizedBox.shrink();
+    if (token.isEmpty) return const SizedBox.shrink();
     return _MediaTile(
-      thumbnail: thumb,
       icon: Icons.play_circle_fill_rounded,
       label: 'YouTube',
-      onTap: () => openLinkInBrowser(url),
+      onTap: () => openLinkInBrowser(token),
+    );
+  }
+
+  String? _youtubeWatch(String token) {
+    final id =
+        youtubeId(token) ??
+        (RegExp(r'^[\w-]{11}$').hasMatch(token) ? token : null);
+    return id == null ? null : 'https://www.youtube.com/watch?v=$id';
+  }
+
+  Widget? _inlineYoutube(String url) {
+    if (!TrailerSection.supports(url)) return null;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: SizedBox(
+        width: double.infinity,
+        child: TrailerSection(
+          key: ValueKey('yt-${_embeds++}-$url'),
+          url: url,
+          embedded: true,
+        ),
+      ),
     );
   }
 
@@ -682,11 +749,12 @@ class _AniHtmlState extends State<AniHtml> {
       }
     }
     if (src.isEmpty) return const SizedBox.shrink();
-    return _MediaTile(
-      icon: Icons.play_circle_outline_rounded,
-      label: getString.mediaVideo,
-      onTap: () => openLinkInBrowser(src),
-    );
+    return _inlineYoutube(src) ??
+        _MediaTile(
+          icon: Icons.play_circle_outline_rounded,
+          label: getString.mediaVideo,
+          onTap: () => openLinkInBrowser(src),
+        );
   }
 
   List<InlineSpan> _inlineSpans(
@@ -990,13 +1058,11 @@ class _BrokenImage extends StatelessWidget {
 }
 
 class _MediaTile extends StatelessWidget {
-  final String? thumbnail;
   final IconData icon;
   final String label;
   final VoidCallback onTap;
 
   const _MediaTile({
-    this.thumbnail,
     required this.icon,
     required this.label,
     required this.onTap,
@@ -1021,12 +1087,6 @@ class _MediaTile extends StatelessWidget {
                   fit: StackFit.expand,
                   children: [
                     ColoredBox(color: scheme.surfaceContainerHighest),
-                    if (thumbnail != null)
-                      Image.network(
-                        thumbnail!,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                      ),
                     ColoredBox(color: Colors.black.withValues(alpha: 0.28)),
                     Center(child: Icon(icon, size: 56, color: Colors.white)),
                     PositionedDirectional(

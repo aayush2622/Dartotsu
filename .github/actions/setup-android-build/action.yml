@@ -32,7 +32,7 @@ runs:
     - name: Restore Gradle cache
       id: gradle-cache
       if: ${{ inputs.clean-build != 'true' && !contains(github.event.head_commit.message || '', '[clean]') }}
-      uses: actions/cache/restore@v4
+      uses: actions/cache/restore@v6
       with:
         path: |
           ~/.gradle/caches/modules-2
@@ -60,7 +60,7 @@ runs:
         sudo ln -sf /usr/bin/ninja /usr/local/lib/android/sdk/cmake/3.18.1/bin/ninja
 
     - name: Setup Java
-      uses: actions/setup-java@v4
+      uses: actions/setup-java@v6
       with:
         distribution: oracle
         java-version: "17"

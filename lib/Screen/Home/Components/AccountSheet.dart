@@ -21,6 +21,7 @@ import '../../Login/LoginScreen.dart';
 import '../../Downloads/DownloadsScreen.dart';
 import '../../Settings/SettingsScreen.dart';
 import '../../Social/ActivityFeedScreen.dart';
+import '../../Social/ForumScreen.dart';
 import '../../Social/GroupsScreen.dart';
 import '../../Social/ProfileScreen.dart';
 import '../../Social/SocialNavigation.dart';
@@ -57,6 +58,13 @@ void showAccountSheet(BuildContext context, MediaServiceController controller) {
                     title: getString.activity,
                     sheetContext: context,
                     open: ActivityFeedScreen(service: service),
+                  ),
+                if (service.socialView!.hasForum)
+                  _Destination(
+                    icon: Icons.article_rounded,
+                    title: getString.forum,
+                    sheetContext: context,
+                    open: ForumScreen(service: service),
                   ),
                 if (service.socialView!.hasGroups)
                   _Destination(
