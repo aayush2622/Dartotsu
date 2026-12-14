@@ -3767,6 +3767,24 @@ abstract class AppLocalizations {
   /// **'Opens your apps on trakt.tv'**
   String get traktCreateAppDesc;
 
+  /// No description provided for @traktSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up Trakt'**
+  String get traktSetupTitle;
+
+  /// No description provided for @traktSetupHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Trakt needs your own app to sign in. Create one on trakt.tv and add these Redirect URIs, one per line:\n\n{uris}\n\nThen paste its Client ID below.'**
+  String traktSetupHelp(String uris);
+
+  /// No description provided for @traktClientIdMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your Trakt Client ID to sign in'**
+  String get traktClientIdMissing;
+
   /// No description provided for @traktRedirectHelp.
   ///
   /// In en, this message translates to:

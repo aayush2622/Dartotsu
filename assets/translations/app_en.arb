@@ -843,6 +843,16 @@
     "traktClientIdDesc": "Sign in with your own Trakt app instead of the built-in one",
     "traktCreateApp": "Create a Trakt app",
     "traktCreateAppDesc": "Opens your apps on trakt.tv",
+    "traktSetupTitle": "Set up Trakt",
+    "traktSetupHelp": "Trakt needs your own app to sign in. Create one on trakt.tv and add these Redirect URIs, one per line:\n\n{uris}\n\nThen paste its Client ID below.",
+    "@traktSetupHelp": {
+        "placeholders": {
+            "uris": {
+                "type": "String"
+            }
+        }
+    },
+    "traktClientIdMissing": "Enter your Trakt Client ID to sign in",
     "traktRedirectHelp": "On trakt.tv/oauth/applications create an app and add these Redirect URIs, one per line:\n\n{uris}\n\nThen paste its Client ID here, save and sign in again.",
     "@traktRedirectHelp": {
         "placeholders": {

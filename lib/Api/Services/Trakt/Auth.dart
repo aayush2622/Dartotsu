@@ -10,6 +10,7 @@ import '../../../Core/ThemeManager/LanguageSwitcher.dart';
 import '../../../Logger.dart';
 import '../../../Utils/Functions/SnackBar.dart';
 import 'Client.dart';
+import 'ClientIdPrompt.dart';
 import 'Data/User.dart';
 import 'Mutations.dart';
 import 'Prefs.dart';
@@ -69,6 +70,7 @@ class TraktAuth extends AppController
 
   @override
   Future<bool> login() async {
+    if (!await ensureTraktClientId()) return false;
     try {
       return await _login();
     } catch (e, st) {

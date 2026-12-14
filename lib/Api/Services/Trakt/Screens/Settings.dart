@@ -9,11 +9,9 @@ import '../../../../Utils/Functions/SnackBar.dart';
 import '../../../../Widgets/Components/AlertDialogBuilder.dart';
 import '../../../../Widgets/Components/HomeLayoutSheet.dart';
 import '../Auth.dart';
+import '../ClientIdPrompt.dart';
 import '../Data/User.dart';
 import '../Prefs.dart';
-
-const _appsUrl = 'https://trakt.tv/oauth/applications';
-const _redirects = 'dartotsu://trakt\nhttp://localhost:43721/trakt';
 
 String _shown(Pref<Map<String, bool>> pref) => getString.sectionsShown(
   pref.rx.value.values.where((v) => v).length,
@@ -78,7 +76,7 @@ class TraktSettingsView extends SettingsScreenView {
         name: getString.traktCreateApp,
         description: getString.traktCreateAppDesc,
         icon: Icons.open_in_new_rounded,
-        onClick: () => openLinkInBrowser(_appsUrl),
+        onClick: () => openLinkInBrowser(traktAppsUrl),
       ),
       Setting.normal(
         name: getString.refreshFromTrakt,
@@ -130,7 +128,7 @@ class TraktSettingsView extends SettingsScreenView {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SelectableText(getString.traktRedirectHelp(_redirects)),
+            SelectableText(getString.traktRedirectHelp(traktRedirectUris)),
             const SizedBox(height: 16),
             TextField(
               controller: controller,

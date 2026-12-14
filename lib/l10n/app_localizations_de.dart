@@ -2029,6 +2029,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get traktCreateAppDesc => 'Opens your apps on trakt.tv';
 
   @override
+  String get traktSetupTitle => 'Set up Trakt';
+
+  @override
+  String traktSetupHelp(String uris) {
+    return 'Trakt needs your own app to sign in. Create one on trakt.tv and add these Redirect URIs, one per line:\n\n$uris\n\nThen paste its Client ID below.';
+  }
+
+  @override
+  String get traktClientIdMissing => 'Enter your Trakt Client ID to sign in';
+
+  @override
   String traktRedirectHelp(String uris) {
     return 'On trakt.tv/oauth/applications create an app and add these Redirect URIs, one per line:\n\n$uris\n\nThen paste its Client ID here, save and sign in again.';
   }
