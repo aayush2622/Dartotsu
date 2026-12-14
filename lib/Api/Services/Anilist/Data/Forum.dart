@@ -152,8 +152,6 @@ final _blockTag = RegExp(
 );
 const _escapedClose = '&lt;/span&gt;';
 
-/// AniList's HTML converter closes a `~! ... !~` spoiler at the first block,
-/// so a code fence inside one leaks out. Rebuild those from the markdown.
 String? repairAnilistSpoilers(String? markdown, String? html) {
   if (markdown == null || !markdown.contains('~!')) return html;
   final spoilers = [

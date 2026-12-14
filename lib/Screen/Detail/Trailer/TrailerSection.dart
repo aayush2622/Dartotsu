@@ -17,7 +17,6 @@ import 'TrailerState.dart';
 class TrailerSection extends StatefulWidget {
   final String url;
 
-  /// Player only, no section title. Used for YouTube embeds in posts.
   final bool embedded;
 
   const TrailerSection({super.key, required this.url, this.embedded = false});

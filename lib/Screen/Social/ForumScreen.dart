@@ -10,8 +10,8 @@ import '../../Core/State/State.dart';
 import '../../Core/ThemeManager/LanguageSwitcher.dart';
 import '../../Utils/Extensions/ContextExtensions.dart';
 import '../../Utils/Extensions/Responsive.dart';
-import '../../Utils/Nav/DpadLayers.dart';
 import '../../Widgets/Components/AppBars.dart';
+import '../../Widgets/Components/AppControls.dart';
 import '../../Widgets/Components/BaseScreen.dart';
 import '../../Widgets/Components/EmptyState.dart';
 import '../../Widgets/Components/ScreenState.dart';
@@ -40,7 +40,7 @@ class _ForumScreenState extends BaseScreen<ForumScreen>
 
   @override
   Widget buildContent(BuildContext context) {
-    final wide = MediaQuery.sizeOf(context).width >= 840;
+    final wide = !isMobile;
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppScreenBar(
@@ -105,68 +105,45 @@ class _ForumScreenState extends BaseScreen<ForumScreen>
           ),
         ),
         _chipRow(
-          context,
-          children: [
-            for (final feed in ForumFeed.values)
-              if (feed != ForumFeed.search) _feedChip(context, feed),
-          ],
+          Watch(
+            () => AppChoiceChips<ForumFeed?>(
+              scrollable: true,
+              value: state.searching ? null : state.feed.value,
+              onChanged: (feed) => state.setFeed(feed!),
+              options: [
+                for (final feed in ForumFeed.values)
+                  if (feed != ForumFeed.search)
+                    AppSegment(feed, label: _feedLabel(feed)),
+              ],
+            ),
+          ),
         ),
         _chipRow(
-          context,
-          children: [
-            _categoryChip(context, null, getString.all),
-            for (final c in state.view.forumCategories)
-              _categoryChip(context, c.id, c.name),
-          ],
+          Watch(
+            () => AppChoiceChips<int?>(
+              scrollable: true,
+              value: state.category.value,
+              onChanged: state.setCategory,
+              options: [
+                AppSegment(null, label: getString.all),
+                for (final c in state.view.forumCategories)
+                  AppSegment(c.id, label: c.name),
+              ],
+            ),
+          ),
         ),
         Expanded(child: _feed(context)),
       ],
     );
   }
 
-  Widget _chipRow(BuildContext context, {required List<Widget> children}) {
-    return SizedBox(
-      height: 44,
-      child: DpadRow(
-        child: ScrollConfig(
-          context,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            padding: EdgeInsets.symmetric(horizontal: Dimens.pagePad),
-            children: [
-              for (final child in children)
-                Padding(
-                  padding: EdgeInsetsDirectional.only(end: Dimens.gapSm),
-                  child: child,
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _feedChip(BuildContext context, ForumFeed feed) {
-    return Watch(
-      () => FilterChip(
-        label: Text(_feedLabel(feed)),
-        selected: state.feed.value == feed && !state.searching,
-        showCheckmark: false,
-        onSelected: (_) => state.setFeed(feed),
-      ),
-    );
-  }
-
-  Widget _categoryChip(BuildContext context, int? id, String label) {
-    return Watch(
-      () => FilterChip(
-        label: Text(label),
-        selected: state.category.value == id,
-        showCheckmark: false,
-        onSelected: (_) => state.setCategory(id),
-      ),
-    );
-  }
+  Widget _chipRow(Widget chips) => Padding(
+    padding: EdgeInsetsDirectional.symmetric(
+      horizontal: Dimens.pagePad,
+      vertical: Dimens.gapXs,
+    ),
+    child: chips,
+  );
 
   String _feedLabel(ForumFeed feed) => switch (feed) {
     ForumFeed.overview => getString.forumOverview,

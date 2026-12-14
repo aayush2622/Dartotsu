@@ -16126,6 +16126,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unsubscribe'**
   String get forumUnsubscribe;
+
+  /// No description provided for @markupBold.
+  ///
+  /// In en, this message translates to:
+  /// **'Bold'**
+  String get markupBold;
+
+  /// No description provided for @markupItalic.
+  ///
+  /// In en, this message translates to:
+  /// **'Italic'**
+  String get markupItalic;
+
+  /// No description provided for @markupSpoiler.
+  ///
+  /// In en, this message translates to:
+  /// **'Spoiler'**
+  String get markupSpoiler;
+
+  /// No description provided for @markupLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get markupLink;
+
+  /// No description provided for @markupImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get markupImage;
 }
 
 class _AppLocalizationsDelegate

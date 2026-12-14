@@ -3,10 +3,9 @@ import '../../../Widgets/Components/ScrollConfig.dart';
 import 'package:flutter/material.dart';
 
 import '../../../Core/Services/MediaService.dart';
-import '../../../Utils/Extensions/ContextExtensions.dart';
 import '../../../Widgets/Components/AppSheet.dart';
 import '../../../Widgets/Components/CustomBottomDialog.dart';
-import '../../../Widgets/Components/MarkupText.dart';
+import '../../../Widgets/Components/MarkupToolbar.dart';
 import '../../../Core/State/State.dart';
 import '../../../Core/ThemeManager/LanguageSwitcher.dart';
 import '../../../Widgets/Components/ScreenState.dart';
@@ -55,7 +54,6 @@ class _ActivityComposerState extends State<ActivityComposer>
   Widget build(BuildContext context) => Watch(() => _build(context));
 
   Widget _build(BuildContext context) {
-    final scheme = context.colorScheme;
     return AppSheet(
       title: state.title,
       trailing: IconButton(
@@ -74,54 +72,9 @@ class _ActivityComposerState extends State<ActivityComposer>
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (state.preview.value)
-                Container(
-                  constraints: const BoxConstraints(minHeight: 120),
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: scheme.surfaceContainerHigh,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: state.controller.text.trim().isEmpty
-                      ? Text(
-                          getString.nothingToPreview,
-                          style: TextStyle(color: scheme.onSurfaceVariant),
-                        )
-                      : MarkupText(
-                          text: state.controller.text,
-                          collapsible: false,
-                        ),
-                )
+                MarkupPreview(text: state.controller.text)
               else ...[
-                Wrap(
-                  spacing: 2,
-                  children: [
-                    _tool(
-                      Icons.format_bold_rounded,
-                      'Bold',
-                      () => state.wrap('__'),
-                    ),
-                    _tool(
-                      Icons.format_italic_rounded,
-                      'Italic',
-                      () => state.wrap('_'),
-                    ),
-                    _tool(
-                      Icons.visibility_off_rounded,
-                      'Spoiler',
-                      () => state.wrap('~!', '!~'),
-                    ),
-                    _tool(
-                      Icons.link_rounded,
-                      'Link',
-                      () => state.wrap('[', '](https://)'),
-                    ),
-                    _tool(
-                      Icons.image_rounded,
-                      'Image',
-                      () => state.wrap('img(', ')'),
-                    ),
-                  ],
-                ),
+                MarkupToolbar(controller: state.controller, image: true),
                 TextField(
                   controller: state.controller,
                   autofocus: true,
@@ -162,13 +115,6 @@ class _ActivityComposerState extends State<ActivityComposer>
       ),
     );
   }
-
-  Widget _tool(IconData icon, String tip, VoidCallback onTap) => IconButton(
-    tooltip: tip,
-    visualDensity: VisualDensity.compact,
-    icon: Icon(icon, size: 20),
-    onPressed: onTap,
-  );
 }
 
 Future<bool> showActivityComposer(

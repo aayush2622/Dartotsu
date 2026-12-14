@@ -9118,4 +9118,19 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get forumUnsubscribe => 'Unsubscribe';
+
+  @override
+  String get markupBold => 'Bold';
+
+  @override
+  String get markupItalic => 'Italic';
+
+  @override
+  String get markupSpoiler => 'Spoiler';
+
+  @override
+  String get markupLink => 'Link';
+
+  @override
+  String get markupImage => 'Image';
 }

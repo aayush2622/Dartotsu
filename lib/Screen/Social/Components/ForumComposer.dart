@@ -3,12 +3,11 @@ import 'package:flutter/material.dart';
 import '../../../Core/Services/MediaService.dart';
 import '../../../Core/State/State.dart';
 import '../../../Core/ThemeManager/LanguageSwitcher.dart';
-import '../../../Utils/Extensions/ContextExtensions.dart';
 import '../../../Utils/Extensions/Responsive.dart';
 import '../../../Widgets/Components/AppSheet.dart';
 import '../../../Widgets/Components/AppSpinner.dart';
 import '../../../Widgets/Components/CustomBottomDialog.dart';
-import '../../../Widgets/Components/MarkupText.dart';
+import '../../../Widgets/Components/MarkupToolbar.dart';
 import '../../../Widgets/Components/ScreenState.dart';
 import '../../../Widgets/Components/ScrollConfig.dart';
 import 'ForumComposerState.dart';
@@ -48,7 +47,6 @@ class _ForumComposerState extends State<ForumComposer>
   Widget build(BuildContext context) => Watch(() => _build(context));
 
   Widget _build(BuildContext context) {
-    final scheme = context.colorScheme;
     final reply = state.reply;
     return AppSheet(
       title: state.heading,
@@ -72,22 +70,7 @@ class _ForumComposerState extends State<ForumComposer>
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (state.preview.value)
-                Container(
-                  constraints: const BoxConstraints(minHeight: 120),
-                  padding: EdgeInsets.all(Dimens.gap),
-                  decoration: BoxDecoration(
-                    color: scheme.surfaceContainerHigh,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: state.body.text.trim().isEmpty
-                      ? Text(
-                          getString.nothingToPreview,
-                          style: context.textTheme.bodyMedium?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        )
-                      : MarkupText(text: state.body.text, collapsible: false),
-                )
+                MarkupPreview(text: state.body.text)
               else ...[
                 if (!reply)
                   TextField(
@@ -115,21 +98,7 @@ class _ForumComposerState extends State<ForumComposer>
                   ),
                   SizedBox(height: Dimens.gapSm),
                 ],
-                Wrap(
-                  spacing: 2,
-                  children: [
-                    _tool(Icons.format_bold_rounded, () => state.wrap('__')),
-                    _tool(Icons.format_italic_rounded, () => state.wrap('_')),
-                    _tool(
-                      Icons.visibility_off_rounded,
-                      () => state.wrap('~!', '!~'),
-                    ),
-                    _tool(
-                      Icons.link_rounded,
-                      () => state.wrap('[', '](https://)'),
-                    ),
-                  ],
-                ),
+                MarkupToolbar(controller: state.body),
                 TextField(
                   controller: state.body,
                   autofocus: reply,
@@ -160,12 +129,6 @@ class _ForumComposerState extends State<ForumComposer>
       ),
     );
   }
-
-  Widget _tool(IconData icon, VoidCallback onTap) => IconButton(
-    visualDensity: VisualDensity.compact,
-    icon: Icon(icon, size: 20),
-    onPressed: onTap,
-  );
 }
 
 Future<String?> showForumComposer(

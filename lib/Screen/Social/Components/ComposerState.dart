@@ -48,23 +48,6 @@ class ComposerState extends ScreenState {
     };
   }
 
-  void wrap(String before, [String? after]) {
-    final value = controller.value;
-    final selection = value.selection;
-    final start = selection.isValid ? selection.start : value.text.length;
-    final end = selection.isValid ? selection.end : value.text.length;
-    final text = value.text;
-    final inner = text.substring(start, end);
-    final closing = after ?? before;
-    final next = text.replaceRange(start, end, '$before$inner$closing');
-    controller.value = TextEditingValue(
-      text: next,
-      selection: TextSelection.collapsed(
-        offset: start + before.length + inner.length,
-      ),
-    );
-  }
-
   Future<void> submit() async {
     final text = controller.text.trim();
     if (text.isEmpty || busy.value) return;

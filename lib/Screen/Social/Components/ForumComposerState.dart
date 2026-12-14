@@ -58,22 +58,6 @@ class ForumComposerState extends ScreenState {
     }
   }
 
-  void wrap(String before, [String? after]) {
-    final value = body.value;
-    final selection = value.selection;
-    final start = selection.isValid ? selection.start : value.text.length;
-    final end = selection.isValid ? selection.end : value.text.length;
-    final text = value.text;
-    final inner = text.substring(start, end);
-    final closing = after ?? before;
-    body.value = TextEditingValue(
-      text: text.replaceRange(start, end, '$before$inner$closing'),
-      selection: TextSelection.collapsed(
-        offset: start + before.length + inner.length,
-      ),
-    );
-  }
-
   Future<void> submit() async {
     if (busy.value) return;
     final text = body.text.trim();

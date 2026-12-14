@@ -4756,5 +4756,10 @@
     "forumDeleted": "Deleted",
     "forumLike": "Like",
     "forumSubscribe": "Subscribe",
-    "forumUnsubscribe": "Unsubscribe"
+    "forumUnsubscribe": "Unsubscribe",
+    "markupBold": "Bold",
+    "markupItalic": "Italic",
+    "markupSpoiler": "Spoiler",
+    "markupLink": "Link",
+    "markupImage": "Image"
 }

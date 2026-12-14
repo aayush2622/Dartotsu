@@ -81,7 +81,7 @@ class ForumChip extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: Dimens.borderSm,
       ),
       child: Text(
         label.toLowerCase(),
@@ -94,11 +94,7 @@ class ForumChip extends StatelessWidget {
       ),
     );
     if (onTap == null) return chip;
-    return DpadTap(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
-      child: chip,
-    );
+    return DpadTap(onTap: onTap, borderRadius: Dimens.borderSm, child: chip);
   }
 }
 

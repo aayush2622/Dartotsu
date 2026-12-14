@@ -68,7 +68,6 @@ class SourceTrackerLookup {
             if (m.url != null && (m.title?.isNotEmpty ?? false)) m,
         ];
         if (matches.isNotEmpty) {
-          // Show-level trackers can return multiple seasons; rank by title.
           if (matches.length > 1 &&
               _showLevelTrackers.contains(tracker) &&
               targets.isNotEmpty) {
