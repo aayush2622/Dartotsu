@@ -149,7 +149,7 @@
     "settingsSync": "ஒத்திசைவு அமைப்புகள்",
     "settingsSyncDesc": "ஒவ்வொரு சாதனத்திலும் உங்கள் அமைப்புகளை ஒரே மாதிரியாக வைத்திருங்கள். அவை உங்கள் GitHub கணக்கில் தனிப்பட்ட சாராம்சத்தில் சேமிக்கப்படும்",
     "settingsSyncSwitch": "மாற்றத்தில் ஒத்திசைக்கவும்",
-    "settingsSyncModeGithub": "கிட்ஹப்",
+    "settingsSyncModeGithub": "GitHub",
     "settingsSyncSignIn": "GitHub மூலம் உள்நுழையவும்",
     "settingsSyncToken": "தனிப்பட்ட அணுகல் டோக்கனைப் பயன்படுத்தவும்",
     "settingsSyncTokenDesc": "github.com/settings/tokens இல் சாராம்ச அனுமதியுடன் ஒன்றை உருவாக்கவும்",
@@ -3188,5 +3188,119 @@
     "playerDownloadCopy": "விவரங்களை நகலெடுக்கவும்",
     "removePlayerTitle": "பிளேயரை அகற்றவா?",
     "removePlayerMessage": "பிளேயர் மீண்டும் பதிவிறக்கப்படும் வரை வீடியோக்களை இயக்க முடியாது.",
-    "trailerFailed": "டிரெய்லரை இங்கே இயக்க முடியவில்லை, அதை உலாவியில் திறக்கிறது"
+    "trailerFailed": "டிரெய்லரை இங்கே இயக்க முடியவில்லை, அதை உலாவியில் திறக்கிறது",
+    "downloadCustom": "Custom amount…",
+    "traktClientIdDesc": "Sign in with your own Trakt app instead of the built-in one",
+    "watchSelectedCount": "{count} selected",
+    "@watchSelectedCount": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "traktClientId": "Trakt Client ID",
+    "watchNoneDownloaded": "None of the selected items are downloaded",
+    "traktCreateAppDesc": "Opens your apps on trakt.tv",
+    "traktRedirectHelp": "On trakt.tv/oauth/applications create an app and add these Redirect URIs, one per line:\n\n{uris}\n\nThen paste its Client ID here, save and sign in again.",
+    "@traktRedirectHelp": {
+        "placeholders": {
+            "uris": {
+                "type": "String"
+            }
+        }
+    },
+    "watchSelectAll": "Select all",
+    "splitSection": "{section} · {kind}",
+    "@splitSection": {
+        "placeholders": {
+            "section": {
+                "type": "String"
+            },
+            "kind": {
+                "type": "String"
+            }
+        }
+    },
+    "watchSelect": "Select",
+    "traktCreateApp": "Create a Trakt app",
+    "downloadCustomPrompt": "How many from here? (1–{max})",
+    "@downloadCustomPrompt": {
+        "placeholders": {
+            "max": {
+                "type": "int"
+            }
+        }
+    },
+    "playerAutoRotate": "Rotate to fullscreen",
+    "playerAutoRotateDesc": "Turning the phone sideways opens the fullscreen player. Off keeps the player page upright",
+    "novelAlign": "Text alignment",
+    "novelAlignDesc": "Left, center, justify, or right",
+    "novelAlignLeft": "Left",
+    "novelAlignCenter": "Center",
+    "novelAlignJustify": "Justify",
+    "novelAlignRight": "Right",
+    "forum": "Forum",
+    "forumCreate": "Create thread",
+    "forumSearch": "Search forum",
+    "forumSearchFeed": "Search",
+    "forumFeed": "Feed",
+    "forumOverview": "Overview",
+    "forumRecent": "Recent activity",
+    "forumNew": "New threads",
+    "forumSubscribed": "Subscribed",
+    "forumCategories": "Categories",
+    "forumEmpty": "No threads yet",
+    "forumSignIn": "Sign in to use the forum",
+    "forumCouldntLoad": "Couldn't load the forum",
+    "forumByPrefix": "By",
+    "forumReplied": "replied {time}",
+    "@forumReplied": {
+        "placeholders": {
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "forumRecentSection": "Recently active threads",
+    "forumReleaseSection": "Release discussion threads",
+    "forumNewSection": "Newly created threads",
+    "forumViewAll": "View all",
+    "forumLocked": "This thread is locked",
+    "forumNoComments": "No comments yet",
+    "forumTitleHint": "Thread title",
+    "forumBodyHint": "Write something. Markdown works.",
+    "forumTitleShort": "Title needs at least 6 characters",
+    "forumTooLong": "That's too long to post",
+    "forumBodyEmpty": "Write something first",
+    "forumPickCategory": "Pick at least one category",
+    "forumReplyTo": "Reply to {name}",
+    "@forumReplyTo": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "forumDeleteThread": "Delete this thread?",
+    "forumDeleteComment": "Delete this comment?",
+    "forumDeleted": "Deleted",
+    "forumLike": "Like",
+    "forumSubscribe": "Subscribe",
+    "forumUnsubscribe": "Unsubscribe",
+    "traktSetupTitle": "Set up Trakt",
+    "traktSetupHelp": "Trakt needs your own app to sign in. Create one on trakt.tv and add these Redirect URIs, one per line:\n\n{uris}\n\nThen paste its Client ID below.",
+    "@traktSetupHelp": {
+        "placeholders": {
+            "uris": {
+                "type": "String"
+            }
+        }
+    },
+    "traktClientIdMissing": "Enter your Trakt Client ID to sign in",
+    "markupBold": "Bold",
+    "markupItalic": "Italic",
+    "markupSpoiler": "Spoiler",
+    "markupLink": "Link",
+    "markupImage": "Image"
 }
