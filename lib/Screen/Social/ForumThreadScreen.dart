@@ -91,6 +91,17 @@ class _ForumThreadScreenState extends BaseScreen<ForumThreadScreen>
         ],
       ),
       body: Watch(() => _body(context)),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      floatingActionButton: Watch(() {
+        state.version.track();
+        final thread = state.thread.value;
+        if (thread == null || thread.isLocked) return const SizedBox.shrink();
+        return FilledButton.icon(
+          onPressed: () => unawaited(state.reply()),
+          icon: const Icon(Icons.reply_rounded),
+          label: Text(getString.reply),
+        );
+      }),
     );
   }
 
@@ -143,7 +154,7 @@ class _ForumThreadScreenState extends BaseScreen<ForumThreadScreen>
                       Dimens.pagePad,
                       Dimens.gapSm,
                       Dimens.pagePad,
-                      Dimens.gap,
+                      thread != null && !locked ? 120 : Dimens.gap,
                     ),
                     children: [
                       _header(context, shown),
@@ -191,7 +202,7 @@ class _ForumThreadScreenState extends BaseScreen<ForumThreadScreen>
             ),
           ),
         ),
-        if (thread != null) _replyBar(context, locked),
+        if (thread != null && locked) _lockedBar(context),
       ],
     );
   }
@@ -319,7 +330,7 @@ class _ForumThreadScreenState extends BaseScreen<ForumThreadScreen>
     );
   }
 
-  Widget _replyBar(BuildContext context, bool locked) {
+  Widget _lockedBar(BuildContext context) {
     final scheme = context.colorScheme;
     return Material(
       color: scheme.surfaceContainer,
@@ -327,26 +338,20 @@ class _ForumThreadScreenState extends BaseScreen<ForumThreadScreen>
         top: false,
         child: Padding(
           padding: EdgeInsets.all(Dimens.pagePad),
-          child: locked
-              ? Row(
-                  children: [
-                    Icon(Icons.lock_rounded, color: scheme.onSurfaceVariant),
-                    SizedBox(width: Dimens.gapSm),
-                    Expanded(
-                      child: Text(
-                        getString.forumLocked,
-                        style: context.textTheme.bodyMedium?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                  ],
-                )
-              : FilledButton.icon(
-                  onPressed: () => unawaited(state.reply()),
-                  icon: const Icon(Icons.reply_rounded),
-                  label: Text(getString.reply),
+          child: Row(
+            children: [
+              Icon(Icons.lock_rounded, color: scheme.onSurfaceVariant),
+              SizedBox(width: Dimens.gapSm),
+              Expanded(
+                child: Text(
+                  getString.forumLocked,
+                  style: context.textTheme.bodyMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
                 ),
+              ),
+            ],
+          ),
         ),
       ),
     );
