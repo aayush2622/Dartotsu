@@ -1,4 +1,5 @@
 import '../../../../Core/Preferences/Pref.dart';
+import '../../../../Core/Services/LayoutPref.dart';
 import '../../../../Core/Services/MediaService.dart';
 import '../Auth.dart';
 import '../Prefs.dart';
@@ -16,6 +17,9 @@ class AnilistHomeView extends HomeScreenView {
       anilistAuth.queries.homeJobs(),
       parallel: AnilistPref.queryLoadMode.value == QueryLoadMode.sequential,
       build: ScreenWidget.media,
+    ).map(
+      (list) =>
+          applyLayout(list, (w) => w.title ?? '', AnilistPref.homeLayout.value),
     );
   }
 

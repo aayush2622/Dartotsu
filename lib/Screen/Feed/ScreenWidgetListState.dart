@@ -216,10 +216,15 @@ class ScreenWidgetListState extends ScreenState {
     cacheTimer?.cancel();
     cacheTimer = Timer(const Duration(milliseconds: 900), () {
       if (mounted && mediaByTitle.isNotEmpty) {
-        unawaited(cache?.write(mediaByTitle));
+        unawaited(cache?.write(_ordered));
       }
     });
   }
+
+  Map<String, List<Media>> get _ordered => {
+    for (final title in order)
+      if (mediaByTitle[title] != null) title: mediaByTitle[title]!,
+  };
 
   void remember<T>(Map<String, T> map, String title, T? value) {
     if (value == null) {
@@ -250,7 +255,7 @@ class ScreenWidgetListState extends ScreenState {
     pendingCompose = null;
     cacheTimer?.cancel();
     compose(finalList);
-    if (mediaByTitle.isNotEmpty) unawaited(cache?.write(mediaByTitle));
+    if (mediaByTitle.isNotEmpty) unawaited(cache?.write(_ordered));
   }
 
   void composeThrottled(List<ScreenWidget> latest) {
