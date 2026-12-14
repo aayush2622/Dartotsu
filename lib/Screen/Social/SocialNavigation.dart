@@ -166,6 +166,17 @@ void openForumThread(
   );
 }
 
+Future<void> openForumMedia(
+  BuildContext context,
+  MediaService service,
+  ForumMedia media,
+) async {
+  final loaded = await service.getQueries?.getMedia(media.id);
+  if (!context.mounted) return;
+  if (loaded == null) return snackString(getString.couldNotOpenTitle);
+  openDetail(context, service, loaded);
+}
+
 void openGroup(
   BuildContext context,
   MediaService service,

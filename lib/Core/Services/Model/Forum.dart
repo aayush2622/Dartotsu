@@ -5,8 +5,15 @@ enum ForumFeed { overview, recent, newest, subscribed, search }
 class ForumCategory {
   final int id;
   final String name;
+  final bool release;
+  final bool postable;
 
-  const ForumCategory(this.id, this.name);
+  const ForumCategory(
+    this.id,
+    this.name, {
+    this.release = false,
+    this.postable = true,
+  });
 }
 
 class ForumMedia {
@@ -62,8 +69,9 @@ class ForumThread {
     this.media = const [],
   });
 
-  String get preview {
-    final raw = body;
+  late final String preview = _preview(body);
+
+  static String _preview(String? raw) {
     if (raw == null || raw.isEmpty) return '';
     return raw
         .replaceAll(RegExp(r'~!.*?!~', dotAll: true), ' ')
@@ -144,26 +152,3 @@ class ForumCommentPage {
 
   const ForumCommentPage(this.items, {this.hasNext = false});
 }
-
-const forumReleaseCategoryId = 5;
-
-const forumAnnouncementsCategoryId = 13;
-
-const anilistForumCategories = <ForumCategory>[
-  ForumCategory(7, 'General'),
-  ForumCategory(1, 'Anime'),
-  ForumCategory(2, 'Manga'),
-  ForumCategory(forumReleaseCategoryId, 'Release Discussion'),
-  ForumCategory(forumAnnouncementsCategoryId, 'Site Announcements'),
-  ForumCategory(19, 'Events'),
-  ForumCategory(8, 'News'),
-  ForumCategory(9, 'Music'),
-  ForumCategory(10, 'Gaming'),
-  ForumCategory(4, 'Visual Novels'),
-  ForumCategory(3, 'Light Novels'),
-  ForumCategory(16, 'Forum Games'),
-  ForumCategory(15, 'Recommendations'),
-  ForumCategory(11, 'Site Feedback'),
-  ForumCategory(12, 'Bug Reports'),
-  ForumCategory(18, 'AniList Apps'),
-];

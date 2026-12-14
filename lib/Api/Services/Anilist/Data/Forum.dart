@@ -4,6 +4,31 @@ import '../../../../Core/Services/Model/Forum.dart';
 import '../../../../Core/Services/Model/Social.dart';
 import 'Social.dart';
 
+const anilistForumReleaseCategoryId = 5;
+
+const anilistForumCategories = <ForumCategory>[
+  ForumCategory(7, 'General'),
+  ForumCategory(1, 'Anime'),
+  ForumCategory(2, 'Manga'),
+  ForumCategory(
+    anilistForumReleaseCategoryId,
+    'Release Discussion',
+    release: true,
+  ),
+  ForumCategory(13, 'Site Announcements', postable: false),
+  ForumCategory(19, 'Events'),
+  ForumCategory(8, 'News'),
+  ForumCategory(9, 'Music'),
+  ForumCategory(10, 'Gaming'),
+  ForumCategory(4, 'Visual Novels'),
+  ForumCategory(3, 'Light Novels'),
+  ForumCategory(16, 'Forum Games'),
+  ForumCategory(15, 'Recommendations'),
+  ForumCategory(11, 'Site Feedback'),
+  ForumCategory(12, 'Bug Reports'),
+  ForumCategory(18, 'AniList Apps'),
+];
+
 UserBrief? mapForumUser(Object? node) {
   if (node is! Map) return null;
   final user = mapUserBrief(Map<String, dynamic>.from(node));

@@ -107,7 +107,9 @@ class _ForumCommentTileState extends State<ForumCommentTile> {
     final user = _c.user;
     final name = user?.name ?? getString.notificationSomeone;
     return Padding(
-      padding: EdgeInsetsDirectional.only(start: widget.depth * Dimens.gapLg),
+      padding: EdgeInsetsDirectional.only(
+        start: widget.depth.clamp(0, 3) * Dimens.gapLg,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

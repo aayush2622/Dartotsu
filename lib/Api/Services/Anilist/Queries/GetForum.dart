@@ -99,7 +99,7 @@ query {
     threads(sort: REPLIED_AT_DESC) { $_forumThreadFields }
   }
   release: Page(page: 1, perPage: 6) {
-    threads(categoryId: $forumReleaseCategoryId, sort: REPLIED_AT_DESC) { $_forumThreadFields }
+    threads(categoryId: $anilistForumReleaseCategoryId, sort: REPLIED_AT_DESC) { $_forumThreadFields }
   }
   created: Page(page: 1, perPage: 6) {
     threads(sort: ID_DESC) { $_forumThreadFields }

@@ -13,7 +13,6 @@ import '../../Utils/Functions/SnackBar.dart';
 import '../../Widgets/Components/AlertDialogBuilder.dart';
 import '../../Widgets/Components/PagedList.dart';
 import '../../Widgets/Components/ScreenState.dart';
-import '../Feed/FeedNavigation.dart';
 import 'Components/ForumComposer.dart';
 import 'SocialNavigation.dart';
 
@@ -138,13 +137,8 @@ class ForumThreadState extends ScreenState {
     if (url != null) copyToClipboard(url, message: getString.linkCopied);
   }
 
-  Future<void> openMedia(ForumMedia media) async {
-    final host = context;
-    final loaded = await service.getQueries?.getMedia(media.id);
-    if (!host.mounted) return;
-    if (loaded == null) return snackString(getString.couldNotOpenTitle);
-    openDetail(host, service, loaded);
-  }
+  Future<void> openMedia(ForumMedia media) =>
+      openForumMedia(context, service, media);
 
   Future<void> openLink(String url) => openAppLink(context, service, url);
 

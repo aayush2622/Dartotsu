@@ -10,7 +10,6 @@ import '../../Utils/Functions/SnackBar.dart';
 import '../../Widgets/Components/PagedList.dart';
 import '../../Widgets/Components/ScreenState.dart';
 import '../../Core/ThemeManager/LanguageSwitcher.dart';
-import '../Feed/FeedNavigation.dart';
 import '../Login/LoginScreen.dart';
 import '../../Utils/Functions/NavigateToScreen.dart';
 import 'Components/ForumComposer.dart';
@@ -120,8 +119,10 @@ class ForumState extends ScreenState with PagedFields<ForumThread> {
   }
 
   void viewRelease() {
+    final release = view.forumCategories.where((c) => c.release).firstOrNull;
+    if (release == null) return;
     _clearSearch();
-    category.value = forumReleaseCategoryId;
+    category.value = release.id;
     if (feed.value == ForumFeed.overview || feed.value == ForumFeed.search) {
       feed.value = ForumFeed.recent;
     }
@@ -180,16 +181,8 @@ class ForumState extends ScreenState with PagedFields<ForumThread> {
   void openUser(UserBrief user) =>
       openProfile(context, service, id: user.id, user: user);
 
-  Future<void> openMedia(ForumMedia media) async {
-    final host = context;
-    final loaded = await service.getQueries?.getMedia(media.id);
-    if (!host.mounted) return;
-    if (loaded == null) {
-      snackString(getString.couldNotOpenTitle);
-      return;
-    }
-    openDetail(host, service, loaded);
-  }
+  Future<void> openMedia(ForumMedia media) =>
+      openForumMedia(context, service, media);
 
   Future<void> create() async {
     if (!service.isLoggedIn) {

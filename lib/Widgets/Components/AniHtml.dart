@@ -131,7 +131,10 @@ class _AniHtmlState extends State<AniHtml> {
     r'(?<![\w*])\*\*((?:[^*\n<>]|<[^>]+>)+?)\*\*(?!\*)',
   );
   static final _tickCode = RegExp(r'`([^`\n<>]+)`');
-  static final _underItalic = RegExp(r'(?<![\w_])_([^_\n<>]+?)_(?!_)');
+  static final _underItalic = RegExp(
+    r'(?<![\w/.:=?&#%@-])_([^_\s<>](?:[^_\n<>]*[^_\s<>])?)_(?![\w/=@-])',
+  );
+  static final _anyTagSplit = RegExp(r'<[^>]*>');
 
   static String _bareUrl(String url) => url.replaceAll(_anyTag, '');
 
@@ -165,7 +168,28 @@ class _AniHtmlState extends State<AniHtml> {
       .replaceAllMapped(_underBold, (m) => '<b>${m.group(1)}</b>')
       .replaceAllMapped(_starBold, (m) => '<b>${m.group(1)}</b>')
       .replaceAllMapped(_tickCode, (m) => '<code>${m.group(1)}</code>')
-      .replaceAllMapped(_underItalic, (m) => '<i>${m.group(1)}</i>');
+      .let(
+        (text) => _outsideTags(
+          text,
+          (plain) => plain.replaceAllMapped(
+            _underItalic,
+            (m) => '<i>${m.group(1)}</i>',
+          ),
+        ),
+      );
+
+  static String _outsideTags(String html, String Function(String) change) {
+    final out = StringBuffer();
+    var cursor = 0;
+    for (final tag in _anyTagSplit.allMatches(html)) {
+      out
+        ..write(change(html.substring(cursor, tag.start)))
+        ..write(tag.group(0));
+      cursor = tag.end;
+    }
+    out.write(change(html.substring(cursor)));
+    return out.toString();
+  }
 
   static String _normalize(String source) {
     final html = _markdownLeft(_unescapeImages(source))

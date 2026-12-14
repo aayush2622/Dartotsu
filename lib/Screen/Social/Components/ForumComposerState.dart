@@ -25,17 +25,16 @@ class ForumComposerState extends ScreenState {
 
   late final title = TextEditingController(text: edit?.title ?? '');
   late final body = TextEditingController(text: edit?.body ?? '');
+  late final choices = [
+    for (final c in view.forumCategories)
+      if (c.postable) c,
+  ];
   late final categories = <int>[
     for (final c in edit?.categories ?? const <ForumCategory>[])
-      if (c.id != forumAnnouncementsCategoryId) c.id,
+      if (choices.any((choice) => choice.id == c.id)) c.id,
   ].liveList;
   final busy = false.live;
   final preview = false.live;
-
-  List<ForumCategory> get choices => [
-    for (final c in view.forumCategories)
-      if (c.id != forumAnnouncementsCategoryId) c,
-  ];
 
   String get heading {
     if (reply) {
