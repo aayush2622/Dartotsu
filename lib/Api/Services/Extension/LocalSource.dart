@@ -67,6 +67,16 @@ class LocalSource extends Source implements SourceMethods {
       _list(query);
 
   @override
+  Future<List<String>> getSupportedTrackers() async => const [];
+
+  @override
+  Future<Pages> searchByTracker(
+    String tracker,
+    String externalId, {
+    int page = 1,
+  }) async => Pages(list: [], hasNextPage: false);
+
+  @override
   Future<DMedia> getDetail(DMedia media) async {
     final path = media.url ?? '';
     final title = await LocalLibrary.read(path);

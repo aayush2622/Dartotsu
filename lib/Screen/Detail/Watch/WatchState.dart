@@ -263,6 +263,7 @@ class WatchState extends ScreenState {
       final found = await SourceMatcher.find(
         next,
         current,
+        service: service,
         mode: settings.value.match,
         onStatus: (term) {
           if (generation == _generation) {
