@@ -342,7 +342,7 @@ packages:
     description:
       path: "."
       ref: master
-      resolved-ref: b5f57cb7caabd2524968adb34c52cef321e0173b
+      resolved-ref: "3cff140e5761d43d98b537f984f3b080ffc1ff72"
       url: "https://github.com/aayush2622/DartotsuExtensionBridge.git"
     source: git
     version: "0.0.5"
@@ -1149,8 +1149,8 @@ packages:
     dependency: transitive
     description:
       path: "third_party/media_kit_video"
-      ref: b5f57cb7caabd2524968adb34c52cef321e0173b
-      resolved-ref: b5f57cb7caabd2524968adb34c52cef321e0173b
+      ref: "3cff140e5761d43d98b537f984f3b080ffc1ff72"
+      resolved-ref: "3cff140e5761d43d98b537f984f3b080ffc1ff72"
       url: "https://github.com/aayush2622/DartotsuExtensionBridge.git"
     source: git
     version: "1.2.5"
