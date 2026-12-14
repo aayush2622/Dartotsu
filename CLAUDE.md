@@ -61,7 +61,7 @@ flutter build ipa --release
 flutter build macos --release
 ```
 
-**Flutter/Dart versions**: `pubspec.yaml` requires `flutter: ">=3.50.0"` and `sdk: '>=3.14.0 <4.0.0'`, and every CI workflow (`dart.yml`, `release.yml`) and `scripts/ci/prune-actions-cache.sh` pin Flutter `3.50.0`. Keep the three in step when upgrading.
+**Flutter/Dart versions**: `pubspec.yaml` requires `flutter: ">=3.50.0"` and `sdk: '>=3.14.0 <4.0.0'`, and every CI workflow (`dart.yml`, `release.yml`) and `scripts/ci/prune-actions-cache.sh` pin Flutter `3.50.3`. Keep the three in step when upgrading.
 
 ### `.env` file
 
