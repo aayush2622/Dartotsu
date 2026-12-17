@@ -7,6 +7,7 @@ import '../../Api/Discord/DiscordPresence.dart';
 import '../../Core/Services/MediaService.dart';
 import '../../Core/State/State.dart';
 import '../../Core/ThemeManager/LanguageSwitcher.dart';
+import '../../Utils/Animation/WidgetAnimations.dart';
 import '../../Utils/Extensions/ContextExtensions.dart';
 import '../../Utils/Extensions/Responsive.dart';
 import '../../Utils/Functions/TimeAgo.dart';
@@ -63,28 +64,31 @@ class _ForumThreadScreenState extends BaseScreen<ForumThreadScreen>
               onSelected: _menu,
               itemBuilder: (_) => [
                 if (state.mine)
-                  PopupMenuItem(value: 'edit', child: Text(getString.edit)),
+                  _menuItem('edit', Icons.edit_rounded, getString.edit),
                 if (state.mine)
-                  PopupMenuItem(value: 'delete', child: Text(getString.delete)),
+                  _menuItem(
+                    'delete',
+                    Icons.delete_outline_rounded,
+                    getString.delete,
+                  ),
                 if (widget.service.isLoggedIn)
-                  PopupMenuItem(
-                    value: 'subscribe',
-                    child: Text(
-                      thread?.isSubscribed == true
-                          ? getString.forumUnsubscribe
-                          : getString.forumSubscribe,
-                    ),
+                  _menuItem(
+                    'subscribe',
+                    thread?.isSubscribed == true
+                        ? Icons.notifications_off_rounded
+                        : Icons.notifications_none_rounded,
+                    thread?.isSubscribed == true
+                        ? getString.forumUnsubscribe
+                        : getString.forumSubscribe,
                   ),
                 if (thread?.siteUrl != null)
-                  PopupMenuItem(
-                    value: 'browser',
-                    child: Text(getString.openInBrowser),
+                  _menuItem(
+                    'browser',
+                    Icons.open_in_new_rounded,
+                    getString.openInBrowser,
                   ),
                 if (thread?.siteUrl != null)
-                  PopupMenuItem(
-                    value: 'copy',
-                    child: Text(getString.linkCopied),
-                  ),
+                  _menuItem('copy', Icons.link_rounded, getString.copyLink),
               ],
             );
           }),
@@ -104,6 +108,20 @@ class _ForumThreadScreenState extends BaseScreen<ForumThreadScreen>
       }),
     );
   }
+
+  PopupMenuItem<String> _menuItem(String value, IconData icon, String label) =>
+      PopupMenuItem(
+        value: value,
+        child: Row(
+          children: [
+            Icon(icon, size: 20),
+            SizedBox(width: Dimens.gap),
+            Flexible(
+              child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+            ),
+          ],
+        ),
+      );
 
   void _menu(String value) {
     switch (value) {
@@ -148,54 +166,19 @@ class _ForumThreadScreenState extends BaseScreen<ForumThreadScreen>
                 context,
                 child: Skeletonizer(
                   enabled: loading,
-                  child: ListView(
+                  child: ListView.builder(
                     physics: const AlwaysScrollableScrollPhysics(),
+                    addAutomaticKeepAlives: false,
+                    addRepaintBoundaries: true,
                     padding: EdgeInsetsDirectional.fromSTEB(
                       Dimens.pagePad,
                       Dimens.gapSm,
                       Dimens.pagePad,
                       thread != null && !locked ? 120 : Dimens.gap,
                     ),
-                    children: [
-                      _header(context, shown),
-                      SizedBox(height: Dimens.gap),
-                      if (items.isEmpty &&
-                          !state.comments.loading.value &&
-                          !loading)
-                        Padding(
-                          padding: EdgeInsets.symmetric(vertical: Dimens.gapLg),
-                          child: Text(
-                            getString.forumNoComments,
-                            style: context.textTheme.bodyMedium?.copyWith(
-                              color: context.colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ),
-                      for (final comment in items)
-                        Padding(
-                          padding: EdgeInsets.only(bottom: Dimens.gap),
-                          child: ForumCommentTile(
-                            service: widget.service,
-                            comment: comment,
-                            threadLocked: locked,
-                            onLink: state.openLink,
-                            onChanged: state.refresh,
-                            onReply: locked
-                                ? null
-                                : (comment) =>
-                                      unawaited(state.reply(parent: comment)),
-                          ),
-                        ),
-                      if (state.comments.loading.value && !loading)
-                        Padding(
-                          padding: EdgeInsets.all(Dimens.pagePad),
-                          child: Center(
-                            child: CircularProgressIndicator(
-                              color: context.colorScheme.primary,
-                            ),
-                          ),
-                        ),
-                    ],
+                    itemCount: _rowCount(items.length, loading),
+                    itemBuilder: (context, i) =>
+                        _row(context, shown, items, locked, loading, i),
                   ),
                 ),
               ),
@@ -207,13 +190,71 @@ class _ForumThreadScreenState extends BaseScreen<ForumThreadScreen>
     );
   }
 
+  int _rowCount(int comments, bool loading) {
+    final empty = comments == 0 && !state.comments.loading.value && !loading;
+    final tail = state.comments.loading.value && !loading;
+    return 1 + (empty ? 1 : comments) + (tail ? 1 : 0);
+  }
+
+  Widget _row(
+    BuildContext context,
+    ForumThread shown,
+    List<ForumComment> items,
+    bool locked,
+    bool loading,
+    int i,
+  ) {
+    if (i == 0) {
+      final header = _header(context, shown);
+      return Padding(
+        padding: EdgeInsets.only(bottom: Dimens.gap),
+        child: loading ? header : header.animateDropIn(),
+      );
+    }
+    final at = i - 1;
+    if (at >= items.length) {
+      if (items.isEmpty && !state.comments.loading.value) {
+        return Padding(
+          padding: EdgeInsets.symmetric(vertical: Dimens.gapLg),
+          child: Text(
+            getString.forumNoComments,
+            style: context.textTheme.bodyMedium?.copyWith(
+              color: context.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        );
+      }
+      return Padding(
+        padding: EdgeInsets.all(Dimens.pagePad),
+        child: Center(
+          child: CircularProgressIndicator(color: context.colorScheme.primary),
+        ),
+      );
+    }
+    final comment = items[at];
+    final tile = ForumCommentTile(
+      service: widget.service,
+      comment: comment,
+      threadLocked: locked,
+      onLink: state.openLink,
+      onChanged: state.refresh,
+      onReply: locked
+          ? null
+          : (comment) => unawaited(state.reply(parent: comment)),
+    );
+    return Padding(
+      padding: EdgeInsets.only(bottom: Dimens.gap),
+      child: loading ? tile : tile.animateDropIn(),
+    );
+  }
+
   Widget _header(BuildContext context, ForumThread thread) {
     final scheme = context.colorScheme;
     final author = thread.user;
     return SectionCard(
       margin: EdgeInsets.zero,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
             thread.title,
