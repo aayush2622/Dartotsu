@@ -417,7 +417,7 @@ class AppLocalizationsSa extends AppLocalizations {
   String get settingsSyncSwitch => 'परिवर्तने समन्वयनम्';
 
   @override
-  String get settingsSyncModeGithub => 'गित्हब';
+  String get settingsSyncModeGithub => 'GitHub';
 
   @override
   String get settingsSyncSignIn => 'GitHub इत्यनेन सह प्रवेशं कुर्वन्तु';

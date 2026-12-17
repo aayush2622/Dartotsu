@@ -11126,6 +11126,35 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'ID de cliente personalizado registrado em comick.dev';
 
   @override
+  String get traktClientId => 'Trakt Client ID';
+
+  @override
+  String get traktClientIdDesc =>
+      'Sign in with your own Trakt app instead of the built-in one';
+
+  @override
+  String get traktCreateApp => 'Create a Trakt app';
+
+  @override
+  String get traktCreateAppDesc => 'Opens your apps on trakt.tv';
+
+  @override
+  String get traktSetupTitle => 'Set up Trakt';
+
+  @override
+  String traktSetupHelp(String uris) {
+    return 'Trakt needs your own app to sign in. Create one on trakt.tv and add these Redirect URIs, one per line:\n\n$uris\n\nThen paste its Client ID below.';
+  }
+
+  @override
+  String get traktClientIdMissing => 'Enter your Trakt Client ID to sign in';
+
+  @override
+  String traktRedirectHelp(String uris) {
+    return 'On trakt.tv/oauth/applications create an app and add these Redirect URIs, one per line:\n\n$uris\n\nThen paste its Client ID here, save and sign in again.';
+  }
+
+  @override
   String get couldNotUpdateKitsuSettings =>
       'Não consegui atualizar suas configurações do Kitsu';
 
@@ -12811,6 +12840,11 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get continueWatching => 'Continuar assistindo';
 
   @override
+  String splitSection(String section, String kind) {
+    return '$section · $kind';
+  }
+
+  @override
   String get continueReading => 'Continuar lendo';
 
   @override
@@ -14463,6 +14497,20 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get watchOptions => 'Opções';
 
   @override
+  String get watchSelect => 'Select';
+
+  @override
+  String get watchSelectAll => 'Select all';
+
+  @override
+  String watchSelectedCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get watchNoneDownloaded => 'None of the selected items are downloaded';
+
+  @override
   String get watchReverse => 'Inverter ordem';
 
   @override
@@ -14754,6 +14802,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get playerResumeDesc => 'Continua um episódio da última posição';
+
+  @override
+  String get playerAutoRotate => 'Rotate to fullscreen';
+
+  @override
+  String get playerAutoRotateDesc =>
+      'Turning the phone sideways opens the fullscreen player. Off keeps the player page upright';
 
   @override
   String get playerOrientation => 'Orientação';
@@ -15635,6 +15690,24 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get novelThemeBlack => 'Preto';
+
+  @override
+  String get novelAlign => 'Text alignment';
+
+  @override
+  String get novelAlignDesc => 'Left, center, justify, or right';
+
+  @override
+  String get novelAlignLeft => 'Left';
+
+  @override
+  String get novelAlignCenter => 'Center';
+
+  @override
+  String get novelAlignJustify => 'Justify';
+
+  @override
+  String get novelAlignRight => 'Right';
 
   @override
   String get novelJustify => 'Justificar texto';
@@ -16602,6 +16675,14 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String downloadNextN(int count) {
     return 'Próximos $count episódios';
+  }
+
+  @override
+  String get downloadCustom => 'Custom amount…';
+
+  @override
+  String downloadCustomPrompt(int max) {
+    return 'How many from here? (1–$max)';
   }
 
   @override
@@ -18045,4 +18126,125 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get trailerFailed =>
       'Não foi possível reproduzir o trailer aqui, abrindo-o no navegador';
+
+  @override
+  String get forum => 'Forum';
+
+  @override
+  String get forumCreate => 'Create thread';
+
+  @override
+  String get forumSearch => 'Search forum';
+
+  @override
+  String get forumSearchFeed => 'Search';
+
+  @override
+  String get forumFeed => 'Feed';
+
+  @override
+  String get forumOverview => 'Overview';
+
+  @override
+  String get forumRecent => 'Recent activity';
+
+  @override
+  String get forumNew => 'New threads';
+
+  @override
+  String get forumSubscribed => 'Subscribed';
+
+  @override
+  String get forumCategories => 'Categories';
+
+  @override
+  String get forumEmpty => 'No threads yet';
+
+  @override
+  String get forumSignIn => 'Sign in to use the forum';
+
+  @override
+  String get forumCouldntLoad => 'Couldn\'t load the forum';
+
+  @override
+  String get forumByPrefix => 'By';
+
+  @override
+  String forumReplied(String time) {
+    return 'replied $time';
+  }
+
+  @override
+  String get forumRecentSection => 'Recently active threads';
+
+  @override
+  String get forumReleaseSection => 'Release discussion threads';
+
+  @override
+  String get forumNewSection => 'Newly created threads';
+
+  @override
+  String get forumViewAll => 'View all';
+
+  @override
+  String get forumLocked => 'This thread is locked';
+
+  @override
+  String get forumNoComments => 'No comments yet';
+
+  @override
+  String get forumTitleHint => 'Thread title';
+
+  @override
+  String get forumBodyHint => 'Write something. Markdown works.';
+
+  @override
+  String get forumTitleShort => 'Title needs at least 6 characters';
+
+  @override
+  String get forumTooLong => 'That\'s too long to post';
+
+  @override
+  String get forumBodyEmpty => 'Write something first';
+
+  @override
+  String get forumPickCategory => 'Pick at least one category';
+
+  @override
+  String forumReplyTo(String name) {
+    return 'Reply to $name';
+  }
+
+  @override
+  String get forumDeleteThread => 'Delete this thread?';
+
+  @override
+  String get forumDeleteComment => 'Delete this comment?';
+
+  @override
+  String get forumDeleted => 'Deleted';
+
+  @override
+  String get forumLike => 'Like';
+
+  @override
+  String get forumSubscribe => 'Subscribe';
+
+  @override
+  String get forumUnsubscribe => 'Unsubscribe';
+
+  @override
+  String get markupBold => 'Bold';
+
+  @override
+  String get markupItalic => 'Italic';
+
+  @override
+  String get markupSpoiler => 'Spoiler';
+
+  @override
+  String get markupLink => 'Link';
+
+  @override
+  String get markupImage => 'Image';
 }

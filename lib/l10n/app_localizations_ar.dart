@@ -417,7 +417,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsSyncSwitch => 'المزامنة عند التغيير';
 
   @override
-  String get settingsSyncModeGithub => 'جيثب';
+  String get settingsSyncModeGithub => 'GitHub';
 
   @override
   String get settingsSyncSignIn => 'قم بتسجيل الدخول باستخدام جيثب';
