@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../Core/Services/Model/Forum.dart';
 import '../../../Core/ThemeManager/LanguageSwitcher.dart';
@@ -73,6 +74,8 @@ class ForumChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final skeleton = Skeletonizer.maybeOf(context)?.enabled == true;
+    final scheme = context.colorScheme;
     final chip = Container(
       constraints: const BoxConstraints(maxWidth: 160),
       padding: EdgeInsets.symmetric(
@@ -80,7 +83,7 @@ class ForumChip extends StatelessWidget {
         vertical: Dimens.gapXs,
       ),
       decoration: BoxDecoration(
-        color: background,
+        color: skeleton ? scheme.surfaceContainerHighest : background,
         borderRadius: Dimens.borderSm,
       ),
       child: Text(
@@ -88,7 +91,7 @@ class ForumChip extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: context.textTheme.labelSmall?.copyWith(
-          color: foreground,
+          color: skeleton ? scheme.onSurfaceVariant : foreground,
           fontWeight: FontWeight.w600,
         ),
       ),
@@ -200,7 +203,9 @@ class ForumCard extends StatelessWidget {
                   TextSpan(
                     text: author.name,
                     style: context.textTheme.labelMedium?.copyWith(
-                      color: scheme.primary,
+                      color: Skeletonizer.maybeOf(context)?.enabled == true
+                          ? scheme.onSurfaceVariant
+                          : scheme.primary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
