@@ -284,7 +284,7 @@ class _AniHtmlState extends State<AniHtml> {
     final blocks = _blocks(_tree.nodes, _base, TextAlign.start);
     final body = Column(
       key: _bodyKey,
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: blocks,
     );
     final limit = widget.collapsedHeight;
@@ -662,9 +662,12 @@ class _AniHtmlState extends State<AniHtml> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       SizedBox(
-                        width: 22,
+                        width: 28,
                         child: Text(
                           ordered ? '${++index}.' : '•',
+                          maxLines: 1,
+                          overflow: TextOverflow.clip,
+                          softWrap: false,
                           style: style,
                         ),
                       ),
@@ -1181,16 +1184,19 @@ class _SpoilerBlockState extends State<_SpoilerBlock> {
                       color: scheme.primary,
                     ),
                     const SizedBox(width: 10),
-                    Text(
-                      _open.value
-                          ? getString.hideSpoiler
-                          : getString.showSpoiler,
-                      style: TextStyle(
-                        color: scheme.primary,
-                        fontWeight: FontWeight.w700,
+                    Expanded(
+                      child: Text(
+                        _open.value
+                            ? getString.hideSpoiler
+                            : getString.showSpoiler,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: scheme.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
-                    const Spacer(),
                     AnimatedRotation(
                       turns: _open.value ? 0.5 : 0,
                       duration: animDuration(200),
