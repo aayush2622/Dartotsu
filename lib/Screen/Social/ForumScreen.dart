@@ -1,6 +1,7 @@
+import 'package:flutter/material.dart';
+
 import '../../Utils/Animation/WidgetAnimations.dart';
 
-import 'package:flutter/material.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../Api/Discord/DiscordPresence.dart';
@@ -204,6 +205,8 @@ class _ForumScreenState extends BaseScreen<ForumScreen>
             enabled: skeleton,
             child: ListView.builder(
               physics: const AlwaysScrollableScrollPhysics(),
+              addAutomaticKeepAlives: false,
+              addRepaintBoundaries: true,
               padding: EdgeInsetsDirectional.fromSTEB(
                 Dimens.pagePad,
                 Dimens.gapSm,
@@ -225,8 +228,7 @@ class _ForumScreenState extends BaseScreen<ForumScreen>
                     ),
                   );
                 }
-                final card = _card(items[i]);
-                return i < 10 ? card.animateStagger(i) : card;
+                return _card(items[i]).animateDropIn();
               },
             ),
           ),
@@ -254,83 +256,91 @@ class _ForumScreenState extends BaseScreen<ForumScreen>
       );
     }
     final overview = data ?? const ForumOverview();
+    final rows = _overviewRows(overview);
     return RefreshIndicator(
       onRefresh: state.loadOverview,
       child: ScrollConfig(
         context,
         child: Skeletonizer(
           enabled: loading,
-          child: ListView(
+          child: ListView.builder(
             physics: const AlwaysScrollableScrollPhysics(),
+            addAutomaticKeepAlives: false,
+            addRepaintBoundaries: true,
             padding: EdgeInsetsDirectional.fromSTEB(
               Dimens.pagePad,
               Dimens.gapSm,
               Dimens.pagePad,
               120,
             ),
-            children: [
-              if (loading)
-                for (var i = 0; i < 4; i++)
-                  ForumCard(thread: ForumState.placeholder)
-              else ...[
-                if (overview.pinned.isNotEmpty)
-                  SectionCard(
-                    margin: EdgeInsets.only(bottom: Dimens.gap),
-                    child: Column(
-                      children: [
-                        for (final t in overview.pinned)
-                          ForumPinRow(thread: t, onTap: () => state.open(t)),
-                      ],
-                    ),
-                  ),
-                _section(
-                  getString.forumRecentSection,
-                  overview.recent,
-                  onViewAll: () => state.setFeed(ForumFeed.recent),
-                ),
-                _section(
-                  getString.forumReleaseSection,
-                  overview.release,
-                  onViewAll: state.viewRelease,
-                ),
-                _section(
-                  getString.forumNewSection,
-                  overview.created,
-                  onViewAll: () => state.setFeed(ForumFeed.newest),
-                ),
-              ],
-            ],
+            itemCount: loading ? 4 : rows.length,
+            itemBuilder: (context, i) {
+              if (loading) return ForumCard(thread: ForumState.placeholder);
+              return _overviewRow(context, rows[i]);
+            },
           ),
         ),
       ),
     );
   }
 
-  Widget _section(
-    String title,
-    List<ForumThread> threads, {
-    VoidCallback? onViewAll,
-  }) {
-    if (threads.isEmpty) return const SizedBox.shrink();
-    return Padding(
-      padding: EdgeInsets.only(bottom: Dimens.gap),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SectionHeader(
-            title: title,
-            trailing: onViewAll == null
-                ? null
-                : TextButton(
-                    onPressed: onViewAll,
-                    child: Text(getString.forumViewAll),
-                  ),
-          ),
-          SizedBox(height: Dimens.gapSm),
-          for (final t in threads) _card(t),
-        ],
-      ),
+  List<_OverviewRow> _overviewRows(ForumOverview overview) {
+    final rows = <_OverviewRow>[];
+    if (overview.pinned.isNotEmpty) rows.add(_Pins(overview.pinned));
+    void section(
+      String title,
+      List<ForumThread> threads,
+      VoidCallback? onViewAll,
+    ) {
+      if (threads.isEmpty) return;
+      rows.add(_Heading(title, onViewAll));
+      for (final thread in threads) {
+        rows.add(_ThreadRow(thread));
+      }
+    }
+
+    section(
+      getString.forumRecentSection,
+      overview.recent,
+      () => state.setFeed(ForumFeed.recent),
     );
+    section(getString.forumReleaseSection, overview.release, state.viewRelease);
+    section(
+      getString.forumNewSection,
+      overview.created,
+      () => state.setFeed(ForumFeed.newest),
+    );
+    return rows;
+  }
+
+  Widget _overviewRow(BuildContext context, _OverviewRow row) {
+    return switch (row) {
+      _Pins(:final threads) => SectionCard(
+        margin: EdgeInsets.only(bottom: Dimens.gap),
+        child: Column(
+          children: [
+            for (final thread in threads)
+              ForumPinRow(
+                thread: thread,
+                onTap: () => state.open(thread),
+              ).animateDropIn(),
+          ],
+        ),
+      ),
+      _Heading(:final title, :final onViewAll) => Padding(
+        padding: EdgeInsets.only(top: Dimens.gapSm, bottom: Dimens.gapSm),
+        child: SectionHeader(
+          title: title,
+          trailing: onViewAll == null
+              ? null
+              : TextButton(
+                  onPressed: onViewAll,
+                  child: Text(getString.forumViewAll),
+                ),
+        ),
+      ),
+      _ThreadRow(:final thread) => _card(thread).animateDropIn(),
+    };
   }
 
   Widget _card(ForumThread thread) {
@@ -344,4 +354,25 @@ class _ForumScreenState extends BaseScreen<ForumScreen>
       onMedia: state.openMedia,
     );
   }
+}
+
+sealed class _OverviewRow {}
+
+class _Pins extends _OverviewRow {
+  final List<ForumThread> threads;
+
+  _Pins(this.threads);
+}
+
+class _Heading extends _OverviewRow {
+  final String title;
+  final VoidCallback? onViewAll;
+
+  _Heading(this.title, this.onViewAll);
+}
+
+class _ThreadRow extends _OverviewRow {
+  final ForumThread thread;
+
+  _ThreadRow(this.thread);
 }
