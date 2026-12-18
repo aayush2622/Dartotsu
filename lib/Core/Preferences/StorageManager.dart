@@ -37,9 +37,12 @@ class StorageManager {
       }
 
       if (Platform.isAndroid) {
-        final hasPermission = await requestPermission();
+        // Never prompt from a directory lookup: this runs for logging, caches and
+        // startup data. Only callers that opt into the shared storage path use it
+        // when the permission has already been granted.
+        final hasPermission = !useSystemPath && await hasStoragePermission();
 
-        if (!hasPermission || useSystemPath) {
+        if (!hasPermission) {
           final base = withAppRoot(appDir.path);
           return await ensureDir(path.join(base, subPath ?? ''));
         }
@@ -97,25 +100,6 @@ class StorageManager {
       logError('StorageManager', e, st);
       return '/storage/emulated/0';
     }
-  }
-
-  static Future<bool> requestPermission() async {
-    if (!Platform.isAndroid) return true;
-
-    DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
-    final androidInfo = await deviceInfo.androidInfo;
-    if (androidInfo.version.sdkInt <= 29) {
-      final storagePermission = Permission.storage;
-      if (await storagePermission.isGranted) return true;
-      final storageStatus = await storagePermission.request();
-      return storageStatus.isGranted;
-    }
-
-    final manageStoragePermission = Permission.manageExternalStorage;
-
-    if (await manageStoragePermission.isGranted) return true;
-    final manageStorageStatus = await manageStoragePermission.request();
-    return manageStorageStatus.isGranted;
   }
 
   static Future<bool> hasStoragePermission() async {
