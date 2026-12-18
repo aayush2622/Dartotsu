@@ -421,6 +421,12 @@ class DetailHeaderDelegate extends SliverPersistentHeaderDelegate {
         name: '${m.mainName} cover',
         title: getString.imageTitleCover,
       ),
+      onLongPress: onEditList == null
+          ? null
+          : () {
+              HapticFeedback.mediumImpact();
+              onEditList!();
+            },
       child: image,
     );
     if (tag == null) return tappable;
