@@ -324,6 +324,8 @@ class PrefName {
     1.0,
     PrefLocation.COMMON,
   );
+
+  static const feedMinRating = Pref('feedMinRating', 0, PrefLocation.COMMON);
   static const useDifferentCacheManager = Pref(
     'useDifferentCacheManager',
     false,

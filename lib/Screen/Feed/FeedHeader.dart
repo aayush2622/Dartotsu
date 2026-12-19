@@ -8,6 +8,7 @@ import '../../Widgets/Components/LoadSvg.dart';
 import '../Home/Components/AccountSheet.dart';
 import '../../Core/State/State.dart';
 import '../../Utils/Nav/DpadLayers.dart';
+import 'RatingFilterSheet.dart';
 
 class FeedHeader extends StatelessWidget {
   final String title;
@@ -86,6 +87,7 @@ class FeedHeader extends StatelessWidget {
                 icon: const Icon(Icons.calendar_month_rounded),
                 onPressed: onCalendar,
               ),
+            const RatingFilterButton(),
             if (onSearch != null)
               IconButton(
                 icon: const Icon(Icons.search_rounded),
