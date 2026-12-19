@@ -48,6 +48,36 @@ jobs:
       - name: Get Dependencies
         run: flutter pub get
 
+      # macos-latest ships a partial x86_64 rust-std. cargokit then fails
+      # `rustup target add x86_64-apple-darwin` with a file conflict, which
+      # aborts the universal macOS build. Repair that target first.
+      - name: Install the macOS Rust targets
+        shell: bash
+        run: |
+          set -eux
+          if [ -x "$HOME/.cargo/bin/rustup" ]; then
+            export PATH="$HOME/.cargo/bin:$PATH"
+          fi
+          host=$(rustc -vV | awk '/^host:/{print $2}')
+          echo "rustc host: $host"
+          rustup show
+          if ! rustup target list --installed --toolchain stable | grep -qx 'x86_64-apple-darwin'; then
+            if [ "$host" != "x86_64-apple-darwin" ]; then
+              rm -rf "$(rustc --print sysroot)/lib/rustlib/x86_64-apple-darwin"
+            fi
+            if ! rustup target add --toolchain stable aarch64-apple-darwin x86_64-apple-darwin; then
+              rustup toolchain uninstall stable
+              rustup toolchain install stable --profile minimal \
+                --target aarch64-apple-darwin \
+                --target x86_64-apple-darwin
+            fi
+          fi
+          rustup target add --toolchain stable aarch64-apple-darwin
+          rustup target list --installed --toolchain stable
+          if [ -d "$HOME/.cargo/bin" ]; then
+            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          fi
+
       - name: Build macOS
         run: flutter build macos --release
 
