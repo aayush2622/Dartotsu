@@ -37,13 +37,17 @@ class StorageManager {
       }
 
       if (Platform.isAndroid) {
-        // Never prompt from a directory lookup: this runs for logging, caches and
-        // startup data. Only callers that opt into the shared storage path use it
-        // when the permission has already been granted.
+        // Never prompt from a lookup: getDirectory runs for logging, caches and
+        // startup data. User-triggered saves call requestPermission() first.
         final hasPermission = !useSystemPath && await hasStoragePermission();
 
         if (!hasPermission) {
-          final base = withAppRoot(appDir.path);
+          // Keep user saves reachable after a decline. App-specific external
+          // storage is visible to file managers and ADB; private documents are not.
+          final external = useSystemPath ? null : await getExternalStorageDirectory();
+          final base = external != null
+              ? withAppRoot(external.path)
+              : withAppRoot(appDir.path);
           return await ensureDir(path.join(base, subPath ?? ''));
         }
 
@@ -100,6 +104,28 @@ class StorageManager {
       logError('StorageManager', e, st);
       return '/storage/emulated/0';
     }
+  }
+
+  /// Asks for storage access from a user-triggered save. A decline is remembered
+  /// so later saves fall back without prompting again; [force] is for the
+  /// explicit "grant storage access" row in settings.
+  static Future<bool> requestPermission({bool force = false}) async {
+    if (!Platform.isAndroid) return true;
+    if (await hasStoragePermission()) {
+      PrefName.storagePermissionDeclined.value = false;
+      return true;
+    }
+    if (!force && PrefName.storagePermissionDeclined.value) return false;
+
+    final androidInfo = await DeviceInfoPlugin().androidInfo;
+    final permission = androidInfo.version.sdkInt <= 29
+        ? Permission.storage
+        : Permission.manageExternalStorage;
+    final status = await permission.request();
+    final granted = status.isGranted;
+    PrefName.storagePermissionDeclined.value = !granted;
+    if (force && status.isPermanentlyDenied) await openAppSettings();
+    return granted;
   }
 
   static Future<bool> hasStoragePermission() async {

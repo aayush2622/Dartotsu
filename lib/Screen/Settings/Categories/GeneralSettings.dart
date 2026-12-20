@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../../Core/Desktop/TrayController.dart';
 import '../../../Core/Input/GamepadNav.dart';
 import '../../../Core/Preferences/PrefManager.dart';
+import '../../../Core/Preferences/StorageManager.dart';
 import '../../../Core/Security/AppLock.dart';
 import '../../../Core/Security/Biometric.dart';
 import '../../../Core/ThemeManager/LanguageSwitcher.dart';
@@ -168,6 +169,15 @@ List<Setting> generalSettings(BuildContext context) => [
     onSwitchChange: (v) => PrefName.commentsAlerts.rx.value = v,
   ),
   Setting.header(getString.sectionStorage),
+  Setting.normal(
+    name: getString.permStorage,
+    description: getString.permStorageDesc,
+    icon: Icons.folder_outlined,
+    isVisible: !(Platform.isIOS || Platform.isMacOS),
+    onClick: () async {
+      await StorageManager.requestPermission(force: true);
+    },
+  ),
   Setting.normal(
     name: getString.customPath,
     description: PrefName.customPath.rx.value.isEmpty
