@@ -8919,6 +8919,26 @@ class AppLocalizationsKn extends AppLocalizations {
       'ಅಪ್ಲಿಕೇಶನ್ ಸುತ್ತಲೂ ಸರಿಸಿ ಮತ್ತು ಆಟದ ನಿಯಂತ್ರಕದೊಂದಿಗೆ ಆಟಗಾರನನ್ನು ನಿಯಂತ್ರಿಸಿ';
 
   @override
+  String get tvMode => 'TV mode';
+
+  @override
+  String tvModeDesc(String mode) {
+    return '$mode. Applies the next time the app starts';
+  }
+
+  @override
+  String get tvModeAutoOn => 'Automatic (on)';
+
+  @override
+  String get tvModeAutoOff => 'Automatic (off)';
+
+  @override
+  String get tvModeOn => 'On';
+
+  @override
+  String get tvModeOff => 'Off';
+
+  @override
   String get trayShow => 'ಡಾರ್ಟೊಟ್ಸು ತೋರಿಸಿ';
 
   @override

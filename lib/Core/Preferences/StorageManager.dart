@@ -5,6 +5,7 @@ import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import '../Device/TvMode.dart';
 import 'PrefManager.dart';
 import '../../Logger.dart';
 
@@ -112,6 +113,9 @@ class StorageManager {
     }
 
     final manageStoragePermission = Permission.manageExternalStorage;
+    // From Android 11, TVs have no all files access screen to send the user
+    // to, so only check it there.
+    if (isTvMode) return manageStoragePermission.isGranted;
 
     if (await manageStoragePermission.isGranted) return true;
     final manageStorageStatus = await manageStoragePermission.request();

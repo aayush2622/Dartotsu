@@ -1,11 +1,14 @@
 import '../../Utils/Functions/NavigateToScreen.dart';
+
 import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import '../../Core/Device/TvMode.dart';
 import '../../Core/State/State.dart';
+import '../../Core/ThemeManager/LanguageSwitcher.dart';
 import '../../Core/ThemeManager/LocaleController.dart';
 import '../../Core/ThemeManager/ThemeController.dart';
 import '../../l10n/app_localizations.dart';
@@ -18,9 +21,42 @@ class OnboardingState extends ScreenState {
 
   static final permissions = <Permission>[
     Permission.notification,
-    Permission.manageExternalStorage,
+    // TVs have neither the all files access nor the battery settings screen.
+    if (!isTvMode) Permission.manageExternalStorage,
     Permission.requestInstallPackages,
-    Permission.ignoreBatteryOptimizations,
+    if (!isTvMode) Permission.ignoreBatteryOptimizations,
+  ];
+
+  /// The permission rows the onboarding shows: icon, name and description
+  /// of every entry of [permissions], in that order.
+  List<(Permission, IconData, String, String)> get permissionItems => [
+    for (final item in [
+      (
+        Permission.notification,
+        Icons.notifications_active_rounded,
+        getString.permNotifications,
+        getString.permNotificationsDesc,
+      ),
+      (
+        Permission.manageExternalStorage,
+        Icons.folder_rounded,
+        getString.permStorage,
+        getString.permStorageDesc,
+      ),
+      (
+        Permission.requestInstallPackages,
+        Icons.system_update_rounded,
+        getString.permInstall,
+        getString.permInstallDesc,
+      ),
+      (
+        Permission.ignoreBatteryOptimizations,
+        Icons.battery_charging_full_rounded,
+        getString.permBattery,
+        getString.permBatteryDesc,
+      ),
+    ])
+      if (permissions.contains(item.$1)) item,
   ];
 
   final granted = <Permission, bool>{}.liveMap;

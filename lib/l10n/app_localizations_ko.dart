@@ -8683,6 +8683,26 @@ class AppLocalizationsKo extends AppLocalizations {
   String get gamepadNavDesc => '게임 컨트롤러로 앱 주위를 이동하고 플레이어를 제어하세요.';
 
   @override
+  String get tvMode => 'TV mode';
+
+  @override
+  String tvModeDesc(String mode) {
+    return '$mode. Applies the next time the app starts';
+  }
+
+  @override
+  String get tvModeAutoOn => 'Automatic (on)';
+
+  @override
+  String get tvModeAutoOff => 'Automatic (off)';
+
+  @override
+  String get tvModeOn => 'On';
+
+  @override
+  String get tvModeOff => 'Off';
+
+  @override
   String get trayShow => '다르토츠 보여주기';
 
   @override

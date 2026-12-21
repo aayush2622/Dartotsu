@@ -21,6 +21,7 @@ import 'package:sizer/sizer.dart';
 import 'package:rhttp/rhttp.dart';
 
 import 'Api/Updater/AppUpdater.dart';
+import 'Core/Device/TvMode.dart';
 import 'Core/Downloads/DownloadEngine.dart';
 import 'Core/NetworkManager/NetworkManager.dart';
 import 'Core/Offline/OfflineMode.dart';
@@ -188,8 +189,11 @@ class StartupFailureApp extends StatelessWidget {
 Future<void> init(List<String> args) async {
   _stage = 'logger';
   Logger.captureDebugPrint();
+  _stage = 'tv detection';
+  await detectTvDevice();
   _stage = 'preferences and http';
   await Future.wait([PrefManager.init(), Rhttp.init()]);
+  resolveTvModeSetting();
   _stage = 'dependency injection';
   DI.init();
 

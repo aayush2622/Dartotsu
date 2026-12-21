@@ -7,6 +7,7 @@ import ani.aayush262.dartotsu.channels.VolumeKeys
 import ani.aayush262.dartotsu.channels.registerAuth
 import ani.aayush262.dartotsu.channels.registerBiometric
 import ani.aayush262.dartotsu.channels.registerContent
+import ani.aayush262.dartotsu.channels.registerDevice
 import ani.aayush262.dartotsu.channels.registerDownloads
 import ani.aayush262.dartotsu.channels.registerExternal
 import ani.aayush262.dartotsu.channels.registerLinks
@@ -39,6 +40,7 @@ class MainActivity : FlutterActivity() {
         registerAuth(messenger)
         registerOrientation(messenger)
         registerLinks(messenger)
+        registerDevice(messenger)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

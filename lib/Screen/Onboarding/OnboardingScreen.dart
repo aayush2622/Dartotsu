@@ -2,7 +2,6 @@ import 'dart:io';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-import 'package:permission_handler/permission_handler.dart';
 
 import '../../Core/State/State.dart';
 import '../../Core/ThemeManager/AppTheme.dart';
@@ -512,39 +511,13 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   }
 
   Widget _permissions(bool active) {
-    final items = [
-      (
-        Permission.notification,
-        Icons.notifications_active_rounded,
-        getString.permNotifications,
-        getString.permNotificationsDesc,
-      ),
-      (
-        Permission.manageExternalStorage,
-        Icons.folder_rounded,
-        getString.permStorage,
-        getString.permStorageDesc,
-      ),
-      (
-        Permission.requestInstallPackages,
-        Icons.system_update_rounded,
-        getString.permInstall,
-        getString.permInstallDesc,
-      ),
-      (
-        Permission.ignoreBatteryOptimizations,
-        Icons.battery_charging_full_rounded,
-        getString.permBattery,
-        getString.permBatteryDesc,
-      ),
-    ];
     return _frame(
       active: active,
       icon: Icons.verified_user_rounded,
       title: getString.onboardingPermsTitle,
       body: getString.onboardingPermsBody,
       children: [
-        for (final (permission, icon, name, desc) in items)
+        for (final (permission, icon, name, desc) in state.permissionItems)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: SectionCard(

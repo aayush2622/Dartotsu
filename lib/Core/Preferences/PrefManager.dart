@@ -5,6 +5,7 @@ import 'package:dartotsu_extension_bridge/dartotsu_extension_bridge.dart'
 import 'package:isar_community/isar.dart';
 
 import '../../Model/CardStyle.dart';
+import '../Device/TvModePref.dart';
 import '../ThemeManager/ThemeMode.dart';
 import 'IsarDataClasses/KeyValue/KeyValues.dart';
 import 'Pref.dart';

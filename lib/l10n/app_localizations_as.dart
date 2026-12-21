@@ -8861,6 +8861,26 @@ class AppLocalizationsAs extends AppLocalizations {
       'এপটোৰ চাৰিওফালে ঘূৰি ফুৰক আৰু গেম কন্ট্ৰ’লাৰৰ সহায়ত খেলুৱৈক নিয়ন্ত্ৰণ কৰক';
 
   @override
+  String get tvMode => 'TV mode';
+
+  @override
+  String tvModeDesc(String mode) {
+    return '$mode. Applies the next time the app starts';
+  }
+
+  @override
+  String get tvModeAutoOn => 'Automatic (on)';
+
+  @override
+  String get tvModeAutoOff => 'Automatic (off)';
+
+  @override
+  String get tvModeOn => 'On';
+
+  @override
+  String get tvModeOff => 'Off';
+
+  @override
   String get trayShow => 'Dartotsu দেখুৱাওক';
 
   @override

@@ -8876,6 +8876,26 @@ class AppLocalizationsHi extends AppLocalizations {
       'ऐप के चारों ओर घूमें और गेम कंट्रोलर से प्लेयर को नियंत्रित करें';
 
   @override
+  String get tvMode => 'TV mode';
+
+  @override
+  String tvModeDesc(String mode) {
+    return '$mode. Applies the next time the app starts';
+  }
+
+  @override
+  String get tvModeAutoOn => 'Automatic (on)';
+
+  @override
+  String get tvModeAutoOff => 'Automatic (off)';
+
+  @override
+  String get tvModeOn => 'On';
+
+  @override
+  String get tvModeOff => 'Off';
+
+  @override
   String get trayShow => 'डार्टोत्सु दिखाओ';
 
   @override

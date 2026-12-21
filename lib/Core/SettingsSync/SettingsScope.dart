@@ -132,6 +132,7 @@ class SettingsScope {
     'windowState',
     'closeAction',
     'gamepadNav',
+    'tvMode',
     'highRefreshRate',
     'useMaterialYou',
     'useDifferentCacheManager',

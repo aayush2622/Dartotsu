@@ -8953,6 +8953,26 @@ class AppLocalizationsTa extends AppLocalizations {
       'பயன்பாட்டைச் சுற்றி நகர்த்தி, கேம் கன்ட்ரோலர் மூலம் பிளேயரைக் கட்டுப்படுத்தவும்';
 
   @override
+  String get tvMode => 'TV mode';
+
+  @override
+  String tvModeDesc(String mode) {
+    return '$mode. Applies the next time the app starts';
+  }
+
+  @override
+  String get tvModeAutoOn => 'Automatic (on)';
+
+  @override
+  String get tvModeAutoOff => 'Automatic (off)';
+
+  @override
+  String get tvModeOn => 'On';
+
+  @override
+  String get tvModeOff => 'Off';
+
+  @override
   String get trayShow => 'டார்டோட்சுவைக் காட்டு';
 
   @override

@@ -8988,6 +8988,26 @@ class AppLocalizationsDe extends AppLocalizations {
       'Bewegen Sie sich in der App und steuern Sie den Player mit einem Gamecontroller';
 
   @override
+  String get tvMode => 'TV mode';
+
+  @override
+  String tvModeDesc(String mode) {
+    return '$mode. Applies the next time the app starts';
+  }
+
+  @override
+  String get tvModeAutoOn => 'Automatic (on)';
+
+  @override
+  String get tvModeAutoOff => 'Automatic (off)';
+
+  @override
+  String get tvModeOn => 'On';
+
+  @override
+  String get tvModeOff => 'Off';
+
+  @override
   String get trayShow => 'Dartotsu zeigen';
 
   @override

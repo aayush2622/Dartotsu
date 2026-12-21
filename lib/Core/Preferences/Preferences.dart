@@ -72,6 +72,12 @@ class PrefName {
     PrefLocation.COMMON,
   );
   static const gamepadNav = Pref('gamepadNav', true, PrefLocation.COMMON);
+  static final tvMode = enumPref(
+    'tvMode',
+    TvModePref.auto,
+    TvModePref.values,
+    PrefLocation.COMMON,
+  );
   static const hasCompletedOnboarding = Pref(
     'hasCompletedOnboarding',
     false,

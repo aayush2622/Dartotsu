@@ -8919,6 +8919,26 @@ class AppLocalizationsOr extends AppLocalizations {
       'ଆପ୍ ଚାରିପାଖେ ବୁଲାନ୍ତୁ ଏବଂ ଏକ ଖେଳ ନିୟନ୍ତ୍ରକ ସହିତ ପ୍ଲେୟାରକୁ ନିୟନ୍ତ୍ରଣ କରନ୍ତୁ |';
 
   @override
+  String get tvMode => 'TV mode';
+
+  @override
+  String tvModeDesc(String mode) {
+    return '$mode. Applies the next time the app starts';
+  }
+
+  @override
+  String get tvModeAutoOn => 'Automatic (on)';
+
+  @override
+  String get tvModeAutoOff => 'Automatic (off)';
+
+  @override
+  String get tvModeOn => 'On';
+
+  @override
+  String get tvModeOff => 'Off';
+
+  @override
   String get trayShow => 'Dartotsu ଦେଖାନ୍ତୁ |';
 
   @override

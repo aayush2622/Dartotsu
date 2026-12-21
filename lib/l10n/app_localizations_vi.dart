@@ -8873,6 +8873,26 @@ class AppLocalizationsVi extends AppLocalizations {
       'Di chuyển xung quanh ứng dụng và điều khiển trình phát bằng bộ điều khiển trò chơi';
 
   @override
+  String get tvMode => 'TV mode';
+
+  @override
+  String tvModeDesc(String mode) {
+    return '$mode. Applies the next time the app starts';
+  }
+
+  @override
+  String get tvModeAutoOn => 'Automatic (on)';
+
+  @override
+  String get tvModeAutoOff => 'Automatic (off)';
+
+  @override
+  String get tvModeOn => 'On';
+
+  @override
+  String get tvModeOff => 'Off';
+
+  @override
   String get trayShow => 'Hiển thị Dartotsu';
 
   @override
