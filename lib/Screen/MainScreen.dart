@@ -84,12 +84,9 @@ class MainScreenState extends BaseScreen<MainScreen>
 
     return Stack(
       children: [
-        Row(
-          children: [
-            if (!context.isPhone)
-              SizedBox(width: 100, child: _navbar(shellRailKey)),
-            Expanded(child: body.animateFadeUp(begin: 0.015, duration: 520)),
-          ],
+        NavRailRow(
+          nav: context.isPhone ? null : _navbar(shellRailKey),
+          content: body.animateFadeUp(begin: 0.015, duration: 520),
         ),
         if (context.isPhone) _navbar(shellLaneKey),
       ],

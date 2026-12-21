@@ -21,6 +21,7 @@ import '../../Core/ThemeManager/LanguageSwitcher.dart';
 import '../../Utils/Animation/WidgetAnimations.dart';
 import '../../Utils/Extensions/ContextExtensions.dart';
 import '../../Utils/Functions/NavigateToScreen.dart';
+import '../../Utils/Functions/WidgetRect.dart';
 import '../../Utils/Nav/DpadNav.dart';
 import '../Settings/Categories/AddonSettings.dart';
 import '../Settings/SubSettingsScreen.dart';
@@ -108,12 +109,12 @@ class _PlayerPageState extends State<PlayerPage>
     final box = _videoKey.currentContext?.findRenderObject();
     if (box is! RenderBox || !box.attached || !box.hasSize) return null;
     final ratio = View.of(context).devicePixelRatio;
-    final origin = box.localToGlobal(Offset.zero);
-    return Rect.fromLTWH(
-      origin.dx * ratio,
-      origin.dy * ratio,
-      box.size.width * ratio,
-      box.size.height * ratio,
+    final rect = rectOnScreen(box);
+    return Rect.fromLTRB(
+      rect.left * ratio,
+      rect.top * ratio,
+      rect.right * ratio,
+      rect.bottom * ratio,
     );
   }
 

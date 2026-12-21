@@ -14,6 +14,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 import '../../Core/Services/MediaServiceController.dart';
 import '../../Core/Services/Model/Media.dart';
 import '../../Widgets/Components/BaseScreen.dart';
+import '../../Widgets/Components/TvCanvas.dart';
 import '../../Utils/Extensions/ContextExtensions.dart';
 import '../../Utils/Animation/WidgetAnimations.dart';
 import '../../Utils/Extensions/IntExtensions.dart';
@@ -158,44 +159,46 @@ class _DetailScreenState extends BaseScreen<DetailScreen>
       maintainState: true,
       sliver: sliver,
     );
-    final group = SliverMainAxisGroup(
-      slivers: [
-        SliverToBoxAdapter(child: SizedBox(height: Dimens.gapLg)),
-        keep(0, _infoSliver()),
-        if (visited.contains(1))
-          keep(
-            1,
-            WatchSection(
-              key: ValueKey('watch-${state.host.media.value.id}'),
-              service: state.view.service,
-              media: state.host.media,
-              mutations: state.mutations,
+    final group = tvSliverSides(
+      SliverMainAxisGroup(
+        slivers: [
+          SliverToBoxAdapter(child: SizedBox(height: Dimens.gapLg)),
+          keep(0, _infoSliver()),
+          if (visited.contains(1))
+            keep(
+              1,
+              WatchSection(
+                key: ValueKey('watch-${state.host.media.value.id}'),
+                service: state.view.service,
+                media: state.host.media,
+                mutations: state.mutations,
+              ),
             ),
-          ),
-        if (visited.contains(2))
-          keep(
-            2,
-            CommentsSection(
-              key: ValueKey('comments-${state.host.media.value.id}'),
-              service: state.view.service,
-              media: state.host.media,
-              scroll: state.scroll,
-              focusId: state.commentId,
+          if (visited.contains(2))
+            keep(
+              2,
+              CommentsSection(
+                key: ValueKey('comments-${state.host.media.value.id}'),
+                service: state.view.service,
+                media: state.host.media,
+                scroll: state.scroll,
+                focusId: state.commentId,
+              ),
             ),
+          SliverLayoutBuilder(
+            builder: (context, constraints) {
+              final base = context.isPhone ? 120.bottomBar() : Dimens.gapXl * 2;
+              final fill =
+                  constraints.viewportMainAxisExtent +
+                  detailHeaderCollapseRange() -
+                  constraints.precedingScrollExtent;
+              return SliverToBoxAdapter(
+                child: SizedBox(height: fill > base ? fill : base),
+              );
+            },
           ),
-        SliverLayoutBuilder(
-          builder: (context, constraints) {
-            final base = context.isPhone ? 120.bottomBar() : Dimens.gapXl * 2;
-            final fill =
-                constraints.viewportMainAxisExtent +
-                detailHeaderCollapseRange() -
-                constraints.precedingScrollExtent;
-            return SliverToBoxAdapter(
-              child: SizedBox(height: fill > base ? fill : base),
-            );
-          },
-        ),
-      ],
+        ],
+      ),
     );
     if (glass) return group;
     return DecoratedSliver(

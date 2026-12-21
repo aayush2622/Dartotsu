@@ -11,6 +11,7 @@ import '../../Core/Services/MediaServiceController.dart';
 import '../../Core/Preferences/PrefManager.dart';
 import '../../Core/ThemeManager/ThemeController.dart';
 import '../../Utils/Extensions/ContextExtensions.dart';
+import '../../Widgets/Components/TvCanvas.dart';
 import '../Feed/FeedNavigation.dart';
 import '../../Utils/Functions/NavigateToScreen.dart';
 import '../MediaList/MediaListScreen.dart';
@@ -64,7 +65,7 @@ class HomeHeader extends StatelessWidget {
                 16,
                 6,
               ),
-              child: _content(context, service, user),
+              child: TvSides(child: _content(context, service, user)),
             ),
           ),
         ],

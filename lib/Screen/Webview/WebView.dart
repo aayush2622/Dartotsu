@@ -10,6 +10,7 @@ import '../../Widgets/Components/Clickable.dart';
 import '../../Core/State/State.dart';
 import '../../Core/ThemeManager/LanguageSwitcher.dart';
 import '../../Widgets/Components/ScreenState.dart';
+import '../../Widgets/Components/TvCanvas.dart';
 import 'WebViewState.dart';
 
 class WebView extends StatefulWidget implements NativeViewPage {
@@ -29,7 +30,9 @@ class _WebViewState extends State<WebView>
   ThemeData get theme => Theme.of(context);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => TvOverscanPadding(builder: _build);
+
+  Widget _build(BuildContext context) {
     final scheme = context.colorScheme;
 
     return Scaffold(

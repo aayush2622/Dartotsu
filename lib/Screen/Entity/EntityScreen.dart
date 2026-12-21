@@ -13,6 +13,7 @@ import '../../Utils/Animation/WidgetAnimations.dart';
 import '../../Utils/Extensions/ContextExtensions.dart';
 import '../../Utils/Extensions/Responsive.dart';
 import '../../Widgets/Components/BaseScreen.dart';
+import '../../Widgets/Components/TvCanvas.dart';
 import '../../Widgets/Components/EmptyState.dart';
 import '../../Widgets/Components/AniHtml.dart';
 import '../../Widgets/Components/ScrollConfig.dart';
@@ -107,7 +108,9 @@ class _EntityScreenState extends BaseScreen<EntityScreen>
                     },
                   ),
                 ),
-                SliverToBoxAdapter(child: Watch(() => _body(context))),
+                SliverToBoxAdapter(
+                  child: TvSides(child: Watch(() => _body(context))),
+                ),
                 const SliverToBoxAdapter(child: SizedBox(height: 48)),
               ],
             ),

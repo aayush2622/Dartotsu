@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../Preferences/PrefManager.dart';
@@ -33,6 +34,10 @@ Future<void> detectTvDevice() async {
 void resolveTvModeSetting() {
   _resolved = resolveTvMode(PrefName.tvMode.value, deviceIsTv: _deviceIsTv);
 }
+
+/// Forces TV mode on or off in a test; null goes back to the device answer.
+@visibleForTesting
+void debugSetTvMode(bool? value) => _resolved = value;
 
 Future<bool> _queryDevice() async {
   if (!Platform.isAndroid) return false;

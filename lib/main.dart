@@ -60,6 +60,7 @@ import 'Utils/Functions/SnackBar.dart';
 import 'Screen/Player/Engine/PipWindow.dart';
 import 'Utils/Functions/Windowing.dart';
 import 'Widgets/Components/ScrollConfig.dart';
+import 'Widgets/Components/TvCanvas.dart';
 import 'l10n/app_localizations.dart';
 import 'Core/SettingsSync/SettingsSync.dart';
 import 'Core/State/State.dart';
@@ -316,8 +317,15 @@ class _MyAppState extends State<MyApp> {
 
   /// `MaterialApp.builder`: feed `sizer`'s [Device] from `MediaQuery` (no
   /// `LayoutBuilder` above the app — that breaks semantics on Flutter 3.29+),
-  /// then the d-pad wrapper.
-  Widget _appBuilder(BuildContext context, Widget? child) {
+  /// then the d-pad wrapper. In TV mode all of it is laid out on [TvCanvas].
+  Widget _appBuilder(BuildContext context, Widget? child) => ViewAnchor(
+    view: PipWindow.view(),
+    child: TvCanvas(
+      child: Builder(builder: (context) => _appLayers(context, child)),
+    ),
+  );
+
+  Widget _appLayers(BuildContext context, Widget? child) {
     final size = MediaQuery.sizeOf(context);
     Device.setScreenSize(
       context,
@@ -327,10 +335,7 @@ class _MyAppState extends State<MyApp> {
       1100,
     );
     applySystemBarStyle(isDark: _theme.isDarkModeActive);
-    return ViewAnchor(
-      view: PipWindow.view(),
-      child: LockOverlay(child: _dpadWrap(context, child)),
-    );
+    return LockOverlay(child: _dpadWrap(context, child));
   }
 
   @override

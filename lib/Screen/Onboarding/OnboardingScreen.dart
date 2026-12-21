@@ -19,6 +19,7 @@ import '../../Widgets/Components/CachedNetworkImage.dart';
 import '../../Widgets/Components/ScreenState.dart';
 import '../../Widgets/Components/ScrollConfig.dart';
 import '../../Widgets/Components/SectionCard.dart';
+import '../../Widgets/Components/TvCanvas.dart';
 import 'OnboardingState.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -63,6 +64,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           ),
           _background,
           SafeArea(
+            minimum: tvOverscan,
             child: Column(
               children: [
                 _topBar(page),

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../Core/State/State.dart';
 import '../../Utils/Animation/WidgetAnimations.dart';
+import 'TvCanvas.dart';
 
 class ScrollTopButton extends StatefulWidget {
   final Widget child;
@@ -64,7 +65,7 @@ class _ScrollTopButtonState extends State<ScrollTopButton> {
         children: [
           widget.child,
           PositionedDirectional(
-            end: 16,
+            end: 16 + tvSideInsets(context).end,
             bottom: 96 + MediaQuery.paddingOf(context).bottom,
             child: IgnorePointer(
               ignoring: !shown.value,

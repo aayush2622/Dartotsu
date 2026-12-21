@@ -10,6 +10,7 @@ import '../../Utils/Extensions/ContextExtensions.dart';
 import 'ScrollConfig.dart';
 import 'SheetDragScope.dart';
 import 'SheetHandle.dart';
+import 'TvCanvas.dart';
 import '../../Core/State/State.dart';
 
 class CustomBottomDialog extends StatefulWidget {
@@ -197,12 +198,18 @@ Future<T?> showCustomBottomDialog<T>(
       duration: animDuration(300),
       reverseDuration: animDuration(200),
     ),
-    builder: (context) => Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: MediaQuery.removeViewInsets(
-        context: context,
-        removeBottom: true,
-        child: DpadEnter(child: child),
+    builder: (_) => TvSheetMargins(
+      child: Builder(
+        builder: (context) => Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.viewInsetsOf(context).bottom,
+          ),
+          child: MediaQuery.removeViewInsets(
+            context: context,
+            removeBottom: true,
+            child: DpadEnter(child: child),
+          ),
+        ),
       ),
     ),
   ).whenComplete(() => onDismissed?.call());

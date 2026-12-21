@@ -15,6 +15,7 @@ import '../../Utils/Extensions/Responsive.dart';
 import '../../Utils/Functions/RefreshController.dart' show routeObserver;
 import '../../Widgets/Components/AppControls.dart';
 import '../../Widgets/Components/ScrollConfig.dart';
+import '../../Widgets/Components/TvCanvas.dart';
 import '../../Widgets/Components/SectionCard.dart';
 import '../../Widgets/Shelf/MediaSection.dart';
 import '../Widgets/ScreenWidgetView.dart';
@@ -171,64 +172,70 @@ class _ScreenWidgetListState extends State<ScreenWidgetList>
             children: [
               if (widget.header != null)
                 SliverToBoxAdapter(child: widget.header!),
-              if (showSkeleton && _skeleton.contains(SectionLayout.carousel))
-                const SliverToBoxAdapter(
-                  child: MediaSection(
-                    data: MediaSectionData(
-                      type: SectionLayout.carousel,
-                      loading: true,
+              ...[
+                if (showSkeleton && _skeleton.contains(SectionLayout.carousel))
+                  const SliverToBoxAdapter(
+                    child: MediaSection(
+                      data: MediaSectionData(
+                        type: SectionLayout.carousel,
+                        loading: true,
+                      ),
                     ),
                   ),
-                ),
-              for (final item in list.where((e) => e.isCarousel))
-                if (item.media!.isNotEmpty)
-                  SliverToBoxAdapter(
-                    key: ValueKey('spotlight-${item.title}'),
-                    child: state.chipLoading.value
-                        ? const MediaSection(
-                            data: MediaSectionData(
-                              type: SectionLayout.carousel,
-                              loading: true,
+                for (final item in list.where((e) => e.isCarousel))
+                  if (item.media!.isNotEmpty)
+                    SliverToBoxAdapter(
+                      key: ValueKey('spotlight-${item.title}'),
+                      child: state.chipLoading.value
+                          ? const MediaSection(
+                              data: MediaSectionData(
+                                type: SectionLayout.carousel,
+                                loading: true,
+                              ),
+                            )
+                          : MediaSection(
+                              data: MediaSectionData(
+                                type: SectionLayout.carousel,
+                                title: item.title,
+                                mediaList:
+                                    (state.chipMedia.value ?? item.media!)
+                                        .take(10)
+                                        .toList(),
+                                heroPrefix: _heroPrefix,
+                                onMediaTap: (_, _, m, tag) =>
+                                    widget.onMediaTap?.call(m, tag),
+                                onMediaLongPress:
+                                    widget.onMediaLongPress == null
+                                    ? null
+                                    : (_, _, m) => widget.onMediaLongPress!(m),
+                              ),
                             ),
-                          )
-                        : MediaSection(
-                            data: MediaSectionData(
-                              type: SectionLayout.carousel,
-                              title: item.title,
-                              mediaList: (state.chipMedia.value ?? item.media!)
-                                  .take(10)
-                                  .toList(),
-                              heroPrefix: _heroPrefix,
-                              onMediaTap: (_, _, m, tag) =>
-                                  widget.onMediaTap?.call(m, tag),
-                              onMediaLongPress: widget.onMediaLongPress == null
-                                  ? null
-                                  : (_, _, m) => widget.onMediaLongPress!(m),
-                            ),
-                          ),
-                  ),
-              SliverToBoxAdapter(child: _chipRow()),
-              const SliverToBoxAdapter(child: SizedBox(height: 8)),
-              if (showSkeleton)
-                for (
-                  var i = 0;
-                  i <
-                      _skeleton
-                          .where((t) => t != SectionLayout.carousel)
-                          .length;
-                  i++
-                )
-                  SliverToBoxAdapter(
-                    key: ValueKey('skeleton-$i'),
-                    child: const MediaSection(data: MediaSectionData.loading()),
+                    ),
+                SliverToBoxAdapter(child: _chipRow()),
+                const SliverToBoxAdapter(child: SizedBox(height: 8)),
+                if (showSkeleton)
+                  for (
+                    var i = 0;
+                    i <
+                        _skeleton
+                            .where((t) => t != SectionLayout.carousel)
+                            .length;
+                    i++
                   )
-              else if (showError)
-                SliverToBoxAdapter(child: _errorBox(state.error.value!))
-              else if (showEmpty)
-                SliverToBoxAdapter(child: _emptyBox())
-              else
-                ..._sections(state.visible(list)),
-              SliverToBoxAdapter(child: SizedBox(height: 120.bottomBar())),
+                    SliverToBoxAdapter(
+                      key: ValueKey('skeleton-$i'),
+                      child: const MediaSection(
+                        data: MediaSectionData.loading(),
+                      ),
+                    )
+                else if (showError)
+                  SliverToBoxAdapter(child: _errorBox(state.error.value!))
+                else if (showEmpty)
+                  SliverToBoxAdapter(child: _emptyBox())
+                else
+                  ..._sections(state.visible(list)),
+                SliverToBoxAdapter(child: SizedBox(height: 120.bottomBar())),
+              ].map(tvSliverSides),
             ],
           ),
         );

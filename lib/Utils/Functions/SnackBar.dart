@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../Widgets/Components/ThemedContainer.dart';
+import '../../Widgets/Components/TvCanvas.dart';
 import '../Animation/WidgetAnimations.dart';
 import '../Extensions/ContextExtensions.dart';
 import 'CopyToClip.dart';
@@ -29,6 +30,7 @@ void snackString(
 
   _snackOverlay = OverlayEntry(
     builder: (_) => SafeArea(
+      minimum: tvOverscan,
       child: IgnorePointer(
         ignoring: false,
         child: Align(

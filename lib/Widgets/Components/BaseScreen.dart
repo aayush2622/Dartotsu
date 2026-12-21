@@ -7,6 +7,7 @@ import '../../Core/ThemeManager/ThemeController.dart';
 import 'BlurredImage.dart';
 import 'GlassSurface.dart';
 import 'ScrollTopButton.dart';
+import 'TvCanvas.dart';
 import '../../Core/State/State.dart';
 
 abstract class BaseScreen<T extends StatefulWidget> extends State<T> {
@@ -25,7 +26,9 @@ abstract class BaseScreen<T extends StatefulWidget> extends State<T> {
   @override
   Widget build(BuildContext context) {
     final theme = find<ThemeController>();
-    final built = ScrollTopButton(child: Watch(() => buildContent(context)));
+    Widget page(BuildContext context) =>
+        ScrollTopButton(child: Watch(() => buildContent(context)));
+    final built = safeArea ? page(context) : TvOverscanPadding(builder: page);
     final content = presence == null
         ? built
         : Watch(() {
@@ -40,7 +43,9 @@ abstract class BaseScreen<T extends StatefulWidget> extends State<T> {
           if (glass) GlassBackground(imageUrl: glassBackgroundUrl),
           Scaffold(
             backgroundColor: glass ? Colors.transparent : null,
-            body: safeArea ? SafeArea(child: content) : content,
+            body: safeArea
+                ? SafeArea(minimum: tvOverscan, child: content)
+                : content,
           ),
         ],
       );

@@ -106,6 +106,8 @@ that used to trip `Navigator._debugLocked` are swallowed), a `DpadThemeData` wit
 1.03 scale + 2px border focus effect, no glow).
 `home:` is gated on `PrefName.hasCompletedOnboarding`.
 
+**TV canvas** (`Widgets/Components/TvCanvas.dart`, rules in `Core/Device/TvRules.dart`) — in TV mode the app builder lays everything out on a fixed 960x540 canvas and scales it to the screen (`tvCanvasFor`; a screen that is not 16:9 gets a longer canvas, no black bars). It sits above the navigator, so routes, sheets, dialogs and snackbars are inside it, and `MediaQuery` below it describes the canvas (size, pixel ratio, padding, keyboard insets). `localToGlobal` still answers in screen pixels: use `rectInApp(box)` to compare a widget with `MediaQuery` sizes and `rectOnScreen(box)` to compare it with pointer positions (`Utils/Functions/WidgetRect.dart`), and `appPixelRatio` when there is no context. The desktop PiP window is outside the canvas.
+
 **D-pad layers** (`Utils/Nav/DpadLayers.dart`) — focus is organised in layers, each a `DpadRegion` with focus memory: the **shell** (the navbar lane, `shellLaneKey`), the **page** (header `DpadRow`, chips/tabs `DpadRow`, every shelf a `DpadRow`, grids a `DpadColumn`) and **overlays** (sheets/dialogs are their own route focus scope). Left/right stay inside a row (`stop` edge), up/down leave it and re-enter the next row at its remembered item. `layerBack()` (mouse back, Esc, system back) pops a route/sheet first, then moves focus from the page to the navbar, and only then lets the system exit. `DpadEnter` (wrapped around every `navigateToPage` page and `showCustomBottomDialog` sheet) puts focus on the first item when the user is navigating by keyboard. Focus looks: Material controls get theme-level states in `ThemeManager.buildAppTheme` (icon buttons a `secondaryContainer` disc, buttons/segments/switches a 2px ring, tiles/chips a tinted background — only while `usingKeyboard`), custom icons use `DpadIcon` / `dpadScaleFocus` (a little bigger), rows and tiles use `DpadTap` (background colour). `Clickable` is focusable too, so never reach for a bare `GestureDetector`. Our `DpadFocusable` wrapper (`Utils/Nav/DpadNav.dart`) turns the package's auto-scroll off and only reveals the focused item while `usingKeyboard`: Flutter hands focus back to the last focused node when the app regains window focus, which used to scroll Home back to the top. In TV mode `usingKeyboard` is always true and the focus look (one ring drawn by the `Dpad` highlight above every route, plus a small scale) is defined only in `lib/Utils/Nav/TvFocus.dart`.
 
 **TV / keyboard navigation** — `Dpad.wrap` handles arrow-key directional focus + `onBack`
@@ -195,7 +197,10 @@ Local reactive UI uses `Live` + `Watch`; `appContext` / `appOverlayContext` give
   Implement `buildContent(context)` instead of `build`. Provides `SafeArea` + `Scaffold` and,
   in glass mode, a `GlassBackground` (`BlurredImage`: the image is decoded natively at 160 px on its short side, Gaussian-blurred and saturated once on the CPU in an isolate, returned as raw RGBA, decoded once into a `ui.Image`, cached in an LRU and drawn stretched — no GPU blur, which looked blocky under Impeller's downsampling — inside a `RepaintBoundary` under a surface scrim) behind the content (`buildContent` is built once
   and reused across glass toggles). `glassBackgroundUrl` getter is overridable
-  (default `kFallbackGlassBackground`).
+  (default `kFallbackGlassBackground`). In TV mode it keeps the content 48 x 27 px (5%, `tvOverscan`) away from the screen edges. A
+  `safeArea: false` page draws to the edges itself: it gets the margins through `MediaQuery.padding` and applies the side ones to its own content with
+  `TvSides` / `tvSliverSides` / `tvSideInsets`, while backgrounds and the detail, entity, profile and review banners stay full-bleed (the browse carousel stops at the margins). `NavRailRow` (`Screen/Navbar.dart`) places the side rail
+  inside the margin. Sheets get them from `showCustomBottomDialog` (`TvSheetMargins`: only `viewPadding.bottom`, so a list inside does not add it again), dialogs from `AlertDialogBuilder`; snackbars, onboarding, stories, the lock screen and the web view bars have them too. Only the player / reader controls do not have the margins yet. In TV mode a focused `PosterCard` grows by `kCardFocusScale` and `CardShelf` leaves room for it.
 
 ### `MediaService` abstraction
 
@@ -637,15 +642,15 @@ defines `handleError(e, st, {softCrash})` (called from the zone handler in `main
 - `Utils/Functions/SnackBar.dart` — `snackString(msg, {clipboard, icon, simple, child})`.
   **Overlay-based** (not GetX/Scaffold snackbars) so it renders above bottom sheets; single
   `_snackOverlay` entry, auto-dismiss after 4 s.
-- `Utils/Extensions/` — `ContextExtensions` (`isPhone` = shortestSide < 700, `textTheme`,
+- `Utils/Extensions/` — `ContextExtensions` (`isPhone` = shortestSide < 700, never in TV mode, `textTheme`,
   `colorScheme`, …), `IntExtensions`, `NumExtensions` (`580.ms`), `StringExtensions`,
   `Responsive.dart` — `screenType` (mobile `<600` / tablet `<1100` / desktop, fed from
-  `MediaQuery` by the app builder in `main.dart`), `isMobile/isTablet/isDesktop`,
-  `responsive<T>(mobile:, tablet:, desktop:)`, and **`Dimens`** — the single spacing / radius /
+  `MediaQuery` by the app builder in `main.dart`; always desktop in TV mode), `isMobile/isTablet/isDesktop`,
+  `responsive<T>(mobile:, tablet:, desktop:, tv:)` (TV mode takes `tv`, else desktop, tablet, mobile), and **`Dimens`** — the single spacing / radius /
   rail-size scale (`gapXs…gapXl`, `pagePad`, `cardPad`, `radius*`, `railItemW/railImageH/
   railItemH/railGap`, `detailPoster*`), all layout-class aware. **Use `Dimens.*` for padding /
   gaps / card sizes, not raw pixel constants.**
-- Memory: `main.dart` caps Flutter's `ImageCache` (96 MB mobile / 192 MB desktop, 400 images; 48 MB and 150 images in TV mode, `imageCacheFor` in `Core/Device/TvRules.dart`); `cachedNetworkImage` decodes at `width × devicePixelRatio` (1440 px max when unsized, width only so aspect is kept); `DetailCache` and the `AniMediaCard` cache are `Utils/Lru` maps.
+- Memory: `main.dart` caps Flutter's `ImageCache` (96 MB mobile / 192 MB desktop, 400 images; 48 MB and 150 images in TV mode, `imageCacheFor` in `Core/Device/TvRules.dart`); `cachedNetworkImage` decodes at `width × appPixelRatio` (1440 px max when unsized, width only so aspect is kept); `DetailCache` and the `AniMediaCard` cache are `Utils/Lru` maps.
 - `Utils/Function.dart` — `openLinkInBrowser`, `shareLink`, `shareFile`, `loadEnv`, Kotlin-std
   `let`/`also` extensions.
 

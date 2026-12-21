@@ -93,7 +93,7 @@ class _MediaCarouselState extends State<MediaCarousel> {
   }
 
   double get _height =>
-      responsive(mobile: 400.0, tablet: 340.0, desktop: 340.0);
+      responsive(mobile: 400.0, tablet: 340.0, desktop: 340.0, tv: 290.0);
 
   @override
   Widget build(BuildContext context) {
@@ -232,7 +232,12 @@ class _Slide extends StatelessWidget {
     final status = media.status?.replaceAll('_', ' ');
     final glass = find<ThemeController>().useGlassMode.value;
     final fg = glass ? Colors.white : scheme.onSurface;
-    final coverH = responsive(mobile: 160.0, tablet: 190.0, desktop: 190.0);
+    final coverH = responsive(
+      mobile: 160.0,
+      tablet: 190.0,
+      desktop: 190.0,
+      tv: 160.0,
+    );
 
     return DpadTap(
       ripple: false,
@@ -410,7 +415,12 @@ class _SlideSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.colorScheme;
-    final coverH = responsive(mobile: 160.0, tablet: 190.0, desktop: 190.0);
+    final coverH = responsive(
+      mobile: 160.0,
+      tablet: 190.0,
+      desktop: 190.0,
+      tv: 160.0,
+    );
     final bone = scheme.onSurface.withValues(alpha: 0.12);
 
     Widget block(double? width, double height, {double radius = 6}) =>

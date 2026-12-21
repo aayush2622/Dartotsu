@@ -14,6 +14,7 @@ import '../../../Utils/Extensions/Responsive.dart';
 import '../../../Utils/Function.dart';
 import '../../../Utils/Functions/CopyToClip.dart';
 import '../../../Widgets/Components/AppBars.dart';
+import '../../../Widgets/Components/TvCanvas.dart';
 import '../../../Widgets/Components/Clickable.dart';
 import '../../../Widgets/Components/ImageSheet.dart';
 import '../../../Widgets/Components/CachedNetworkImage.dart';
@@ -87,6 +88,7 @@ class ProfileHeaderDelegate extends SliverPersistentHeaderDelegate {
     final t = (shrinkOffset / range).clamp(0.0, 1.0);
     final scheme = context.colorScheme;
     final width = MediaQuery.sizeOf(context).width;
+    final sides = tvSideInsets(context);
     final slideP = (t * 1.6).clamp(0.0, 1.0);
     final labelP = ((t - 0.5) * 2).clamp(0.0, 1.0);
 
@@ -138,7 +140,7 @@ class ProfileHeaderDelegate extends SliverPersistentHeaderDelegate {
                       0,
                       Dimens.pagePad,
                       8,
-                    ),
+                    ).add(sides),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.end,
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -240,8 +242,8 @@ class ProfileHeaderDelegate extends SliverPersistentHeaderDelegate {
               ),
             ),
             PositionedDirectional(
-              start: 56,
-              end: 56,
+              start: 56 + sides.start,
+              end: 56 + sides.end,
               top: top,
               height: _toolbarHeight,
               child: IgnorePointer(
@@ -274,8 +276,8 @@ class ProfileHeaderDelegate extends SliverPersistentHeaderDelegate {
             ),
             PositionedDirectional(
               top: top,
-              start: 6,
-              end: 6,
+              start: 6 + sides.start,
+              end: 6 + sides.end,
               height: _toolbarHeight,
               child: Row(
                 children: [

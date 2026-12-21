@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 
+import '../../Core/Device/TvMode.dart';
+
 extension ContextExtensions on BuildContext {
   Size get mediaQuerySize => MediaQuery.sizeOf(this);
 
   double get mediaQueryShortestSide => mediaQuerySize.shortestSide;
 
-  bool get isPhone => (mediaQueryShortestSide < 700);
+  /// Bottom bar instead of the side rail. Never in TV mode.
+  bool get isPhone =>
+      phoneLayoutFor(tvMode: isTvMode, shortestSide: mediaQueryShortestSide);
 
   TextTheme get textTheme => Theme.of(this).textTheme;
 
