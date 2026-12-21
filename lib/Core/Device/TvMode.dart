@@ -6,6 +6,7 @@ import '../Preferences/PrefManager.dart';
 import 'TvModePref.dart';
 
 export 'TvModePref.dart';
+export 'TvRules.dart';
 
 const _channel = MethodChannel('dartotsu/device');
 

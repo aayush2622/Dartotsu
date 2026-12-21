@@ -2,6 +2,7 @@ import '../Animation/WidgetAnimations.dart';
 
 import 'package:flutter/material.dart';
 
+import '../../Core/Device/TvMode.dart';
 import 'KeyboardMode.dart';
 import '../Functions/NavigateToScreen.dart';
 import 'DpadNav.dart';
@@ -127,18 +128,24 @@ class _DpadEnterState extends State<DpadEnter> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _enter());
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _enter(waitForText: isTvMode),
+    );
     Future<void>.delayed(const Duration(milliseconds: 700), _enter);
   }
 
-  void _enter() {
+  /// A text field that asked for autofocus takes focus itself a frame later
+  /// (Search); [waitForText] leaves it to do so instead of focusing whatever
+  /// comes first (the back arrow).
+  void _enter({bool waitForText = false}) {
     if (!mounted) return;
     final scope = FocusScope.of(context);
     final focused = scope.focusedChild;
     if (focused != null && focused.hasPrimaryFocus) return;
     final candidates = scope.traversalDescendants;
     if (candidates.isEmpty) return;
-    if (usingKeyboard) {
+    if (waitForText && candidates.any(_autofocusText)) return;
+    if (usingKeyboard && !isTvMode) {
       scope.nextFocus();
       return;
     }
@@ -152,6 +159,17 @@ class _DpadEnterState extends State<DpadEnter> {
       node.requestFocus();
       return;
     }
+    // Only text fields: on a TV something must still be focused.
+    if (isTvMode) scope.nextFocus();
+  }
+
+  bool _autofocusText(FocusNode node) {
+    final ctx = node.context;
+    if (ctx == null) return false;
+    final field = ctx.widget is EditableText
+        ? ctx.widget as EditableText
+        : ctx.findAncestorWidgetOfExactType<EditableText>();
+    return field?.autofocus ?? false;
   }
 
   @override

@@ -443,7 +443,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           () => SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: Text(getString.glassMode),
-            value: _theme.useGlassMode.value,
+            value: _theme.glassSetting.value,
             onChanged: _theme.setGlassEffect,
           ),
         ),

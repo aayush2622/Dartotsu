@@ -65,7 +65,7 @@ bool _run(String id) {
     case 'appFullscreen':
       toggleDesktopFullscreen();
     case 'appGlass':
-      final v = !theme.useGlassMode.value;
+      final v = !theme.glassSetting.value;
       theme.setGlassEffect(v);
       snackString(
         v ? getString.glassEffectEnabled : getString.glassEffectDisabled,

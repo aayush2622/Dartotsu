@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../Core/Device/TvMode.dart';
 import '../../Utils/Animation/WidgetAnimations.dart';
 import '../../Utils/Extensions/ContextExtensions.dart';
 import '../../Utils/Nav/KeyboardMode.dart';
@@ -12,6 +13,27 @@ class SheetHandle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
+    final bar = Container(
+      width: 40,
+      height: 4,
+      decoration: BoxDecoration(
+        color: colorScheme.onSurface.withValues(alpha: 0.3),
+        borderRadius: BorderRadius.circular(2),
+      ),
+    );
+    // On a remote Back closes the sheet, so the handle takes no focus and the
+    // sheet's first real action gets it (the sheet's `DpadEnter`).
+    if (isTvMode) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 12.0),
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+            child: bar,
+          ),
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.only(bottom: 12.0),
       child: IgnorePointer(
@@ -20,14 +42,7 @@ class SheetHandle extends StatelessWidget {
           autofocus: true,
           entry: true,
           onSelect: () => popPage(context),
-          child: Container(
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(
-              color: colorScheme.onSurface.withValues(alpha: 0.3),
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
+          child: bar,
           builder: (context, state, child) {
             final focus = state.focused && usingKeyboard;
             return Center(

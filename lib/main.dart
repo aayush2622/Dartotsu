@@ -9,6 +9,7 @@ import 'package:dartotsu_extension_bridge/dartotsu_extension_bridge.dart';
 import 'Screen/Settings/Sync/Data/SyncController.dart';
 import 'Utils/Nav/DpadLayers.dart';
 import 'Utils/Nav/DpadNav.dart';
+import 'Utils/Nav/TvFocus.dart';
 
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter/foundation.dart';
@@ -285,21 +286,24 @@ class _MyAppState extends State<MyApp> {
 
   late final _dpadWrap = Dpad.wrap(
     onBack: _handleBack,
-    theme: const DpadThemeData(
-      effects: [
-        DpadScaleEffect(scale: 1.04),
-        DpadBorderEffect(
-          width: 2.5,
-          borderRadius: BorderRadius.all(Radius.circular(20)),
-        ),
-        DpadGlowEffect(
-          opacity: 0.28,
-          blurRadius: 14,
-          spreadRadius: 0,
-          borderRadius: BorderRadius.all(Radius.circular(20)),
-        ),
-      ],
-    ),
+    highlight: isTvMode ? tvFocusHighlight : null,
+    theme: isTvMode
+        ? tvDpadTheme
+        : const DpadThemeData(
+            effects: [
+              DpadScaleEffect(scale: 1.04),
+              DpadBorderEffect(
+                width: 2.5,
+                borderRadius: BorderRadius.all(Radius.circular(20)),
+              ),
+              DpadGlowEffect(
+                opacity: 0.28,
+                blurRadius: 14,
+                spreadRadius: 0,
+                borderRadius: BorderRadius.all(Radius.circular(20)),
+              ),
+            ],
+          ),
   );
 
   /// `MaterialApp.builder`: feed `sizer`'s [Device] from `MediaQuery` (no
@@ -375,6 +379,8 @@ class _MyAppState extends State<MyApp> {
                 darkTheme: _theme.dark,
                 home: PrefName.hasCompletedOnboarding.value
                     ? const MainScreen()
+                    : isTvMode
+                    ? const DpadEnter(child: OnboardingScreen())
                     : const OnboardingScreen(),
               ),
             );

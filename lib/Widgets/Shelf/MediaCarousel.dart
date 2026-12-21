@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import '../../Core/Device/TvMode.dart';
 import '../../Core/Services/Model/Media.dart';
 import '../../Core/ThemeManager/ThemeController.dart';
 import '../../Utils/Extensions/ContextExtensions.dart';
@@ -236,7 +237,10 @@ class _Slide extends StatelessWidget {
     return DpadTap(
       ripple: false,
       autofocus: autofocus,
-      borderRadius: BorderRadius.zero,
+      // The TV focus ring follows these corners: match the slide's clip.
+      borderRadius: isTvMode
+          ? BorderRadius.circular(Dimens.radius)
+          : BorderRadius.zero,
       onTap: () => onTap(tag),
       child: Stack(
         fit: StackFit.expand,
