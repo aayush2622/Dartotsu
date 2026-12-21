@@ -69,10 +69,7 @@ void main(List<String> args) async {
     () async {
       enableWindowing();
       WidgetsFlutterBinding.ensureInitialized();
-      PaintingBinding.instance.imageCache
-        ..maximumSizeBytes =
-            (Platform.isAndroid || Platform.isIOS ? 96 : 192) << 20
-        ..maximumSize = 400;
+      _capImageCache();
       FlutterError.onError = (details) {
         final stack = details.stack ?? StackTrace.current;
         final extra = [
@@ -142,6 +139,16 @@ void main(List<String> args) async {
 
 String _stage = 'launch';
 
+void _capImageCache() {
+  final cap = imageCacheFor(
+    tvMode: isTvMode,
+    mobile: Platform.isAndroid || Platform.isIOS,
+  );
+  PaintingBinding.instance.imageCache
+    ..maximumSizeBytes = cap.bytes
+    ..maximumSize = cap.count;
+}
+
 class StartupFailureApp extends StatelessWidget {
   final String error;
   final String stackTrace;
@@ -195,6 +202,7 @@ Future<void> init(List<String> args) async {
   _stage = 'preferences and http';
   await Future.wait([PrefManager.init(), Rhttp.init()]);
   resolveTvModeSetting();
+  _capImageCache();
   _stage = 'dependency injection';
   DI.init();
 
