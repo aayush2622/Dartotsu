@@ -68,6 +68,9 @@ class AppScreenBar extends StatelessWidget implements PreferredSizeWidget {
   final PreferredSizeWidget? bottom;
   final bool showBack;
 
+  /// False inside a `DpadLane`, which cannot see into a row of its own.
+  final bool ownRow;
+
   const AppScreenBar({
     super.key,
     this.title,
@@ -75,6 +78,7 @@ class AppScreenBar extends StatelessWidget implements PreferredSizeWidget {
     this.actions = const [],
     this.bottom,
     this.showBack = true,
+    this.ownRow = true,
   });
 
   @override
@@ -83,21 +87,20 @@ class AppScreenBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DpadRow(
-      child: AppBar(
-        automaticallyImplyLeading: false,
-        backgroundColor: Colors.transparent,
-        scrolledUnderElevation: 0,
-        elevation: 0,
-        titleSpacing: showBack ? 4 : null,
-        leadingWidth: showBack ? 44 : null,
-        leading: showBack ? const AppBackButton() : null,
-        title: titleWidget ?? (title == null ? null : AppScreenTitle(title!)),
-        iconTheme: IconThemeData(color: context.colorScheme.primary),
-        actions: actions,
-        bottom: bottom,
-      ),
+    final bar = AppBar(
+      automaticallyImplyLeading: false,
+      backgroundColor: Colors.transparent,
+      scrolledUnderElevation: 0,
+      elevation: 0,
+      titleSpacing: showBack ? 4 : null,
+      leadingWidth: showBack ? 44 : null,
+      leading: showBack ? const AppBackButton() : null,
+      title: titleWidget ?? (title == null ? null : AppScreenTitle(title!)),
+      iconTheme: IconThemeData(color: context.colorScheme.primary),
+      actions: actions,
+      bottom: bottom,
     );
+    return ownRow ? DpadRow(child: bar) : bar;
   }
 }
 
