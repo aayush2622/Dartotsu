@@ -57,10 +57,10 @@ class IdMapper {
   static Future<SyncIdIndex> index({bool anime = true, bool force = false}) {
     final ready = _loaded[anime];
     if (ready != null && !force) return Future.value(ready);
-    return _loading[anime] ??= _load(
-      anime,
-      force,
-    ).whenComplete(() => _loading.remove(anime));
+    return _loading[anime] ??= _load(anime, force).whenComplete(() {
+      // Block body: remove() returns this future, which would wait on itself.
+      _loading.remove(anime);
+    });
   }
 
   static Future<Directory> _dir() async =>
@@ -222,12 +222,11 @@ class IdMapper {
     final key = _key(service, media, need);
     final hit = _memo[key];
     if (hit != null) return Future.value(hit.copy());
-    return (_pending[key] ??= _lookup(
-      service,
-      media,
-      need,
-      key,
-    ).whenComplete(() => _pending.remove(key))).then((ids) => ids.copy());
+    return (_pending[key] ??= _lookup(service, media, need, key).whenComplete(
+      () {
+        _pending.remove(key);
+      },
+    )).then((ids) => ids.copy());
   }
 
   static Future<int?> resolveKey(
