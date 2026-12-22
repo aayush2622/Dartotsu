@@ -159,9 +159,9 @@ class _DpadEnterState extends State<DpadEnter> {
     Future<void>.delayed(const Duration(milliseconds: 700), _enter);
   }
 
-  /// A text field that asked for autofocus takes focus itself a frame later
-  /// (Search); [waitForText] leaves it to do so instead of focusing whatever
-  /// comes first (the back arrow).
+  /// A text field or chip that asked for autofocus takes focus itself a frame
+  /// later (Search, the list editor); [waitForText] leaves it to do so instead
+  /// of focusing whatever comes first (the back arrow).
   void _enter({bool waitForText = false}) {
     if (!mounted) return;
     final scope = FocusScope.of(context);
@@ -169,7 +169,7 @@ class _DpadEnterState extends State<DpadEnter> {
     if (focused != null && focused.hasPrimaryFocus) return;
     final candidates = scope.traversalDescendants;
     if (candidates.isEmpty) return;
-    if (waitForText && candidates.any(_autofocusText)) return;
+    if (waitForText && candidates.any(_autofocuses)) return;
     if (usingKeyboard && !isTvMode) {
       scope.nextFocus();
       return;
@@ -188,9 +188,11 @@ class _DpadEnterState extends State<DpadEnter> {
     if (isTvMode) scope.nextFocus();
   }
 
-  bool _autofocusText(FocusNode node) {
+  bool _autofocuses(FocusNode node) {
     final ctx = node.context;
     if (ctx == null) return false;
+    final chip = ctx.findAncestorWidgetOfExactType<ChoiceChip>();
+    if (chip?.autofocus ?? false) return true;
     final field = ctx.widget is EditableText
         ? ctx.widget as EditableText
         : ctx.findAncestorWidgetOfExactType<EditableText>();
