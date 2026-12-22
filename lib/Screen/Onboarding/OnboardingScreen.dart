@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
+import '../../Core/Device/TvMode.dart';
 import '../../Core/State/State.dart';
 import '../../Core/ThemeManager/AppTheme.dart';
 import '../../Core/ThemeManager/GlassBackgroundSource.dart';
@@ -23,7 +24,10 @@ import '../../Widgets/Components/TvCanvas.dart';
 import 'OnboardingState.dart';
 
 class OnboardingScreen extends StatefulWidget {
-  const OnboardingScreen({super.key});
+  /// The step it opens on, when Back returns to it from the sign-in page.
+  final int initialPage;
+
+  const OnboardingScreen({super.key, this.initialPage = 0});
 
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -32,14 +36,22 @@ class OnboardingScreen extends StatefulWidget {
 class _OnboardingScreenState extends State<OnboardingScreen>
     with ScreenStateHost<OnboardingScreen, OnboardingState> {
   @override
-  OnboardingState buildState() => OnboardingState();
+  OnboardingState buildState() => OnboardingState(widget.initialPage);
 
   ThemeController get _theme => state.theme;
 
   ThemeData get theme => Theme.of(context);
 
   @override
-  Widget build(BuildContext context) => Watch(() => _build(context));
+  Widget build(BuildContext context) => Watch(
+    () => isTvMode
+        ? PopScope(
+            canPop: state.isFirst,
+            onPopInvokedWithResult: (didPop, _) => didPop ? null : state.back(),
+            child: _build(context),
+          )
+        : _build(context),
+  );
 
   Widget _build(BuildContext context) {
     final scheme = theme.colorScheme;

@@ -1525,8 +1525,44 @@ class PlayerState extends ScreenState {
     if (fullscreen.value) {
       await exitFullscreen();
     } else {
+      _askedFullscreen = true;
       await enterFullscreen();
     }
+  }
+
+  bool _askedFullscreen = false;
+
+  /// One press of Back on a TV: closes what is open over the video, then hides
+  /// the controls, then leaves a fullscreen the user asked for. False when
+  /// nothing is left and the player itself should close.
+  bool backStep() {
+    if (nextCountdown.value != null) {
+      cancelCountdown();
+      return true;
+    }
+    final big = fullscreen.value;
+    final layer = big
+        ? (panel.value ? panel : null)
+        : chatOpen.value && together.connected
+        ? chatOpen
+        : commentsOpen.value && request.service != null
+        ? commentsOpen
+        : null;
+    if (layer != null) {
+      layer.value = false;
+      return true;
+    }
+    final playable = !loading.value && loadError.value == null;
+    if (big && playable && controlsVisible.value) {
+      toggleControls();
+      focus.requestFocus();
+      return true;
+    }
+    if (big && _askedFullscreen) {
+      unawaited(exitFullscreen());
+      return true;
+    }
+    return false;
   }
 
   void _hold() {
@@ -1563,6 +1599,7 @@ class PlayerState extends ScreenState {
   Future<void> exitFullscreen({bool rotate = true}) async {
     if (!fullscreen.value) return;
     fullscreen.value = false;
+    _askedFullscreen = false;
     locked.value = false;
     panel.value = false;
     if (isMobilePlatform) {

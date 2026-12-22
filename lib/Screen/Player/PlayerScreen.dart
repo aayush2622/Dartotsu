@@ -15,6 +15,7 @@ import '../../Api/Discord/PresenceScope.dart';
 import 'Engine/ColorPresets.dart';
 import 'Engine/PlayRequest.dart';
 import 'Engine/Pip.dart';
+import '../../Core/Device/TvMode.dart';
 import '../../Core/Shortcuts/KeyBindings.dart';
 import '../../Core/State/State.dart';
 import '../../Core/ThemeManager/LanguageSwitcher.dart';
@@ -149,9 +150,14 @@ class _PlayerPageState extends State<PlayerPage>
     }
     if (state.pip.value && Platform.isAndroid) return _pip(context);
     final body = PopScope(
-      canPop: !fullscreen,
+      canPop: !isTvMode && !fullscreen,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && fullscreen) unawaited(state.exitFullscreen());
+        if (didPop) return;
+        if (isTvMode) {
+          if (!state.backStep()) popPage(context);
+        } else if (fullscreen) {
+          unawaited(state.exitFullscreen());
+        }
       },
       child: Scaffold(
         backgroundColor: fullscreen

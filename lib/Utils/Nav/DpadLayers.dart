@@ -1,8 +1,11 @@
 import '../Animation/WidgetAnimations.dart';
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../Core/Device/TvMode.dart';
+import 'TvBack.dart';
 import 'KeyboardMode.dart';
 import '../Functions/NavigateToScreen.dart';
 import 'DpadNav.dart';
@@ -18,7 +21,29 @@ bool _inRegion(GlobalKey<DpadRegionState> key, FocusNode? node) {
   return nodes != null && node != null && nodes.contains(node);
 }
 
+bool isOnShell(FocusNode? node) => _inRegion(_activeShellKey, node);
+
+/// Marks the side rail's item of the open tab.
+const shellSelectedLabel = 'shellSelected';
+
+/// Focuses the open tab's item on the side rail.
+bool focusShell() {
+  final nodes = _activeShellKey.currentState?.focusNodes.toList() ?? const [];
+  final target =
+      nodes.where((n) {
+        final item = n.context?.findAncestorWidgetOfExactType<DpadFocusable>();
+        return item?.debugLabel == shellSelectedLabel;
+      }).firstOrNull ??
+      nodes.firstOrNull;
+  target?.requestFocus();
+  return target != null;
+}
+
 bool layerBack() {
+  if (isTvMode) {
+    unawaited(TvBack.instance.press());
+    return true;
+  }
   if (guardedBack()) return true;
   final shellKey = _activeShellKey;
   final shell = shellKey.currentState;

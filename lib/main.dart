@@ -9,6 +9,8 @@ import 'package:dartotsu_extension_bridge/dartotsu_extension_bridge.dart';
 import 'Screen/Settings/Sync/Data/SyncController.dart';
 import 'Utils/Nav/DpadLayers.dart';
 import 'Utils/Nav/DpadNav.dart';
+import 'Utils/Nav/FocusReturn.dart';
+import 'Utils/Nav/TvBack.dart';
 import 'Utils/Nav/TvFocus.dart';
 
 import 'package:dynamic_color/dynamic_color.dart';
@@ -295,6 +297,8 @@ class _MyAppState extends State<MyApp> {
 
   late final _dpadWrap = Dpad.wrap(
     onBack: _handleBack,
+    // Android reports the remote's Back button to TvBack.
+    keySet: isTvMode ? tvKeySet : const DpadKeySet(),
     highlight: isTvMode ? tvFocusHighlight : null,
     theme: isTvMode
         ? tvDpadTheme
@@ -339,7 +343,14 @@ class _MyAppState extends State<MyApp> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    TvBack.instance.attach();
+  }
+
+  @override
   void dispose() {
+    TvBack.instance.detach();
     _focusNode.dispose();
     try {
       DartotsuExtensionBridge.dispose();
@@ -386,7 +397,7 @@ class _MyAppState extends State<MyApp> {
                 ],
                 supportedLocales: AppLocalizations.supportedLocales,
                 locale: _locale.locale,
-                navigatorObservers: [routeObserver],
+                navigatorObservers: [routeObserver, FocusReturn.instance],
                 themeMode: _theme.themeMode,
                 theme: _theme.light,
                 darkTheme: _theme.dark,
@@ -395,6 +406,9 @@ class _MyAppState extends State<MyApp> {
                     : isTvMode
                     ? const DpadEnter(child: OnboardingScreen())
                     : const OnboardingScreen(),
+                onNavigationNotification: isTvMode
+                    ? TvBack.instance.onNavigation
+                    : null,
               ),
             );
           },

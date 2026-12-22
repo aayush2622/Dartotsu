@@ -1,10 +1,13 @@
 import '../../Utils/Functions/NavigateToScreen.dart';
+
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../Core/Preferences/PrefManager.dart';
 import '../../Widgets/Components/ScreenState.dart';
 import '../MainScreen.dart';
+import '../Onboarding/OnboardingScreen.dart';
 
 class LoginState extends ScreenState {
   void enter() {
@@ -16,4 +19,8 @@ class LoginState extends ScreenState {
     }
     unawaited(replacePage<void, void>(context, const MainScreen()));
   }
+
+  void backToSetup(int page) => unawaited(
+    replacePage<void, void>(context, OnboardingScreen(initialPage: page)),
+  );
 }

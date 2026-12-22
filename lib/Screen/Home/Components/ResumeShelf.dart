@@ -6,11 +6,13 @@ import 'package:flutter/material.dart';
 
 import '../../Detail/Watch/Data/Media/ResumeStore.dart';
 import 'ResumeText.dart';
+import '../../../Core/Device/TvMode.dart';
 import '../../../Core/Services/MediaService.dart';
 import '../../../Core/State/State.dart';
 import '../../../Core/ThemeManager/LanguageSwitcher.dart';
 import '../../../Core/ThemeManager/CardStyleController.dart';
 import '../../../Model/CardStyle.dart';
+import '../../../Widgets/Components/AlertDialogBuilder.dart';
 import '../../../Widgets/Components/Clickable.dart';
 import '../../../Widgets/Shelf/CardShelf.dart';
 import '../../../Widgets/Shelf/CardShelfState.dart';
@@ -68,6 +70,20 @@ CardStyle resumeCardStyle(double scale, {required int lines}) {
   );
 }
 
+/// Holding Select on a TV: a remote can't reach the card's small cross.
+void _tvOptions(BuildContext context, ResumeEntry entry, VoidCallback edit) =>
+    unawaited(
+      AlertDialogBuilder(context)
+          .setTitle(entry.mediaTitle)
+          .setNeutralButton(getString.cancel, null)
+          .setNegativeButton(getString.edit, edit)
+          .setPositiveButton(
+            getString.resumeRemove,
+            () => ResumeStore.remove(entry),
+          )
+          .show<void>(),
+    );
+
 ShelfCardItem resumeItem(
   BuildContext context,
   MediaService service,
@@ -75,6 +91,7 @@ ShelfCardItem resumeItem(
 ) {
   final left = resumeLeft(entry);
   final subtitle = resumeDetail(entry);
+  void edit() => showQuickListEditor(context, service, entry.buildMedia());
   return ShelfCardItem(
     id: entry.slot.toString(),
     title: entry.mediaTitle,
@@ -83,29 +100,31 @@ ShelfCardItem resumeItem(
     progress: entry.fraction.clamp(0.0, 1.0),
     progressText: left,
     onTap: () => openResume(context, service, entry),
-    onLongPress: () =>
-        showQuickListEditor(context, service, entry.buildMedia()),
+    onLongPress: isTvMode ? () => _tvOptions(context, entry, edit) : edit,
     cardBuilder: (card) => Stack(
       children: [
         card,
         PositionedDirectional(
           top: 6,
           end: 6,
-          child: Clickable(
-            onTap: () => ResumeStore.remove(entry),
-            child: Tooltip(
-              message: getString.resumeRemove,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.5),
-                  shape: BoxShape.circle,
-                ),
-                child: const Padding(
-                  padding: EdgeInsets.all(5),
-                  child: Icon(
-                    Icons.close_rounded,
-                    color: Colors.white,
-                    size: 16,
+          child: ExcludeFocus(
+            excluding: isTvMode,
+            child: Clickable(
+              onTap: () => ResumeStore.remove(entry),
+              child: Tooltip(
+                message: getString.resumeRemove,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.5),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Padding(
+                    padding: EdgeInsets.all(5),
+                    child: Icon(
+                      Icons.close_rounded,
+                      color: Colors.white,
+                      size: 16,
+                    ),
                   ),
                 ),
               ),

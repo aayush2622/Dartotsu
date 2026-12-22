@@ -17,6 +17,10 @@ import '../../Widgets/Components/ScreenState.dart';
 import '../Login/LoginScreen.dart';
 
 class OnboardingState extends ScreenState {
+  final int initialPage;
+
+  OnboardingState([this.initialPage = 0]);
+
   static final pageCount = Platform.isAndroid ? 6 : 5;
 
   static final permissions = <Permission>[
@@ -89,8 +93,8 @@ class OnboardingState extends ScreenState {
     for (final l in AppLocalizations.supportedLocales) l.languageCode,
   }.toList();
 
-  final controller = PageController();
-  final page = 0.live;
+  late final controller = PageController(initialPage: initialPage);
+  late final page = initialPage.live;
 
   bool get isFirst => page.value == 0;
   bool get isLast => page.value == pageCount - 1;
@@ -110,8 +114,12 @@ class OnboardingState extends ScreenState {
     curve: Curves.easeOutCubic,
   );
 
-  void finish() =>
-      unawaited(replacePage<void, void>(context, const LoginScreen()));
+  void finish() => unawaited(
+    replacePage<void, void>(
+      context,
+      LoginScreen(setupPage: isTvMode ? page.value : null),
+    ),
+  );
 
   @override
   void onClose() {

@@ -1,3 +1,4 @@
+import '../../Utils/Nav/DpadLayers.dart';
 import '../../Utils/Nav/DpadNav.dart';
 
 import 'package:flutter/material.dart';
@@ -238,6 +239,7 @@ class _FloatingBottomNavBarState extends State<FloatingBottomNavBar> {
 
     return DpadFocusable(
       onSelect: () => widget.onTabSelected(item.index),
+      debugLabel: isTvMode && selected ? shellSelectedLabel : null,
       builder: _pillFocus(68),
       child: SizedBox(
         width: 64,
