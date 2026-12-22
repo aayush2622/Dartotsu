@@ -109,6 +109,7 @@ List<Setting> generalSettings(BuildContext context) => [
     name: getString.appLock,
     description: getString.appLockDesc,
     icon: Icons.lock_outline_rounded,
+    isVisible: !deviceIsTv,
     isChecked: PrefName.appLockHash.rx.value.isNotEmpty,
     onSwitchChange: (on) =>
         on ? showPasscodeSetup(context) : showPasscodeRemove(context),
@@ -118,7 +119,9 @@ List<Setting> generalSettings(BuildContext context) => [
     description: getString.appLockBiometricDesc,
     icon: Icons.fingerprint_rounded,
     isVisible:
-        Biometric.available.value && PrefName.appLockHash.rx.value.isNotEmpty,
+        !deviceIsTv &&
+        Biometric.available.value &&
+        PrefName.appLockHash.rx.value.isNotEmpty,
     isChecked: PrefName.appLockBiometric.rx.value,
     onSwitchChange: (on) async {
       if (on &&
@@ -143,7 +146,7 @@ List<Setting> generalSettings(BuildContext context) => [
       _ => getString.appLockDelayAfter(v),
     },
     onPick: (v) => PrefName.appLockDelay.rx.value = v,
-    isVisible: PrefName.appLockHash.rx.value.isNotEmpty,
+    isVisible: !deviceIsTv && PrefName.appLockHash.rx.value.isNotEmpty,
   ),
   Setting.header(getString.generalSectionPrivacy),
   Setting.switchType(

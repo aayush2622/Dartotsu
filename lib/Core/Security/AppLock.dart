@@ -5,9 +5,13 @@ import 'dart:math';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/widgets.dart';
 
+import '../Device/TvMode.dart';
 import '../Preferences/PrefManager.dart';
 import '../State/State.dart';
 import 'Biometric.dart';
+
+/// Locked in TV mode: no key may reach the page behind.
+bool get tvLocked => isTvMode && (findBuilt<AppLock>()?.locked.value ?? false);
 
 class AppLock extends AppController {
   static const minLength = 4;
@@ -21,7 +25,8 @@ class AppLock extends AppController {
   int _failures = 0;
   DateTime _blockedUntil = DateTime.fromMillisecondsSinceEpoch(0);
 
-  bool get enabled => PrefName.appLockHash.value.isNotEmpty;
+  /// Never on a TV; the stored code stays for the user's other devices.
+  bool get enabled => !deviceIsTv && PrefName.appLockHash.value.isNotEmpty;
 
   Duration get blocked {
     final left = _blockedUntil.difference(DateTime.now());

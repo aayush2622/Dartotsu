@@ -39,6 +39,10 @@ void resolveTvModeSetting() {
 @visibleForTesting
 void debugSetTvMode(bool? value) => _resolved = value;
 
+/// Sets the device answer in a test.
+@visibleForTesting
+void debugSetDeviceIsTv(bool value) => _deviceIsTv = value;
+
 Future<bool> _queryDevice() async {
   if (!Platform.isAndroid) return false;
   try {

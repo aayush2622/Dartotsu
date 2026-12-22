@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 
 import '../Device/TvMode.dart';
+import '../Security/AppLock.dart';
 
 enum MediaKey { playPause, play, pause, forward, rewind, next, previous }
 
@@ -14,6 +15,7 @@ abstract interface class MediaKeyTarget {
 /// The remote's media keys in TV mode. The page opened last gets them. They
 /// are consumed on the way down and up, or Android would also hand the press
 /// to the media session; without a target they go there as usual.
+/// While the app is locked they are consumed and do nothing.
 class MediaKeys {
   MediaKeys._();
 
@@ -56,7 +58,7 @@ class MediaKeys {
     if (!isTvMode || _targets.isEmpty) return false;
     final key = _keys[event.logicalKey];
     if (key == null) return false;
-    if (event is KeyDownEvent) _targets.last.onMediaKey(key);
+    if (event is KeyDownEvent && !tvLocked) _targets.last.onMediaKey(key);
     return true;
   }
 }
