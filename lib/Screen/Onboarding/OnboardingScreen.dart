@@ -147,9 +147,12 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                   alignment: AlignmentDirectional.centerStart,
                   child: IgnorePointer(
                     ignoring: state.isFirst,
-                    child: TextButton(
-                      onPressed: state.back,
-                      child: Text(getString.onboardingBack),
+                    child: _hideFromFocus(
+                      state.isFirst,
+                      TextButton(
+                        onPressed: state.back,
+                        child: Text(getString.onboardingBack),
+                      ),
                     ),
                   ),
                 ),
@@ -222,6 +225,10 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       ),
     );
   }
+
+  /// In TV mode, keeps focus off a [child] that is not shown.
+  Widget _hideFromFocus(bool hidden, Widget child) =>
+      isTvMode ? ExcludeFocus(excluding: hidden, child: child) : child;
 
   Widget _frame({
     required bool active,
@@ -361,7 +368,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
 
   Widget _featureRow(IconData icon, String title, String desc) {
     final scheme = theme.colorScheme;
-    return SectionCard(
+    final row = SectionCard(
       child: Row(
         children: [
           Container(
@@ -392,6 +399,8 @@ class _OnboardingScreenState extends State<OnboardingScreen>
         ],
       ),
     );
+    // Focus is how a remote scrolls down to the last row.
+    return isTvMode ? DpadFocusable(child: row) : row;
   }
 
   Widget _look(bool active) {

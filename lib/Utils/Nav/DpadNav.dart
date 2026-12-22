@@ -57,6 +57,13 @@ class DpadFocusable extends StatefulWidget {
   State<DpadFocusable> createState() => _DpadFocusableState();
 }
 
+/// The remote's Menu key: what holding Select does on the focused item.
+void longSelectFocused() => FocusManager.instance.primaryFocus?.context
+    ?.findAncestorStateOfType<_DpadFocusableState>()
+    ?.widget
+    .onLongSelect
+    ?.call();
+
 class _DpadFocusableState extends State<DpadFocusable> {
   FocusNode? _own;
 

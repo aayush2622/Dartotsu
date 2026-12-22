@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../Core/Device/TvMode.dart';
 import '../../Core/State/State.dart';
 import '../../Utils/Animation/WidgetAnimations.dart';
 import 'TvCanvas.dart';
@@ -59,6 +60,14 @@ class _ScrollTopButtonState extends State<ScrollTopButton> {
 
   Widget _build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final button = FloatingActionButton.small(
+      heroTag: null,
+      elevation: 2,
+      backgroundColor: scheme.secondaryContainer,
+      foregroundColor: scheme.onSecondaryContainer,
+      onPressed: _top,
+      child: const Icon(Icons.keyboard_arrow_up_rounded),
+    );
     return NotificationListener<ScrollNotification>(
       onNotification: _onScroll,
       child: Stack(
@@ -75,14 +84,8 @@ class _ScrollTopButtonState extends State<ScrollTopButton> {
                 child: AnimatedOpacity(
                   opacity: shown.value ? 1 : 0,
                   duration: animDuration(180),
-                  child: FloatingActionButton.small(
-                    heroTag: null,
-                    elevation: 2,
-                    backgroundColor: scheme.secondaryContainer,
-                    foregroundColor: scheme.onSecondaryContainer,
-                    onPressed: _top,
-                    child: const Icon(Icons.keyboard_arrow_up_rounded),
-                  ),
+                  // It comes and goes by itself: no place for TV focus.
+                  child: isTvMode ? ExcludeFocus(child: button) : button,
                 ),
               ),
             ),

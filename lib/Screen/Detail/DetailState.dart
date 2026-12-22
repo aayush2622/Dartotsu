@@ -1,3 +1,5 @@
+import '../../Core/Device/TvMode.dart';
+import '../../Utils/Nav/FocusReturn.dart';
 import '../../Core/SourceAlerts/SourceSubscriptions.dart';
 import '../../Core/Offline/OfflineMode.dart';
 import '../../Core/Downloads/DownloadEngine.dart';
@@ -92,6 +94,9 @@ class DetailState extends ScreenState {
   final _lanes = <GlobalKey<DpadRegionState>>[];
   final navLane = GlobalKey<DpadRegionState>();
 
+  /// What each tab holds, in TV mode: a tab that is not shown gets no focus.
+  final tabFocus = List.generate(3, (_) => FocusNode());
+
   GlobalKey<DpadRegionState> lane(int i) {
     while (_lanes.length <= i) {
       _lanes.add(GlobalKey<DpadRegionState>());
@@ -115,6 +120,11 @@ class DetailState extends ScreenState {
         DpadLane.focusFirst(_lanes[i]);
         return;
       }
+    }
+    if (isTvMode && from < 2 && direction == TraversalDirection.down) {
+      // Below the header, Watch and Comments have no lanes of their own.
+      final first = FocusReturn.topmost(tabFocus[tab.value]);
+      if (first != null) return first.requestFocus();
     }
     if (direction == TraversalDirection.down && context.isPhone) {
       DpadLane.focusFirst(navLane);
@@ -155,6 +165,9 @@ class DetailState extends ScreenState {
     _snapTimer?.cancel();
     scroll.dispose();
     actionFocus.dispose();
+    for (final node in tabFocus) {
+      node.dispose();
+    }
   }
 
   void _keepFocusVisible() {

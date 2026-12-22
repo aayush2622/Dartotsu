@@ -1,5 +1,7 @@
 import '../../Core/Cast/CastService.dart';
+import '../../Core/Device/TvMode.dart';
 import '../../Core/Downloads/DownloadEngine.dart';
+import '../../Core/Input/MediaKeys.dart';
 import '../../Utils/Functions/DisplayMode.dart';
 
 import 'dart:async';
@@ -59,7 +61,7 @@ bool _linuxBacklight = false;
 
 bool get supportsBrightness => !Platform.isLinux || _linuxBacklight;
 
-class PlayerState extends ScreenState {
+class PlayerState extends ScreenState implements MediaKeyTarget {
   static int openCount = 0;
   static PlayerState? current;
 
@@ -294,6 +296,7 @@ class PlayerState extends ScreenState {
     PipWindow.close();
     openCount++;
     current = this;
+    MediaKeys.join(this);
     settings = _effective();
     engine = PlayerEngine(settings);
     unawaited(SeekPreview.sweep());
@@ -530,6 +533,7 @@ class PlayerState extends ScreenState {
   void onClose() {
     openCount--;
     if (identical(current, this)) current = null;
+    MediaKeys.leave(this);
     _closed = true;
     _feed?.cancel();
     _feedWatch?.dispose();
@@ -571,7 +575,9 @@ class PlayerState extends ScreenState {
     focus.dispose();
     if (isMobilePlatform && !keepOrientation) {
       unawaited(ScreenBrightness.instance.resetApplicationScreenBrightness());
-      SystemChrome.setPreferredOrientations(DeviceOrientation.values);
+      if (!isTvMode) {
+        SystemChrome.setPreferredOrientations(DeviceOrientation.values);
+      }
       SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     }
     if (Platform.isLinux && _linuxBacklight) {
@@ -1574,6 +1580,7 @@ class PlayerState extends ScreenState {
   bool _manualExit = false;
 
   bool get _tablet {
+    if (isTvMode) return true;
     try {
       return MediaQuery.sizeOf(context).shortestSide >= 600;
     } catch (_) {
@@ -1621,7 +1628,10 @@ class PlayerState extends ScreenState {
     showControls();
   }
 
-  Future<void> _followPage() => settings.autoRotate
+  /// A TV has one orientation; asking for another turns the app sideways.
+  Future<void> _followPage() => isTvMode
+      ? Future.value()
+      : settings.autoRotate
       ? followGravity()
       : SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
 
@@ -1639,6 +1649,7 @@ class PlayerState extends ScreenState {
   }
 
   Future<void> _lockFullscreenOrientation() => switch (settings.orientation) {
+    _ when isTvMode => Future.value(),
     'portrait' => SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
     ]),
@@ -1838,6 +1849,28 @@ class PlayerState extends ScreenState {
 
   Future<void> togglePlayback() =>
       cast.active ? cast.toggle() : engine.toggle();
+
+  @override
+  void onMediaKey(MediaKey key) {
+    final step = Duration(seconds: settings.seekDuration);
+    switch (key) {
+      case MediaKey.playPause:
+        unawaited(togglePlayback());
+      case MediaKey.play:
+        if (!isPlaying) unawaited(togglePlayback());
+      case MediaKey.pause:
+        if (isPlaying) unawaited(togglePlayback());
+      case MediaKey.forward:
+        seekBy(step);
+      case MediaKey.rewind:
+        seekBy(-step);
+      case MediaKey.next:
+        openNext();
+      case MediaKey.previous:
+        openPrevious();
+    }
+    showControls();
+  }
 
   Duration get shownPosition =>
       scrubbing.value ? scrubPosition.value : _watchPosition;

@@ -12,6 +12,7 @@ import ani.aayush262.dartotsu.channels.registerDownloads
 import ani.aayush262.dartotsu.channels.registerExternal
 import ani.aayush262.dartotsu.channels.registerLinks
 import ani.aayush262.dartotsu.channels.registerMedia
+import ani.aayush262.dartotsu.channels.registerMediaKeys
 import ani.aayush262.dartotsu.channels.registerNetwork
 import ani.aayush262.dartotsu.channels.registerOrientation
 import ani.aayush262.dartotsu.channels.registerWidget
@@ -35,6 +36,7 @@ class MainActivity : FlutterActivity() {
         registerDownloads(messenger)
         registerBiometric(messenger)
         registerMedia(messenger)
+        registerMediaKeys(messenger)
         registerContent(messenger)
         registerExternal(messenger)
         registerAuth(messenger)

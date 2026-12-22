@@ -30,6 +30,7 @@ import 'Core/NetworkManager/NetworkManager.dart';
 import 'Core/Offline/OfflineMode.dart';
 import 'Core/Desktop/TrayController.dart';
 import 'Core/Input/GamepadNav.dart';
+import 'Core/Input/MediaKeys.dart';
 import 'Core/Preferences/PrefManager.dart';
 import 'Core/Preferences/StorageManager.dart';
 import 'Core/ThemeManager/DynamicColorScheme.dart';
@@ -299,6 +300,7 @@ class _MyAppState extends State<MyApp> {
     onBack: _handleBack,
     // Android reports the remote's Back button to TvBack.
     keySet: isTvMode ? tvKeySet : const DpadKeySet(),
+    onMenu: isTvMode ? longSelectFocused : null,
     highlight: isTvMode ? tvFocusHighlight : null,
     theme: isTvMode
         ? tvDpadTheme
@@ -375,7 +377,7 @@ class _MyAppState extends State<MyApp> {
         focusNode: _focusNode,
         canRequestFocus: false,
         skipTraversal: true,
-        onKeyEvent: (_, event) => appShortcuts(event)
+        onKeyEvent: (_, event) => MediaKeys.handle(event) || appShortcuts(event)
             ? KeyEventResult.handled
             : KeyEventResult.ignored,
         child: DynamicColorBuilder(

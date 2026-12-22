@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../Core/Device/TvMode.dart';
 import '../../Widgets/Components/ThemedContainer.dart';
 
 import '../../Core/Offline/OfflineMode.dart';
@@ -154,11 +155,23 @@ class _DetailScreenState extends BaseScreen<DetailScreen>
     final glass = find<ThemeController>().useGlassMode.value;
     final current = state.tab.value;
     final visited = state.visited.toList();
-    Widget keep(int index, Widget sliver) => SliverVisibility(
-      visible: current == index,
-      maintainState: true,
-      sliver: sliver,
-    );
+    Widget keep(int index, Widget sliver) {
+      final kept = SliverVisibility(
+        visible: current == index,
+        maintainState: true,
+        sliver: sliver,
+      );
+      if (!isTvMode) return kept;
+      return Focus(
+        focusNode: state.tabFocus[index],
+        canRequestFocus: false,
+        skipTraversal: true,
+        includeSemantics: false,
+        descendantsAreFocusable: current == index,
+        child: kept,
+      );
+    }
+
     final group = tvSliverSides(
       SliverMainAxisGroup(
         slivers: [

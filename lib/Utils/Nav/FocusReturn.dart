@@ -188,6 +188,10 @@ class FocusReturn extends NavigatorObserver {
     if (placed == null) orElse?.call();
   }
 
+  /// The first item on screen below [parent].
+  static FocusNode? topmost(FocusNode parent) =>
+      _first(parent.traversalDescendants)?.node;
+
   static ({FocusNode node, bool exact})? _first(Iterable<FocusNode> items) {
     FocusNode? first;
     Rect? at;
