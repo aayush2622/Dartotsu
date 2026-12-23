@@ -161,6 +161,13 @@ class AnilistSocialView extends SocialScreenView {
   );
 
   @override
+  Future<ForumPage> mediaThreads(
+    String mediaId, {
+    int page = 1,
+    int perPage = 20,
+  }) => anilistAuth.queries.mediaThreads(mediaId, page: page, perPage: perPage);
+
+  @override
   Future<ForumOverview> forumOverview() => anilistAuth.queries.forumOverview();
 
   @override
@@ -175,11 +182,13 @@ class AnilistSocialView extends SocialScreenView {
     required String title,
     required String body,
     required List<int> categories,
+    List<int> mediaCategories = const [],
   }) => anilistAuth.mutations.saveForumThread(
     id: id,
     title: title,
     body: body,
     categories: categories,
+    mediaCategories: mediaCategories,
   );
 
   @override

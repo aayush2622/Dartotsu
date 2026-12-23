@@ -89,6 +89,28 @@ query (\$page: Int, \$categoryId: Int, \$search: String, \$subscribed: Boolean, 
     return mapForumPage(data['Page']);
   }
 
+  Future<ForumPage> _mediaThreads(
+    String mediaId, {
+    int page = 1,
+    int perPage = 20,
+  }) async {
+    final id = int.tryParse(mediaId);
+    if (id == null) return const ForumPage([]);
+    final data = await client.query(
+      '''
+query (\$page: Int, \$perPage: Int, \$mediaId: Int) {
+  Page(page: \$page, perPage: \$perPage) {
+    pageInfo { hasNextPage }
+    threads(mediaCategoryId: \$mediaId, sort: REPLIED_AT_DESC) {
+      $_forumThreadFields
+    }
+  }
+}''',
+      variables: {'page': page, 'perPage': perPage, 'mediaId': id},
+    );
+    return mapForumPage(data['Page']);
+  }
+
   Future<ForumOverview> _forumOverview() async {
     final data = await client.query('''
 query {

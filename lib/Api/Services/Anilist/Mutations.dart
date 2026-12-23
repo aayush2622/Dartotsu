@@ -78,7 +78,8 @@ class AnilistMutations extends Mutations {
     required String title,
     required String body,
     required List<int> categories,
-  }) => _saveForumThread(id, title, body, categories);
+    List<int> mediaCategories = const [],
+  }) => _saveForumThread(id, title, body, categories, mediaCategories);
 
   Future<bool> deleteForumThread(String id) => _deleteForumThread(id);
 

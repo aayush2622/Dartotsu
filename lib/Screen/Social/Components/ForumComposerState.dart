@@ -9,6 +9,8 @@ import '../../../Widgets/Components/ScreenState.dart';
 class ForumComposerState extends ScreenState {
   final SocialScreenView view;
   final ForumThread? edit;
+  final ForumMedia? media;
+  final List<int> initialCategories;
   final String? threadId;
   final String? parentId;
   final String? parentName;
@@ -16,6 +18,8 @@ class ForumComposerState extends ScreenState {
   ForumComposerState({
     required this.view,
     this.edit,
+    this.media,
+    this.initialCategories = const [],
     this.threadId,
     this.parentId,
     this.parentName,
@@ -30,8 +34,13 @@ class ForumComposerState extends ScreenState {
       if (c.postable) c,
   ];
   late final categories = <int>[
-    for (final c in edit?.categories ?? const <ForumCategory>[])
-      if (choices.any((choice) => choice.id == c.id)) c.id,
+    if (edit != null)
+      for (final c in edit!.categories)
+        if (choices.any((choice) => choice.id == c.id))
+          c.id
+        else
+          for (final id in initialCategories)
+            if (choices.any((choice) => choice.id == id)) id,
   ].liveList;
   final busy = false.live;
   final preview = false.live;
@@ -101,6 +110,9 @@ class ForumComposerState extends ScreenState {
             title: title.text.trim(),
             body: text,
             categories: categories.toList(),
+            mediaCategories: [
+              if (edit == null && media != null) ?int.tryParse(media!.id),
+            ],
           );
     if (!mounted) return;
     if (id == null) {

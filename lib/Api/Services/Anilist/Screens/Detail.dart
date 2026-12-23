@@ -10,6 +10,7 @@ import '../../../../Utils/Extensions/StringExtensions.dart';
 import '../Auth.dart';
 import '../Data/Media.dart';
 import '../Data/User.dart';
+import '../../../../Screen/Detail/Components/MediaForumSection.dart';
 import '../../../../Screen/Review/ReviewsShelf.dart';
 import '../Widgets/FollowersShelf.dart';
 import '../../../../Screen/Feed/FeedNavigation.dart';
@@ -83,6 +84,14 @@ class AnilistDetailView extends DetailScreenView {
         ),
       ..._tags(m, host),
       ...prequelSequelWidgets(host, m),
+      ScreenWidget.extra(
+        MediaForumSection(
+          key: ValueKey('threads-${m.id}'),
+          media: m,
+          view: this,
+          detailsLoading: host.loading,
+        ),
+      ),
       ScreenWidget.extra(
         ReviewsShelf(key: ValueKey('reviews-${m.id}'), media: m, view: this),
       ),

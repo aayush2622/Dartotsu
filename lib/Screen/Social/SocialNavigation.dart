@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../Core/Services/MediaService.dart';
+import '../../Core/Services/Model/Media.dart';
 import '../../Utils/Function.dart';
 import '../../Utils/Functions/NavigateToScreen.dart';
 import '../../Utils/Functions/SnackBar.dart';
@@ -10,8 +11,10 @@ import '../../Widgets/Components/NotImplemented.dart';
 import '../Feed/FeedNavigation.dart';
 import 'ActivityFeedScreen.dart';
 import 'FollowScreen.dart';
+import 'Components/ForumComposer.dart';
 import 'ForumScreen.dart';
 import 'ForumThreadScreen.dart';
+import 'MediaThreadsScreen.dart';
 import 'GroupScreen.dart';
 import 'InboxScreen.dart';
 import 'ProfileScreen.dart';
@@ -148,9 +151,73 @@ Future<void> openAppLink(
   }
 }
 
-void openForum(BuildContext context, MediaService service) {
+void openForum(BuildContext context, MediaService service, {int? categoryId}) {
   if (service.socialView?.hasForum != true) return;
-  navigateToPage(context, ForumScreen(service: service));
+  navigateToPage(
+    context,
+    ForumScreen(service: service, categoryId: categoryId),
+  );
+}
+
+void openMediaThreads(
+  BuildContext context,
+  MediaService service,
+  Media media, {
+  List<ForumThread> initial = const [],
+}) {
+  if (service.socialView?.hasForum != true) return;
+  navigateToPage(
+    context,
+    MediaThreadsScreen(service: service, media: media, initial: initial),
+  );
+}
+
+Future<String?> createMediaThread(
+  BuildContext context,
+  MediaService service,
+  Media media,
+) async {
+  final view = service.socialView;
+  if (view == null || !view.hasForum) return null;
+  if (!service.isLoggedIn) {
+    snackString(getString.forumSignIn);
+    return null;
+  }
+  final category = _forumCategoryId(view, media);
+  final id = await showForumComposer(
+    context,
+    view,
+    media: ForumMedia(
+      id: media.id,
+      title: media.mainName,
+      anime: media.isAnime,
+    ),
+    initialCategories: [?category],
+  );
+  if (!context.mounted || id == null) return null;
+  await navigateToPage(context, ForumThreadScreen(service: service, id: id));
+  return id;
+}
+
+int? _forumCategoryId(SocialScreenView view, Media media) {
+  final want = _forumCategoryName(media);
+  final match = _categoryId(view, want);
+  if (match != null || want == 'manga') return match;
+  return _categoryId(view, 'manga');
+}
+
+int? _categoryId(SocialScreenView view, String name) {
+  for (final c in view.forumCategories) {
+    if (c.postable && c.name.toLowerCase() == name) return c.id;
+  }
+  return null;
+}
+
+String _forumCategoryName(Media media) {
+  if (media.isAnime) return 'anime';
+  final format = media.format?.toLowerCase() ?? '';
+  if (format.contains('novel')) return 'light novels';
+  return 'manga';
 }
 
 void openForumThread(
