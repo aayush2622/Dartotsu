@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-import '../../Core/Preferences/PrefManager.dart';
+import '../../Core/ThemeManager/ThemeController.dart';
 import '../Animation/WidgetAnimations.dart';
 import '../Nav/DpadLayers.dart';
 import '../../Core/State/State.dart';
@@ -13,9 +13,9 @@ PageRouteBuilder<T> _route<T>(
   opaque: true,
   transitionDuration: instant
       ? Duration.zero
-      : animDuration(PrefName.useGlassMode.value ? 260 : 380),
+      : animDuration(find<ThemeController>().useGlassMode.value ? 260 : 380),
   reverseTransitionDuration: animDuration(
-    PrefName.useGlassMode.value ? 200 : 300,
+    find<ThemeController>().useGlassMode.value ? 200 : 300,
   ),
   pageBuilder: (_, _, _) =>
       page is NativeViewPage ? page : DpadEnter(child: page),

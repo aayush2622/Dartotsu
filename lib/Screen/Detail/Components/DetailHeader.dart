@@ -11,6 +11,7 @@ import '../../../Utils/Functions/CopyToClip.dart';
 import '../../../Utils/Nav/DpadNav.dart';
 import '../../../Utils/Functions/NavigateToScreen.dart';
 import '../../../Widgets/Components/CachedNetworkImage.dart';
+import '../../../Widgets/Components/TvCanvas.dart';
 import '../../../Widgets/Components/Clickable.dart';
 import '../../../Widgets/Components/GlassSurface.dart';
 import '../../../Widgets/Components/ImageSheet.dart';
@@ -40,8 +41,10 @@ class DetailHeaderScope extends InheritedWidget {
   bool updateShouldNotify(DetailHeaderScope oldWidget) => false;
 }
 
+double get _bannerH => responsive(mobile: 196.0, tv: 140.0);
+
 double detailHeaderCollapseRange() =>
-    196.0 + Dimens.detailPosterH * 0.42 + _actionsHeight - _toolbarHeight;
+    _bannerH + Dimens.detailPosterH * 0.42 + _actionsHeight - _toolbarHeight;
 
 class DetailHeaderDelegate extends SliverPersistentHeaderDelegate {
   final DetailHost host;
@@ -78,8 +81,6 @@ class DetailHeaderDelegate extends SliverPersistentHeaderDelegate {
 
   double get _coverH => Dimens.detailPosterH;
 
-  double get _bannerH => 196.0;
-
   double get _overhang => _coverH * 0.42;
 
   double get _below => _overhang + _actionsHeight;
@@ -111,6 +112,7 @@ class DetailHeaderDelegate extends SliverPersistentHeaderDelegate {
     final t = (shrinkOffset / range).clamp(0.0, 1.0);
     final scheme = context.colorScheme;
     final width = MediaQuery.sizeOf(context).width;
+    final sides = tvSideInsets(context);
     final slideP = (t * 1.6).clamp(0.0, 1.0);
     final labelP = ((t - 0.5) * 2).clamp(0.0, 1.0);
     final collapsed = t > 0.75;
@@ -168,7 +170,7 @@ class DetailHeaderDelegate extends SliverPersistentHeaderDelegate {
                       child: Padding(
                         padding: EdgeInsets.symmetric(
                           horizontal: Dimens.pagePad + _sideExtra,
-                        ),
+                        ).add(sides),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -216,8 +218,8 @@ class DetailHeaderDelegate extends SliverPersistentHeaderDelegate {
                 ),
               ),
               PositionedDirectional(
-                start: 56,
-                end: collapsed ? 56 : 140,
+                start: 56 + sides.start,
+                end: (collapsed ? 56 : 140) + sides.end,
                 top: top,
                 height: _toolbarHeight,
                 child: IgnorePointer(
@@ -240,8 +242,8 @@ class DetailHeaderDelegate extends SliverPersistentHeaderDelegate {
               ),
               PositionedDirectional(
                 top: top,
-                start: 6,
-                end: 6,
+                start: 6 + sides.start,
+                end: 6 + sides.end,
                 height: _toolbarHeight,
                 child: DpadLane(
                   laneKey: toolbarLane,

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import '../../Core/Device/TvMode.dart';
 import '../../Core/Services/MediaService.dart';
 import '../../Core/Services/Model/Media.dart';
 import '../../Utils/Functions/NavigateToScreen.dart';
@@ -161,13 +162,18 @@ class _QuickListEditorState extends State<_QuickListEditor>
     return CustomBottomDialog(
       title: widget.media.mainName,
       viewList: [
-        Skeletonizer(
-          child: Column(
-            children: [
-              for (final w in state.view.build(widget.media, draft))
-                ScreenWidgetView(w),
-              const SizedBox(height: 12),
-            ],
+        // In TV mode focus waits for the real fields: taken here, it would jump
+        // to the nearest one (Notes, Save) once they load.
+        ExcludeFocus(
+          excluding: isTvMode,
+          child: Skeletonizer(
+            child: Column(
+              children: [
+                for (final w in state.view.build(widget.media, draft))
+                  ScreenWidgetView(w),
+                const SizedBox(height: 12),
+              ],
+            ),
           ),
         ),
       ],

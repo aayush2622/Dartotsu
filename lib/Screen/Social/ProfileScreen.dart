@@ -10,6 +10,7 @@ import '../../Utils/Functions/NavigateToScreen.dart';
 import '../Settings/SubSettingsScreen.dart';
 import '../../Widgets/Components/AppBars.dart';
 import '../../Widgets/Components/BaseScreen.dart';
+import '../../Widgets/Components/TvCanvas.dart';
 import '../../Widgets/Components/EmptyState.dart';
 import '../../Widgets/Components/ScrollConfig.dart';
 import 'Components/ActivityComposer.dart';
@@ -112,14 +113,16 @@ class _ProfileScreenState extends BaseScreen<ProfileScreen>
                 ),
               ),
             ],
-            body: userId.isEmpty
-                ? const ProfileSkeleton()
-                : AppSwitcher(
-                    child: KeyedSubtree(
-                      key: ValueKey(state.tab.value),
-                      child: _page(userId),
+            body: TvSides(
+              child: userId.isEmpty
+                  ? const ProfileSkeleton()
+                  : AppSwitcher(
+                      child: KeyedSubtree(
+                        key: ValueKey(state.tab.value),
+                        child: _page(userId),
+                      ),
                     ),
-                  ),
+            ),
           ),
         );
       }),

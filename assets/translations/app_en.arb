@@ -4692,6 +4692,19 @@
     "closeActionAlways": "Always keep running in the tray",
     "gamepadNav": "Gamepad navigation",
     "gamepadNavDesc": "Move around the app and control the player with a game controller",
+    "tvMode": "TV mode",
+    "tvModeDesc": "{mode}. Applies the next time the app starts",
+    "@tvModeDesc": {
+        "placeholders": {
+            "mode": {
+                "type": "String"
+            }
+        }
+    },
+    "tvModeAutoOn": "Automatic (on)",
+    "tvModeAutoOff": "Automatic (off)",
+    "tvModeOn": "On",
+    "tvModeOff": "Off",
     "trayShow": "Show Dartotsu",
     "trayQuit": "Quit",
     "trayIdle": "Nothing running",

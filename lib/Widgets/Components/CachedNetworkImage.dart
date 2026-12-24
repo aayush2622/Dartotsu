@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:ui' show PlatformDispatcher;
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -7,6 +6,7 @@ import 'package:precached_network_image/precached_network_image.dart';
 
 import '../../Core/Preferences/PrefManager.dart';
 import '../../Core/State/State.dart';
+import 'TvCanvas.dart';
 
 const _maxDecode = 1440;
 
@@ -29,12 +29,7 @@ Widget cachedNetworkImage({
     }
     return SizedBox(width: width, height: height);
   }
-  final ratio = PlatformDispatcher.instance.views.isEmpty
-      ? 2.0
-      : PlatformDispatcher.instance.views.first.devicePixelRatio.clamp(
-          1.0,
-          3.0,
-        );
+  final ratio = appPixelRatio.clamp(1.0, 3.0);
   final decodeWidth =
       cacheWidth ??
       ((width != null && width.isFinite)

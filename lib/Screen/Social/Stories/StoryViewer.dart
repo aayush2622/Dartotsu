@@ -29,6 +29,7 @@ import '../../../Api/Discord/PresenceScope.dart';
 import '../../../Core/State/State.dart';
 import '../../../Core/ThemeManager/LanguageSwitcher.dart';
 import '../../../Widgets/Components/ScreenState.dart';
+import '../../../Widgets/Components/TvCanvas.dart';
 import 'StoryGroupState.dart';
 import 'StoryViewerState.dart';
 
@@ -61,7 +62,7 @@ class _StoryViewerState extends State<StoryViewer>
   @override
   Widget build(BuildContext context) => PresenceScope(
     presence: DiscordPresence.browsing('Watching stories'),
-    child: _buildViewer(context),
+    child: TvOverscanPadding(builder: _buildViewer),
   );
 
   Widget _buildViewer(BuildContext context) => Watch(() => _viewer(context));
@@ -334,9 +335,12 @@ class _StoryGroupPageState extends State<_StoryGroupPage>
     final a = state.story;
     final top = MediaQuery.paddingOf(context).top;
     final bottom = MediaQuery.paddingOf(context).bottom;
-    return Positioned.fill(
+    final side = tvSideInsets(context);
+    return PositionedDirectional(
       top: top + 86,
       bottom: bottom + 96,
+      start: side.start,
+      end: side.end,
       child: AnimatedSwitcher(
         duration: animDuration(340),
         switchInCurve: Curves.easeOutCubic,
@@ -365,10 +369,11 @@ class _StoryGroupPageState extends State<_StoryGroupPage>
     final a = state.story;
     final user = widget.group.user;
     final top = MediaQuery.paddingOf(context).top;
+    final side = tvSideInsets(context);
     return PositionedDirectional(
       top: top + 8,
-      start: 12,
-      end: 12,
+      start: 12 + side.start,
+      end: 12 + side.end,
       child: Column(
         children: [
           Row(
@@ -472,9 +477,10 @@ class _StoryGroupPageState extends State<_StoryGroupPage>
   Widget _footer(BuildContext context) {
     final a = state.story;
     final bottom = MediaQuery.paddingOf(context).bottom;
+    final side = tvSideInsets(context);
     return PositionedDirectional(
-      start: 16,
-      end: 16,
+      start: 16 + side.start,
+      end: 16 + side.end,
       bottom: bottom + 14,
       child: _footerBar(
         padding: const EdgeInsets.all(6),

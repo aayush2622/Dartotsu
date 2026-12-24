@@ -2,6 +2,7 @@ import '../../Utils/Animation/WidgetAnimations.dart';
 
 import 'package:flutter/material.dart';
 
+import '../../Core/Device/TvMode.dart';
 import '../../Core/Services/ScoreFormat.dart';
 import '../../Core/ThemeManager/CardStyleController.dart';
 import '../../Model/CardStyle.dart';
@@ -14,6 +15,9 @@ import '../../Core/State/State.dart';
 import 'CardShelfState.dart';
 
 enum _ScrimKind { none, short, full }
+
+/// How much a focused card grows.
+const kCardFocusScale = 1.1;
 
 class PosterCard extends StatefulWidget {
   final String? imageUrl;
@@ -129,6 +133,18 @@ class _PosterCardState extends State<PosterCard> {
     if (widget.onTap == null && !widget.focusable) {
       return Watch(() => _scaled(visual, _hover.value ? 1.02 : 1.0));
     }
+    if (isTvMode) {
+      // As an effect, so the TV focus ring knows the card grows and goes
+      // around all of it.
+      return DpadFocusable(
+        onSelect: widget.onTap ?? () {},
+        onLongSelect: widget.onLongPress,
+        effects: [
+          DpadScaleEffect(scale: kCardFocusScale, duration: animDuration(180)),
+        ],
+        child: visual,
+      );
+    }
     return DpadFocusable(
       onSelect: widget.onTap ?? () {},
       onLongSelect: widget.onLongPress,
@@ -136,7 +152,7 @@ class _PosterCardState extends State<PosterCard> {
         () => _scaled(
           child,
           kDpadFocused(state)
-              ? 1.1
+              ? kCardFocusScale
               : _hover.value
               ? 1.03
               : 1.0,

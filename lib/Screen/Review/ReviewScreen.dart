@@ -8,6 +8,7 @@ import '../../Utils/Extensions/Responsive.dart';
 import '../../Utils/Function.dart';
 import '../../Widgets/Components/AniHtml.dart';
 import '../../Widgets/Components/AppBars.dart';
+import '../../Widgets/Components/TvCanvas.dart';
 import '../../Widgets/Components/BaseScreen.dart';
 import '../../Widgets/Components/CachedNetworkImage.dart';
 import '../../Widgets/Components/Clickable.dart';
@@ -85,8 +86,8 @@ class _ReviewScreenState extends BaseScreen<ReviewScreen>
                     1.0,
                   );
                   return FlexibleSpaceBar(
-                    titlePadding: const EdgeInsetsDirectional.only(
-                      start: 56,
+                    titlePadding: EdgeInsetsDirectional.only(
+                      start: 56 + tvSideInsets(context).start,
                       bottom: 14,
                     ),
                     title: user == null
@@ -153,54 +154,59 @@ class _ReviewScreenState extends BaseScreen<ReviewScreen>
                 },
               ),
             ),
-            SliverPadding(
-              padding: EdgeInsets.fromLTRB(
-                Dimens.gap,
-                Dimens.gapSm,
-                Dimens.gap,
-                Dimens.gapXl,
-              ),
-              sliver: SliverList.list(
-                children: [
-                  if (score.isNotEmpty || review.createdAt != null)
-                    Padding(
-                      padding: EdgeInsets.only(bottom: Dimens.gapSm),
-                      child: Row(
-                        children: [
-                          if (score.isNotEmpty)
-                            Chip(
-                              visualDensity: VisualDensity.compact,
-                              label: Text(score),
-                              avatar: const Icon(Icons.star_rounded, size: 16),
-                            ),
-                          if (review.createdAt != null) ...[
-                            const SizedBox(width: 10),
-                            Text(
-                              ReviewCard.date(review.createdAt!),
-                              style: context.textTheme.labelMedium?.copyWith(
-                                color: scheme.onSurfaceVariant,
+            tvSliverSides(
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(
+                  Dimens.gap,
+                  Dimens.gapSm,
+                  Dimens.gap,
+                  Dimens.gapXl,
+                ),
+                sliver: SliverList.list(
+                  children: [
+                    if (score.isNotEmpty || review.createdAt != null)
+                      Padding(
+                        padding: EdgeInsets.only(bottom: Dimens.gapSm),
+                        child: Row(
+                          children: [
+                            if (score.isNotEmpty)
+                              Chip(
+                                visualDensity: VisualDensity.compact,
+                                label: Text(score),
+                                avatar: const Icon(
+                                  Icons.star_rounded,
+                                  size: 16,
+                                ),
                               ),
-                            ),
+                            if (review.createdAt != null) ...[
+                              const SizedBox(width: 10),
+                              Text(
+                                ReviewCard.date(review.createdAt!),
+                                style: context.textTheme.labelMedium?.copyWith(
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
                           ],
-                        ],
+                        ),
+                      ),
+                    SectionCard(
+                      title: review.summary,
+                      child: SelectionArea(
+                        child: AniHtml(
+                          html: review.body ?? '',
+                          onLink: (link) =>
+                              openAppLink(context, widget.service, link),
+                          linkCard: aniLinkCards(widget.service),
+                        ),
                       ),
                     ),
-                  SectionCard(
-                    title: review.summary,
-                    child: SelectionArea(
-                      child: AniHtml(
-                        html: review.body ?? '',
-                        onLink: (link) =>
-                            openAppLink(context, widget.service, link),
-                        linkCard: aniLinkCards(widget.service),
-                      ),
-                    ),
-                  ),
-                  if (state.canVote) ...[
-                    SizedBox(height: Dimens.gapSm),
-                    _votes(context),
+                    if (state.canVote) ...[
+                      SizedBox(height: Dimens.gapSm),
+                      _votes(context),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ],

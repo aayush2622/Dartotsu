@@ -103,7 +103,7 @@ List<Setting> appearanceRows(BuildContext context) {
       name: getString.glassMode,
       description: getString.glassModeDesc,
       icon: Icons.blur_on_rounded,
-      isChecked: t.useGlassMode.value,
+      isChecked: t.glassSetting.value,
       onSwitchChange: t.setGlassEffect,
     ),
     Setting.switchType(

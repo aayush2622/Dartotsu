@@ -24,6 +24,10 @@ class AppRoot extends StatelessWidget {
   final ThemeData darkTheme;
   final Widget home;
 
+  /// Null keeps Flutter's own handling.
+  final NotificationListenerCallback<NavigationNotification>?
+  onNavigationNotification;
+
   const AppRoot({
     super.key,
     required this.title,
@@ -37,6 +41,7 @@ class AppRoot extends StatelessWidget {
     required this.theme,
     required this.darkTheme,
     required this.home,
+    this.onNavigationNotification,
   });
 
   @override
@@ -54,6 +59,7 @@ class AppRoot extends StatelessWidget {
     theme: theme,
     darkTheme: darkTheme,
     home: home,
+    onNavigationNotification: onNavigationNotification,
     onUnknownRoute: _ignoredRoute,
   );
 }

@@ -10,6 +10,7 @@ import '../../Utils/Animation/WidgetAnimations.dart';
 import '../../Utils/Extensions/ContextExtensions.dart';
 import '../../Utils/Extensions/Responsive.dart';
 import '../../Widgets/Components/ScrollConfig.dart';
+import '../../Widgets/Components/TvCanvas.dart';
 import 'PinPad.dart';
 
 class LockOverlay extends StatelessWidget {
@@ -106,6 +107,7 @@ class _LockScreenState extends State<_LockScreen> {
       child: Material(
         color: scheme.surface,
         child: SafeArea(
+          minimum: tvOverscan,
           child: LayoutBuilder(
             builder: (context, box) {
               final wide = box.maxWidth > box.maxHeight && box.maxHeight < 620;

@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
+import 'package:rhttp/rhttp.dart' show CancelToken;
 
 import '../../../Api/Services/Anilist/Auth.dart';
 import '../../../Logger.dart';
@@ -22,12 +23,16 @@ import '../../Preferences/StorageManager.dart';
 import '../../State/State.dart';
 import '../MediaServiceController.dart';
 import '../Model/Media.dart';
+import 'IdListFiles.dart';
 
 const _animeSource =
     'https://raw.githubusercontent.com/Fribb/anime-lists/master/anime-list-mini.json';
 const _mangaSource =
     'https://raw.githubusercontent.com/itsmechinmoy/dartotsu_manga_mapper/main/manga-list-mini.json';
 const _maxAge = Duration(days: 7);
+const _responseLimit = Duration(seconds: 60);
+const _parseLimit = Duration(minutes: 5);
+const _warmLimit = Duration(minutes: 15);
 
 class IdMapper {
   IdMapper._();
@@ -42,15 +47,15 @@ class IdMapper {
   static final _pending = <String, Future<MetaIds>>{};
   static final _tried = <String>{};
 
-  static void warm() {
+  static void warm() => unawaited(_warm());
+
+  static Future<void> _warm() async {
     for (final anime in const [true, false]) {
-      unawaited(
-        index(anime: anime).then<void>(
-          (_) {},
-          onError: (Object e) =>
-              logger('Id mapper warm-up failed: $e', tag: 'IDMAP'),
-        ),
-      );
+      try {
+        await index(anime: anime).timeout(_warmLimit);
+      } catch (e) {
+        logger('Id mapper warm-up failed: $e', tag: 'IDMAP');
+      }
     }
   }
 
@@ -66,31 +71,16 @@ class IdMapper {
   static Future<Directory> _dir() async =>
       (await StorageManager.getDirectory(subPath: 'sync'))!;
 
-  static Future<File> _file(bool anime) async {
+  static Future<IdListFiles> _files(bool anime) async {
     final dir = await _dir();
     for (final old in const [
       'manga-ids.json',
       'manga-ids-2.json',
       'anime-ids.json',
     ]) {
-      unawaited(_dropLegacy(File(p.join(dir.path, old))));
+      unawaited(IdListFiles.drop(File(p.join(dir.path, old))));
     }
-    return File(
-      p.join(dir.path, anime ? 'anime-ids-2.json' : 'manga-ids-3.json'),
-    );
-  }
-
-  static Future<File> _slugFile(bool anime) async => File(
-    p.join(
-      (await _dir()).path,
-      anime ? 'anime-slugs.json' : 'manga-slugs.json',
-    ),
-  );
-
-  static Future<void> _dropLegacy(File file) async {
-    try {
-      if (await file.exists()) await file.delete();
-    } catch (_) {}
+    return IdListFiles(dir.path, anime: anime);
   }
 
   static final _slugs = <bool, Map<String, String>>{};
@@ -99,59 +89,109 @@ class IdMapper {
     var table = _slugs[anime];
     if (table == null) {
       await index(anime: anime);
-      final file = await _slugFile(anime);
-      table = _slugs[anime] = await file.exists()
-          ? Map<String, String>.from(
-              jsonDecode(await file.readAsString()) as Map,
-            )
-          : <String, String>{};
+      final file = (await _files(anime)).slugs;
+      table = await _readSlugs(file);
+      if (table == null) {
+        await index(anime: anime, force: true);
+        table = await _readSlugs(file);
+      }
+      _slugs[anime] = table ??= {};
     }
     return table['$key'];
   }
 
+  static Future<Map<String, String>?> _readSlugs(File file) async {
+    if (!await file.exists()) return null;
+    try {
+      return await compute(decodeSlugFile, file.path);
+    } on FormatException catch (e) {
+      logger(
+        'Id mapper slug table is damaged: ${e.message}',
+        logLevel: LogLevel.error,
+        tag: 'IDMAP',
+      );
+      await IdListFiles.drop(file);
+      return null;
+    }
+  }
+
   static Future<SyncIdIndex> _load(bool anime, bool force) async {
-    final file = await _file(anime);
-    final stale =
+    final watch = Stopwatch()..start();
+    final files = await _files(anime);
+    final file = files.index;
+    await files.sweep();
+    final download =
+        force ||
         !await file.exists() ||
         DateTime.now().difference(await file.lastModified()) > _maxAge;
-    if (stale || force) {
+    if (download) {
+      final flat = await _download(files);
+      if (flat != null) return _ready(anime, flat, 'downloaded', watch);
+    }
+    if (await file.exists()) {
       try {
-        final res = await find<NetworkManager>().get(
-          anime ? _animeSource : _mangaSource,
-          decodeJson: false,
-          unlimited: true,
-        );
-        if (res.statusCode == 200 && res.data is String) {
-          final flat = await compute(
-            anime ? compactAnimeIndex : compactMangaIndex,
-            res.data as String,
-          );
-          if (flat.isNotEmpty) {
-            final slugs = await compute(
-              anime ? compactAnimeSlugs : compactMangaSlugs,
-              res.data as String,
-            );
-            await (await _slugFile(anime)).writeAsString(jsonEncode(slugs));
-            _slugs[anime] = slugs;
-            await file.writeAsString(jsonEncode(flat));
-            return _loaded[anime] = SyncIdIndex(flat, anime: anime);
-          }
-        }
-      } catch (e) {
+        final flat = await compute(
+          decodeIndexFile,
+          file.path,
+        ).timeout(_parseLimit);
+        return _ready(anime, flat, 'read from cache', watch);
+      } on FormatException catch (e) {
         logger(
-          'Id mapper (${anime ? 'anime' : 'manga'}) download failed: $e',
+          'Id mapper (${anime ? 'anime' : 'manga'}) cache is damaged:'
+          ' ${e.message}',
           logLevel: LogLevel.error,
           tag: 'IDMAP',
         );
+        await IdListFiles.drop(file);
+        final flat = download ? null : await _download(files);
+        if (flat != null) return _ready(anime, flat, 'downloaded', watch);
       }
-    }
-    if (await file.exists()) {
-      final flat = await compute(decodeIndex, await file.readAsString());
-      return _loaded[anime] = SyncIdIndex(flat, anime: anime);
     }
     throw SyncFatal(
       'Could not download the ${anime ? 'anime' : 'manga'} ID mapping',
     );
+  }
+
+  static Future<List<int>?> _download(IdListFiles files) async {
+    final cancel = CancelToken();
+    try {
+      final res = await find<NetworkManager>()
+          .stream(
+            files.anime ? _animeSource : _mangaSource,
+            cancelToken: cancel,
+          )
+          .timeout(_responseLimit);
+      if (res.statusCode != 200) {
+        throw HttpException('HTTP ${res.statusCode}');
+      }
+      final flat = await files.install(res.body, parseLimit: _parseLimit);
+      _slugs.remove(files.anime);
+      return flat;
+    } catch (e) {
+      // Also stops a stalled request or a body nobody reads any more.
+      cancel.cancel().ignore();
+      logger(
+        'Id mapper (${files.anime ? 'anime' : 'manga'}) download failed: $e',
+        logLevel: LogLevel.error,
+        tag: 'IDMAP',
+      );
+      return null;
+    }
+  }
+
+  static SyncIdIndex _ready(
+    bool anime,
+    List<int> flat,
+    String how,
+    Stopwatch watch,
+  ) {
+    final index = _loaded[anime] = SyncIdIndex(flat, anime: anime);
+    logger(
+      'Id mapper (${anime ? 'anime' : 'manga'}) $how: ${index.rows} rows'
+      ' in ${watch.elapsedMilliseconds} ms',
+      tag: 'IDMAP',
+    );
+    return index;
   }
 
   static void learn(Map<String, int> ids, {required bool anime}) {

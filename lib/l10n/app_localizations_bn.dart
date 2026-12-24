@@ -8855,6 +8855,26 @@ class AppLocalizationsBn extends AppLocalizations {
       'অ্যাপের চারপাশে সরান এবং একটি গেম কন্ট্রোলার দিয়ে প্লেয়ারকে নিয়ন্ত্রণ করুন';
 
   @override
+  String get tvMode => 'TV mode';
+
+  @override
+  String tvModeDesc(String mode) {
+    return '$mode. Applies the next time the app starts';
+  }
+
+  @override
+  String get tvModeAutoOn => 'Automatic (on)';
+
+  @override
+  String get tvModeAutoOff => 'Automatic (off)';
+
+  @override
+  String get tvModeOn => 'On';
+
+  @override
+  String get tvModeOff => 'Off';
+
+  @override
   String get trayShow => 'দারতোৎসু দেখান';
 
   @override

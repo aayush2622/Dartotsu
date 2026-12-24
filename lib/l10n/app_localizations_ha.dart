@@ -8900,6 +8900,26 @@ class AppLocalizationsHa extends AppLocalizations {
       'Matsar da ƙa\'idar kuma sarrafa mai kunnawa tare da mai sarrafa wasa';
 
   @override
+  String get tvMode => 'TV mode';
+
+  @override
+  String tvModeDesc(String mode) {
+    return '$mode. Applies the next time the app starts';
+  }
+
+  @override
+  String get tvModeAutoOn => 'Automatic (on)';
+
+  @override
+  String get tvModeAutoOff => 'Automatic (off)';
+
+  @override
+  String get tvModeOn => 'On';
+
+  @override
+  String get tvModeOff => 'Off';
+
+  @override
   String get trayShow => 'Nuna Dartotsu';
 
   @override

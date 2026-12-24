@@ -29,6 +29,7 @@ import '../../../Widgets/Components/ScreenState.dart';
 import '../../Detail/Watch/Components/UnitTile.dart';
 import '../../../Utils/Animation/WidgetAnimations.dart';
 import '../../../Utils/Functions/Wakelock.dart';
+import '../../../Utils/Functions/WidgetRect.dart';
 
 const _scale = 10000;
 
@@ -347,16 +348,15 @@ class NovelState extends ScreenState {
         length == 0 ? 0 : slice.start / length,
       );
     }
-    final top = (scrollKey.currentContext?.findRenderObject() as RenderBox?)
-        ?.localToGlobal(Offset.zero)
-        .dy;
-    if (top == null) return null;
+    final view = scrollKey.currentContext?.findRenderObject() as RenderBox?;
+    if (view == null) return null;
+    final top = rectInApp(view).top;
     int? found;
     double within = 0;
     for (final e in blockKeys.entries) {
       final box = e.value.currentContext?.findRenderObject();
       if (box is! RenderBox || !box.attached) continue;
-      final y = box.localToGlobal(Offset.zero).dy;
+      final y = rectInApp(box).top;
       if (y + box.size.height <= top + 1) continue;
       if (found == null || e.key < found) {
         found = e.key;
@@ -866,7 +866,7 @@ class NovelState extends ScreenState {
       for (final e in slots.entries) {
         final box = e.value.key.currentContext?.findRenderObject();
         if (box is! RenderBox || !box.attached) continue;
-        if ((box.localToGlobal(Offset.zero) & box.size).contains(global)) {
+        if (rectOnScreen(box).contains(global)) {
           return e.key;
         }
       }
@@ -875,7 +875,7 @@ class NovelState extends ScreenState {
     for (final e in blockKeys.entries) {
       final box = e.value.currentContext?.findRenderObject();
       if (box is! RenderBox || !box.attached) continue;
-      final rect = box.localToGlobal(Offset.zero) & box.size;
+      final rect = rectOnScreen(box);
       if (rect.contains(global)) return e.key;
     }
     return null;

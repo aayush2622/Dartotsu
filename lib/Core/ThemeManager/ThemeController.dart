@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
+import '../Device/TvMode.dart';
 import '../Preferences/PrefManager.dart';
 import 'CustomFontLoader.dart';
 import 'CustomJsonTheme.dart';
@@ -14,7 +15,14 @@ import '../State/State.dart';
 /// Reactive theme state. Every field is a shared auto-persisting [Pref.rx];
 /// [light] / [dark] are memoized and only rebuilt when an input changes.
 class ThemeController extends AppController {
-  final useGlassMode = PrefName.useGlassMode.rx;
+  /// The stored glass setting: what the glass switches show and change.
+  final glassSetting = PrefName.useGlassMode.rx;
+
+  /// Whether the glass look is applied; read this everywhere else. TV mode
+  /// never applies it, whatever [glassSetting] says.
+  late final useGlassMode = Computed(
+    () => glassFor(tvMode: isTvMode, stored: glassSetting.value),
+  );
   final isOled = PrefName.isOled.rx;
   final themeName = PrefName.theme.rx;
   final useMaterialYou = PrefName.useMaterialYou.rx;
@@ -226,7 +234,7 @@ class ThemeController extends AppController {
 
   // -- mutations (guarded combos) -----------------------------------------
 
-  void setGlassEffect(bool value) => useGlassMode.value = value;
+  void setGlassEffect(bool value) => glassSetting.value = value;
 
   void setThemeMode(ThemeModePref value) {
     mode.value = value;

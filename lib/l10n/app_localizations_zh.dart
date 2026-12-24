@@ -8633,6 +8633,26 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gamepadNavDesc => '在应用程序中移动并使用游戏控制器控制玩家';
 
   @override
+  String get tvMode => 'TV mode';
+
+  @override
+  String tvModeDesc(String mode) {
+    return '$mode. Applies the next time the app starts';
+  }
+
+  @override
+  String get tvModeAutoOn => 'Automatic (on)';
+
+  @override
+  String get tvModeAutoOff => 'Automatic (off)';
+
+  @override
+  String get tvModeOn => 'On';
+
+  @override
+  String get tvModeOff => 'Off';
+
+  @override
   String get trayShow => '显示达图津';
 
   @override

@@ -9,6 +9,9 @@ import 'package:dartotsu_extension_bridge/dartotsu_extension_bridge.dart';
 import 'Screen/Settings/Sync/Data/SyncController.dart';
 import 'Utils/Nav/DpadLayers.dart';
 import 'Utils/Nav/DpadNav.dart';
+import 'Utils/Nav/FocusReturn.dart';
+import 'Utils/Nav/TvBack.dart';
+import 'Utils/Nav/TvFocus.dart';
 
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter/foundation.dart';
@@ -21,11 +24,13 @@ import 'package:sizer/sizer.dart';
 import 'package:rhttp/rhttp.dart';
 
 import 'Api/Updater/AppUpdater.dart';
+import 'Core/Device/TvMode.dart';
 import 'Core/Downloads/DownloadEngine.dart';
 import 'Core/NetworkManager/NetworkManager.dart';
 import 'Core/Offline/OfflineMode.dart';
 import 'Core/Desktop/TrayController.dart';
 import 'Core/Input/GamepadNav.dart';
+import 'Core/Input/MediaKeys.dart';
 import 'Core/Preferences/PrefManager.dart';
 import 'Core/Preferences/StorageManager.dart';
 import 'Core/ThemeManager/DynamicColorScheme.dart';
@@ -58,6 +63,7 @@ import 'Utils/Functions/SnackBar.dart';
 import 'Screen/Player/Engine/PipWindow.dart';
 import 'Utils/Functions/Windowing.dart';
 import 'Widgets/Components/ScrollConfig.dart';
+import 'Widgets/Components/TvCanvas.dart';
 import 'l10n/app_localizations.dart';
 import 'Core/SettingsSync/SettingsSync.dart';
 import 'Core/State/State.dart';
@@ -67,10 +73,7 @@ void main(List<String> args) async {
     () async {
       enableWindowing();
       WidgetsFlutterBinding.ensureInitialized();
-      PaintingBinding.instance.imageCache
-        ..maximumSizeBytes =
-            (Platform.isAndroid || Platform.isIOS ? 96 : 192) << 20
-        ..maximumSize = 400;
+      _capImageCache();
       FlutterError.onError = (details) {
         final stack = details.stack ?? StackTrace.current;
         final extra = [
@@ -140,6 +143,16 @@ void main(List<String> args) async {
 
 String _stage = 'launch';
 
+void _capImageCache() {
+  final cap = imageCacheFor(
+    tvMode: isTvMode,
+    mobile: Platform.isAndroid || Platform.isIOS,
+  );
+  PaintingBinding.instance.imageCache
+    ..maximumSizeBytes = cap.bytes
+    ..maximumSize = cap.count;
+}
+
 class StartupFailureApp extends StatelessWidget {
   final String error;
   final String stackTrace;
@@ -188,8 +201,12 @@ class StartupFailureApp extends StatelessWidget {
 Future<void> init(List<String> args) async {
   _stage = 'logger';
   Logger.captureDebugPrint();
+  _stage = 'tv detection';
+  await detectTvDevice();
   _stage = 'preferences and http';
   await Future.wait([PrefManager.init(), Rhttp.init()]);
+  resolveTvModeSetting();
+  _capImageCache();
   _stage = 'dependency injection';
   DI.init();
 
@@ -281,27 +298,40 @@ class _MyAppState extends State<MyApp> {
 
   late final _dpadWrap = Dpad.wrap(
     onBack: _handleBack,
-    theme: const DpadThemeData(
-      effects: [
-        DpadScaleEffect(scale: 1.04),
-        DpadBorderEffect(
-          width: 2.5,
-          borderRadius: BorderRadius.all(Radius.circular(20)),
-        ),
-        DpadGlowEffect(
-          opacity: 0.28,
-          blurRadius: 14,
-          spreadRadius: 0,
-          borderRadius: BorderRadius.all(Radius.circular(20)),
-        ),
-      ],
-    ),
+    // Android reports the remote's Back button to TvBack.
+    keySet: isTvMode ? tvKeySet : const DpadKeySet(),
+    onMenu: isTvMode ? longSelectFocused : null,
+    highlight: isTvMode ? tvFocusHighlight : null,
+    theme: isTvMode
+        ? tvDpadTheme
+        : const DpadThemeData(
+            effects: [
+              DpadScaleEffect(scale: 1.04),
+              DpadBorderEffect(
+                width: 2.5,
+                borderRadius: BorderRadius.all(Radius.circular(20)),
+              ),
+              DpadGlowEffect(
+                opacity: 0.28,
+                blurRadius: 14,
+                spreadRadius: 0,
+                borderRadius: BorderRadius.all(Radius.circular(20)),
+              ),
+            ],
+          ),
   );
 
   /// `MaterialApp.builder`: feed `sizer`'s [Device] from `MediaQuery` (no
   /// `LayoutBuilder` above the app — that breaks semantics on Flutter 3.29+),
-  /// then the d-pad wrapper.
-  Widget _appBuilder(BuildContext context, Widget? child) {
+  /// then the d-pad wrapper. In TV mode all of it is laid out on [TvCanvas].
+  Widget _appBuilder(BuildContext context, Widget? child) => ViewAnchor(
+    view: PipWindow.view(),
+    child: TvCanvas(
+      child: Builder(builder: (context) => _appLayers(context, child)),
+    ),
+  );
+
+  Widget _appLayers(BuildContext context, Widget? child) {
     final size = MediaQuery.sizeOf(context);
     Device.setScreenSize(
       context,
@@ -311,14 +341,18 @@ class _MyAppState extends State<MyApp> {
       1100,
     );
     applySystemBarStyle(isDark: _theme.isDarkModeActive);
-    return ViewAnchor(
-      view: PipWindow.view(),
-      child: LockOverlay(child: _dpadWrap(context, child)),
-    );
+    return LockOverlay(child: _dpadWrap(context, child));
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    TvBack.instance.attach();
   }
 
   @override
   void dispose() {
+    TvBack.instance.detach();
     _focusNode.dispose();
     try {
       DartotsuExtensionBridge.dispose();
@@ -343,7 +377,7 @@ class _MyAppState extends State<MyApp> {
         focusNode: _focusNode,
         canRequestFocus: false,
         skipTraversal: true,
-        onKeyEvent: (_, event) => appShortcuts(event)
+        onKeyEvent: (_, event) => MediaKeys.handle(event) || appShortcuts(event)
             ? KeyEventResult.handled
             : KeyEventResult.ignored,
         child: DynamicColorBuilder(
@@ -365,13 +399,18 @@ class _MyAppState extends State<MyApp> {
                 ],
                 supportedLocales: AppLocalizations.supportedLocales,
                 locale: _locale.locale,
-                navigatorObservers: [routeObserver],
+                navigatorObservers: [routeObserver, FocusReturn.instance],
                 themeMode: _theme.themeMode,
                 theme: _theme.light,
                 darkTheme: _theme.dark,
                 home: PrefName.hasCompletedOnboarding.value
                     ? const MainScreen()
+                    : isTvMode
+                    ? const DpadEnter(child: OnboardingScreen())
                     : const OnboardingScreen(),
+                onNavigationNotification: isTvMode
+                    ? TvBack.instance.onNavigation
+                    : null,
               ),
             );
           },

@@ -18,6 +18,7 @@ import '../../../Utils/Extensions/Responsive.dart';
 import '../../../Utils/Functions/NavigateToScreen.dart';
 import '../../../Widgets/Components/EmptyState.dart';
 import '../../../Widgets/Components/ScrollConfig.dart';
+import '../../../Widgets/Components/TvCanvas.dart';
 import '../../../Widgets/Shelf/PosterCard.dart';
 import '../../Feed/FeedNavigation.dart';
 import '../../Player/Engine/PlayRequest.dart';
@@ -83,128 +84,130 @@ class OfflineFeed extends StatelessWidget {
       child: CustomScrollView(
         slivers: [
           if (header != null) SliverToBoxAdapter(child: header),
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: EdgeInsets.all(Dimens.pagePad),
-              child: Row(
-                children: [
-                  Icon(Icons.cloud_off_rounded, color: scheme.primary),
-                  SizedBox(width: Dimens.gap),
-                  Expanded(
-                    child: Text(
-                      getString.offlineFeedTitle,
-                      style: context.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  TextButton.icon(
-                    onPressed: () =>
-                        navigateToPage(context, const DownloadsScreen()),
-                    icon: const Icon(Icons.download_rounded),
-                    label: Text(getString.downloadsTitle),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          if (list.isEmpty && local.isEmpty && titles.isEmpty)
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: EmptyState(
-                icon: Icons.download_done_rounded,
-                title: getString.downloadEmptyDone,
-                message: getString.offlineFeedEmpty,
-              ),
-            )
-          else
-            SliverPadding(
-              padding: EdgeInsets.symmetric(horizontal: Dimens.pagePad),
-              sliver: SliverGrid(
-                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                  maxCrossAxisExtent: 150,
-                  childAspectRatio: 0.55,
-                  crossAxisSpacing: 12,
-                  mainAxisSpacing: 12,
-                ),
-                delegate: SliverChildBuilderDelegate((context, i) {
-                  if (i >= list.length) {
-                    final group = local[i - list.length];
-                    return PosterCard(
-                      title: group.title,
-                      subtitle: '${group.files.length}',
-                      imageUrl: _groupCover(group),
-                      onTap: () => openPlayer(
-                        PlayRequest(
-                          items: [
-                            for (final (n, f) in group.files.indexed)
-                              localItem(f, n),
-                          ],
-                        ),
-                        context: context,
-                      ),
-                    );
-                  }
-                  final task = list[i];
-                  final media = Media.fromJson(
-                    Map<String, dynamic>.from(task.media),
-                  );
-                  return PosterCard(
-                    title: task.mediaTitle,
-                    subtitle: '${counts[task.mediaId]}',
-                    imageUrl: _cover(task),
-                    onTap: () => openDetail(context, service, media),
-                  );
-                }, childCount: list.length + local.length),
-              ),
-            ),
-          if (titles.isNotEmpty) ...[
+          ...[
             SliverToBoxAdapter(
               child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                  Dimens.pagePad,
-                  Dimens.gapLg,
-                  Dimens.pagePad,
-                  Dimens.gap,
-                ),
+                padding: EdgeInsets.all(Dimens.pagePad),
                 child: Row(
                   children: [
-                    Icon(Icons.folder_rounded, color: scheme.primary),
+                    Icon(Icons.cloud_off_rounded, color: scheme.primary),
                     SizedBox(width: Dimens.gap),
                     Expanded(
                       child: Text(
-                        getString.localSource,
+                        getString.offlineFeedTitle,
                         style: context.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
+                    TextButton.icon(
+                      onPressed: () =>
+                          navigateToPage(context, const DownloadsScreen()),
+                      icon: const Icon(Icons.download_rounded),
+                      label: Text(getString.downloadsTitle),
+                    ),
                   ],
                 ),
               ),
             ),
-            SliverPadding(
-              padding: EdgeInsets.symmetric(horizontal: Dimens.pagePad),
-              sliver: SliverGrid(
-                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                  maxCrossAxisExtent: 150,
-                  childAspectRatio: 0.55,
-                  crossAxisSpacing: 12,
-                  mainAxisSpacing: 12,
+            if (list.isEmpty && local.isEmpty && titles.isEmpty)
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: EmptyState(
+                  icon: Icons.download_done_rounded,
+                  title: getString.downloadEmptyDone,
+                  message: getString.offlineFeedEmpty,
                 ),
-                delegate: SliverChildBuilderDelegate((context, i) {
-                  final title = titles[i];
-                  return PosterCard(
-                    title: title.name,
-                    subtitle: '${title.units.length}',
-                    imageUrl: title.cover,
-                    onTap: () => openLocalTitle(context, title),
-                  );
-                }, childCount: titles.length),
+              )
+            else
+              SliverPadding(
+                padding: EdgeInsets.symmetric(horizontal: Dimens.pagePad),
+                sliver: SliverGrid(
+                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                    maxCrossAxisExtent: 150,
+                    childAspectRatio: 0.55,
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 12,
+                  ),
+                  delegate: SliverChildBuilderDelegate((context, i) {
+                    if (i >= list.length) {
+                      final group = local[i - list.length];
+                      return PosterCard(
+                        title: group.title,
+                        subtitle: '${group.files.length}',
+                        imageUrl: _groupCover(group),
+                        onTap: () => openPlayer(
+                          PlayRequest(
+                            items: [
+                              for (final (n, f) in group.files.indexed)
+                                localItem(f, n),
+                            ],
+                          ),
+                          context: context,
+                        ),
+                      );
+                    }
+                    final task = list[i];
+                    final media = Media.fromJson(
+                      Map<String, dynamic>.from(task.media),
+                    );
+                    return PosterCard(
+                      title: task.mediaTitle,
+                      subtitle: '${counts[task.mediaId]}',
+                      imageUrl: _cover(task),
+                      onTap: () => openDetail(context, service, media),
+                    );
+                  }, childCount: list.length + local.length),
+                ),
               ),
-            ),
-          ],
-          SliverToBoxAdapter(child: SizedBox(height: Dimens.gapXl * 3)),
+            if (titles.isNotEmpty) ...[
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    Dimens.pagePad,
+                    Dimens.gapLg,
+                    Dimens.pagePad,
+                    Dimens.gap,
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.folder_rounded, color: scheme.primary),
+                      SizedBox(width: Dimens.gap),
+                      Expanded(
+                        child: Text(
+                          getString.localSource,
+                          style: context.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              SliverPadding(
+                padding: EdgeInsets.symmetric(horizontal: Dimens.pagePad),
+                sliver: SliverGrid(
+                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                    maxCrossAxisExtent: 150,
+                    childAspectRatio: 0.55,
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 12,
+                  ),
+                  delegate: SliverChildBuilderDelegate((context, i) {
+                    final title = titles[i];
+                    return PosterCard(
+                      title: title.name,
+                      subtitle: '${title.units.length}',
+                      imageUrl: title.cover,
+                      onTap: () => openLocalTitle(context, title),
+                    );
+                  }, childCount: titles.length),
+                ),
+              ),
+            ],
+            SliverToBoxAdapter(child: SizedBox(height: Dimens.gapXl * 3)),
+          ].map(tvSliverSides),
         ],
       ),
     );

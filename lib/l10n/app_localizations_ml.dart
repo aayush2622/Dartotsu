@@ -8965,6 +8965,26 @@ class AppLocalizationsMl extends AppLocalizations {
       'ആപ്പിന് ചുറ്റും നീങ്ങി ഒരു ഗെയിം കൺട്രോളർ ഉപയോഗിച്ച് കളിക്കാരനെ നിയന്ത്രിക്കുക';
 
   @override
+  String get tvMode => 'TV mode';
+
+  @override
+  String tvModeDesc(String mode) {
+    return '$mode. Applies the next time the app starts';
+  }
+
+  @override
+  String get tvModeAutoOn => 'Automatic (on)';
+
+  @override
+  String get tvModeAutoOff => 'Automatic (off)';
+
+  @override
+  String get tvModeOn => 'On';
+
+  @override
+  String get tvModeOff => 'Off';
+
+  @override
   String get trayShow => 'ഡാർട്ടോത്സു കാണിക്കുക';
 
   @override

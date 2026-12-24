@@ -15,12 +15,14 @@ import '../../Api/Discord/PresenceScope.dart';
 import 'Engine/ColorPresets.dart';
 import 'Engine/PlayRequest.dart';
 import 'Engine/Pip.dart';
+import '../../Core/Device/TvMode.dart';
 import '../../Core/Shortcuts/KeyBindings.dart';
 import '../../Core/State/State.dart';
 import '../../Core/ThemeManager/LanguageSwitcher.dart';
 import '../../Utils/Animation/WidgetAnimations.dart';
 import '../../Utils/Extensions/ContextExtensions.dart';
 import '../../Utils/Functions/NavigateToScreen.dart';
+import '../../Utils/Functions/WidgetRect.dart';
 import '../../Utils/Nav/DpadNav.dart';
 import '../Settings/Categories/AddonSettings.dart';
 import '../Settings/SubSettingsScreen.dart';
@@ -108,12 +110,12 @@ class _PlayerPageState extends State<PlayerPage>
     final box = _videoKey.currentContext?.findRenderObject();
     if (box is! RenderBox || !box.attached || !box.hasSize) return null;
     final ratio = View.of(context).devicePixelRatio;
-    final origin = box.localToGlobal(Offset.zero);
-    return Rect.fromLTWH(
-      origin.dx * ratio,
-      origin.dy * ratio,
-      box.size.width * ratio,
-      box.size.height * ratio,
+    final rect = rectOnScreen(box);
+    return Rect.fromLTRB(
+      rect.left * ratio,
+      rect.top * ratio,
+      rect.right * ratio,
+      rect.bottom * ratio,
     );
   }
 
@@ -148,9 +150,14 @@ class _PlayerPageState extends State<PlayerPage>
     }
     if (state.pip.value && Platform.isAndroid) return _pip(context);
     final body = PopScope(
-      canPop: !fullscreen,
+      canPop: !isTvMode && !fullscreen,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && fullscreen) unawaited(state.exitFullscreen());
+        if (didPop) return;
+        if (isTvMode) {
+          if (!state.backStep()) popPage(context);
+        } else if (fullscreen) {
+          unawaited(state.exitFullscreen());
+        }
       },
       child: Scaffold(
         backgroundColor: fullscreen

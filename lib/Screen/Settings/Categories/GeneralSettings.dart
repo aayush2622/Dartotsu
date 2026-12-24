@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 import '../../../Core/Desktop/TrayController.dart';
+import '../../../Core/Device/TvMode.dart';
 import '../../../Core/Input/GamepadNav.dart';
 import '../../../Core/Preferences/PrefManager.dart';
 import '../../../Core/Security/AppLock.dart';
@@ -70,6 +71,7 @@ List<Setting> generalSettings(BuildContext context) => [
     isVisible: canOpenLinkSettings,
     onClick: openLinkSettings,
   ),
+  tvModeSetting(context),
   Setting.normal(
     name: getString.settingsShortcuts,
     description: getString.settingsShortcutsDesc,
@@ -107,6 +109,7 @@ List<Setting> generalSettings(BuildContext context) => [
     name: getString.appLock,
     description: getString.appLockDesc,
     icon: Icons.lock_outline_rounded,
+    isVisible: !deviceIsTv,
     isChecked: PrefName.appLockHash.rx.value.isNotEmpty,
     onSwitchChange: (on) =>
         on ? showPasscodeSetup(context) : showPasscodeRemove(context),
@@ -116,7 +119,9 @@ List<Setting> generalSettings(BuildContext context) => [
     description: getString.appLockBiometricDesc,
     icon: Icons.fingerprint_rounded,
     isVisible:
-        Biometric.available.value && PrefName.appLockHash.rx.value.isNotEmpty,
+        !deviceIsTv &&
+        Biometric.available.value &&
+        PrefName.appLockHash.rx.value.isNotEmpty,
     isChecked: PrefName.appLockBiometric.rx.value,
     onSwitchChange: (on) async {
       if (on &&
@@ -141,7 +146,7 @@ List<Setting> generalSettings(BuildContext context) => [
       _ => getString.appLockDelayAfter(v),
     },
     onPick: (v) => PrefName.appLockDelay.rx.value = v,
-    isVisible: PrefName.appLockHash.rx.value.isNotEmpty,
+    isVisible: !deviceIsTv && PrefName.appLockHash.rx.value.isNotEmpty,
   ),
   Setting.header(getString.generalSectionPrivacy),
   Setting.switchType(
@@ -200,3 +205,23 @@ List<Setting> generalSettings(BuildContext context) => [
     onClick: () => showBackupSheet(context),
   ),
 ];
+
+Setting tvModeSetting(BuildContext context) {
+  String label(TvModePref v) => switch (v) {
+    TvModePref.auto =>
+      deviceIsTv ? getString.tvModeAutoOn : getString.tvModeAutoOff,
+    TvModePref.on => getString.tvModeOn,
+    TvModePref.off => getString.tvModeOff,
+  };
+  final value = PrefName.tvMode.rx.value;
+  return choiceSetting<TvModePref>(
+    context,
+    name: getString.tvMode,
+    icon: Icons.tv_rounded,
+    value: value,
+    values: TvModePref.values,
+    label: label,
+    description: getString.tvModeDesc(label(value)),
+    onPick: (v) => PrefName.tvMode.rx.value = v,
+  );
+}

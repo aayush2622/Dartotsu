@@ -217,13 +217,16 @@ class LabeledSlider extends StatelessWidget {
               ),
           ],
         ),
-        Slider(
-          value: value.clamp(min, max),
-          min: min,
-          max: max,
-          divisions: divisions,
-          onChanged: onChanged,
-          onChangeEnd: onChangeEnd,
+        tvSliderKeys(
+          context,
+          Slider(
+            value: value.clamp(min, max),
+            min: min,
+            max: max,
+            divisions: divisions,
+            onChanged: onChanged,
+            onChangeEnd: onChangeEnd,
+          ),
         ),
       ],
     );
@@ -236,12 +239,17 @@ class AppChoiceChips<T> extends StatelessWidget {
   final ValueChanged<T> onChanged;
   final bool scrollable;
 
+  /// Starts with focus on the chosen chip, where a press changes nothing (the
+  /// first one if none is chosen).
+  final bool autofocus;
+
   const AppChoiceChips({
     super.key,
     required this.options,
     required this.value,
     required this.onChanged,
     this.scrollable = false,
+    this.autofocus = false,
   });
 
   Widget _chip(AppSegment<T> o) => ChoiceChip(
@@ -250,6 +258,10 @@ class AppChoiceChips<T> extends StatelessWidget {
     avatar: o.icon == null ? null : Icon(o.icon, size: 16),
     selected: value == o.value,
     showCheckmark: false,
+    autofocus:
+        autofocus &&
+        (value == o.value ||
+            o == options.first && options.every((e) => e.value != value)),
     onSelected: (_) => onChanged(o.value),
   );
 

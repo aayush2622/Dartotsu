@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import '../../Core/Device/TvMode.dart';
 import '../../Core/Services/Model/Media.dart';
 import '../../Core/ThemeManager/ThemeController.dart';
 import '../../Utils/Extensions/ContextExtensions.dart';
@@ -43,6 +44,7 @@ class _MediaCarouselState extends State<MediaCarousel> {
       if (!mounted ||
           !_controller.hasClients ||
           _items.length < 2 ||
+          _held ||
           DateTime.now().isBefore(_pausedUntil)) {
         return;
       }
@@ -58,11 +60,54 @@ class _MediaCarouselState extends State<MediaCarousel> {
   @override
   void dispose() {
     _timer?.cancel();
+    _tvFocus.dispose();
     _controller.dispose();
     super.dispose();
   }
 
   int? _focusPage;
+
+  /// In TV mode the whole carousel is one focus target, so the ring stays put
+  /// while Left and Right change the slide.
+  final _tvFocus = FocusNode();
+  int? _tvPage;
+
+  int get _shown =>
+      _tvPage ?? (_controller.hasClients ? _controller.page!.round() : _seed);
+
+  /// No advancing by itself while focused, or below a page opened from here.
+  bool get _held =>
+      isTvMode && identical(_tvFocus.enclosingScope?.focusedChild, _tvFocus);
+
+  bool _onDirection(TraversalDirection direction) {
+    final step = switch (direction) {
+      TraversalDirection.right => 1,
+      TraversalDirection.left => -1,
+      _ => 0,
+    };
+    if (step == 0 || _items.length < 2 || !_controller.hasClients) return false;
+    // Left on the first slide leaves, to the side rail.
+    if (step < 0 && _shown % _items.length == 0) return false;
+    final target = _tvPage = _shown + step;
+    unawaited(
+      _controller
+          .animateToPage(
+            target,
+            duration: animDuration(420),
+            curve: Curves.fastOutSlowIn,
+          )
+          .whenComplete(() {
+            if (_tvPage == target) _tvPage = null;
+          }),
+    );
+    return true;
+  }
+
+  void _open(BuildContext context, int index, String tag) =>
+      widget.data.onMediaTap?.call(context, index, _items[index], tag);
+
+  String _tag(int index) =>
+      'spotlight:${widget.data.heroPrefix}:$index:${_items[index].id}';
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent ||
@@ -92,7 +137,7 @@ class _MediaCarouselState extends State<MediaCarousel> {
   }
 
   double get _height =>
-      responsive(mobile: 400.0, tablet: 340.0, desktop: 340.0);
+      responsive(mobile: 400.0, tablet: 340.0, desktop: 340.0, tv: 290.0);
 
   @override
   Widget build(BuildContext context) {
@@ -112,11 +157,7 @@ class _MediaCarouselState extends State<MediaCarousel> {
     }
     if (items.isEmpty) return const SizedBox.shrink();
 
-    return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: Dimens.pagePad,
-        vertical: Dimens.gapSm,
-      ),
+    return _frame(
       child: ClipRRect(
         borderRadius: BorderRadius.circular(Dimens.radius),
         clipBehavior: Clip.antiAliasWithSaveLayer,
@@ -149,14 +190,8 @@ class _MediaCarouselState extends State<MediaCarousel> {
                           final index = page % items.length;
                           return _Slide(
                             media: items[index],
-                            tag:
-                                'spotlight:${widget.data.heroPrefix}:$index:${items[index].id}',
-                            onTap: (tag) => widget.data.onMediaTap?.call(
-                              context,
-                              index,
-                              items[index],
-                              tag,
-                            ),
+                            tag: _tag(index),
+                            onTap: (tag) => _open(context, index, tag),
                             autofocus: _focusPage == page,
                           );
                         },
@@ -197,6 +232,32 @@ class _MediaCarouselState extends State<MediaCarousel> {
       ),
     );
   }
+
+  Widget _frame({required Widget child}) => Padding(
+    padding: EdgeInsets.symmetric(
+      horizontal: Dimens.pagePad,
+      vertical: Dimens.gapSm,
+    ),
+    child: !isTvMode
+        ? child
+        : DpadFocusable(
+            focusNode: _tvFocus,
+            onDirection: _onDirection,
+            onSelect: () {
+              final index = _shown % _items.length;
+              _open(context, index, _tag(index));
+            },
+            tapToSelect: false,
+            builder: (_, _, child) => DecoratedBox(
+              // The focus ring follows these corners.
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(Dimens.radius),
+              ),
+              child: child,
+            ),
+            child: child,
+          ),
+  );
 }
 
 class _Slide extends StatelessWidget {
@@ -231,12 +292,20 @@ class _Slide extends StatelessWidget {
     final status = media.status?.replaceAll('_', ' ');
     final glass = find<ThemeController>().useGlassMode.value;
     final fg = glass ? Colors.white : scheme.onSurface;
-    final coverH = responsive(mobile: 160.0, tablet: 190.0, desktop: 190.0);
+    final coverH = responsive(
+      mobile: 160.0,
+      tablet: 190.0,
+      desktop: 190.0,
+      tv: 160.0,
+    );
 
     return DpadTap(
       ripple: false,
       autofocus: autofocus,
-      borderRadius: BorderRadius.zero,
+      // The TV focus ring follows these corners: match the slide's clip.
+      borderRadius: isTvMode
+          ? BorderRadius.circular(Dimens.radius)
+          : BorderRadius.zero,
       onTap: () => onTap(tag),
       child: Stack(
         fit: StackFit.expand,
@@ -406,7 +475,12 @@ class _SlideSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.colorScheme;
-    final coverH = responsive(mobile: 160.0, tablet: 190.0, desktop: 190.0);
+    final coverH = responsive(
+      mobile: 160.0,
+      tablet: 190.0,
+      desktop: 190.0,
+      tv: 160.0,
+    );
     final bone = scheme.onSurface.withValues(alpha: 0.12);
 
     Widget block(double? width, double height, {double radius = 6}) =>

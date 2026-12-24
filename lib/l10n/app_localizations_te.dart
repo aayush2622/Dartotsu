@@ -8919,6 +8919,26 @@ class AppLocalizationsTe extends AppLocalizations {
       'యాప్ చుట్టూ తిరగండి మరియు గేమ్ కంట్రోలర్‌తో ప్లేయర్‌ని నియంత్రించండి';
 
   @override
+  String get tvMode => 'TV mode';
+
+  @override
+  String tvModeDesc(String mode) {
+    return '$mode. Applies the next time the app starts';
+  }
+
+  @override
+  String get tvModeAutoOn => 'Automatic (on)';
+
+  @override
+  String get tvModeAutoOff => 'Automatic (off)';
+
+  @override
+  String get tvModeOn => 'On';
+
+  @override
+  String get tvModeOff => 'Off';
+
+  @override
   String get trayShow => 'డార్టోట్సును చూపించు';
 
   @override

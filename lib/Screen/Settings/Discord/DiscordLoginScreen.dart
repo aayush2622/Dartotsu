@@ -7,6 +7,7 @@ import '../../../Core/State/State.dart';
 import '../../../Core/ThemeManager/LanguageSwitcher.dart';
 import '../../../Utils/Extensions/ContextExtensions.dart';
 import '../../../Widgets/Components/ScreenState.dart';
+import '../../../Widgets/Components/TvCanvas.dart';
 import 'DiscordLoginState.dart';
 
 class DiscordLoginScreen extends StatefulWidget {
@@ -22,7 +23,9 @@ class _DiscordLoginScreenState extends State<DiscordLoginScreen>
   DiscordLoginState buildState() => DiscordLoginState();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => TvOverscanPadding(builder: _build);
+
+  Widget _build(BuildContext context) {
     final scheme = context.colorScheme;
     return Scaffold(
       backgroundColor: scheme.surface,

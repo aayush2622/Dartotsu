@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../Core/Device/TvMode.dart';
 import '../../Core/Services/Model/Date.dart';
 import '../../Core/Services/ScoreFormat.dart';
 import '../../Core/Services/Screens/ListEditorDraft.dart';
@@ -48,6 +49,7 @@ class ListStatusField extends StatelessWidget {
           ],
           value: draft.status.value,
           onChanged: (v) => draft.status.value = v,
+          autofocus: isTvMode,
         ),
       ),
     ),

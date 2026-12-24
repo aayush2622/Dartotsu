@@ -8845,6 +8845,26 @@ class AppLocalizationsNe extends AppLocalizations {
       'एपको वरिपरि सार्नुहोस् र खेल नियन्त्रकको साथ प्लेयरलाई नियन्त्रण गर्नुहोस्';
 
   @override
+  String get tvMode => 'TV mode';
+
+  @override
+  String tvModeDesc(String mode) {
+    return '$mode. Applies the next time the app starts';
+  }
+
+  @override
+  String get tvModeAutoOn => 'Automatic (on)';
+
+  @override
+  String get tvModeAutoOff => 'Automatic (off)';
+
+  @override
+  String get tvModeOn => 'On';
+
+  @override
+  String get tvModeOff => 'Off';
+
+  @override
   String get trayShow => 'Dartotsu देखाउनुहोस्';
 
   @override

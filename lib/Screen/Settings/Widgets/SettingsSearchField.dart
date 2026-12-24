@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../Core/Device/TvMode.dart';
 import '../../../Core/ThemeManager/LanguageSwitcher.dart';
 import '../../../Utils/Extensions/ContextExtensions.dart';
 import '../../../Widgets/Components/ThemedContainer.dart';
@@ -40,6 +41,10 @@ class _SettingsSearchFieldState extends State<SettingsSearchField> {
           controller: _controller,
           onChanged: (v) => widget.query.value = v.trim(),
           textInputAction: TextInputAction.search,
+          // Coming up to it with a remote scrolls it clear of the pinned bar.
+          scrollPadding: isTvMode
+              ? const EdgeInsets.fromLTRB(20, 200, 20, 20)
+              : const EdgeInsets.all(20),
           style: context.textTheme.bodyLarge,
           decoration: InputDecoration(
             hintText: widget.hint ?? getString.searchSettings,

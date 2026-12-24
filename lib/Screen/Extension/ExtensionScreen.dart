@@ -2,6 +2,7 @@ import 'package:dartotsu_extension_bridge/Extensions/DownloadablePlugin.dart';
 import 'package:dartotsu_extension_bridge/dartotsu_extension_bridge.dart';
 import 'package:flutter/material.dart';
 
+import '../../Core/Device/TvMode.dart';
 import '../../Core/ThemeManager/LanguageSwitcher.dart';
 import '../../Utils/Extensions/ContextExtensions.dart';
 import '../../Utils/Functions/NavigateToScreen.dart';
@@ -55,6 +56,7 @@ class ExtensionScreenState extends BaseScreen<ExtensionScreen>
           onEdge: state.onAppBarEdge,
           child: AppScreenBar(
             title: getString.extension(2),
+            ownRow: !isTvMode,
             actions: [
               Row(children: [..._buildActions(), const SizedBox(width: 8)]),
             ],

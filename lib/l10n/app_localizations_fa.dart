@@ -8857,6 +8857,26 @@ class AppLocalizationsFa extends AppLocalizations {
       'در اطراف برنامه حرکت کنید و بازیکن را با یک کنترلر بازی کنترل کنید';
 
   @override
+  String get tvMode => 'TV mode';
+
+  @override
+  String tvModeDesc(String mode) {
+    return '$mode. Applies the next time the app starts';
+  }
+
+  @override
+  String get tvModeAutoOn => 'Automatic (on)';
+
+  @override
+  String get tvModeAutoOff => 'Automatic (off)';
+
+  @override
+  String get tvModeOn => 'On';
+
+  @override
+  String get tvModeOff => 'Off';
+
+  @override
   String get trayShow => 'نمایش دارتوتسو';
 
   @override

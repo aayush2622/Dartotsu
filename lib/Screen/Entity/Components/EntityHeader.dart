@@ -1,4 +1,5 @@
 import '../../../Widgets/Components/ScrollConfig.dart';
+import '../../../Widgets/Components/TvCanvas.dart';
 
 import 'dart:ui';
 
@@ -64,6 +65,7 @@ class EntityHeaderDelegate extends SliverPersistentHeaderDelegate {
     final t = (shrinkOffset / range).clamp(0.0, 1.0);
     final scheme = context.colorScheme;
     final width = MediaQuery.sizeOf(context).width;
+    final sides = tvSideInsets(context);
     final slideP = (t * 1.6).clamp(0.0, 1.0);
     final labelP = ((t - 0.5) * 2).clamp(0.0, 1.0);
 
@@ -97,7 +99,8 @@ class EntityHeaderDelegate extends SliverPersistentHeaderDelegate {
                 child: Transform.translate(
                   offset: Offset(-width * slideP, 0),
                   child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: Dimens.pagePad),
+                    padding: EdgeInsets.symmetric(horizontal: Dimens.pagePad)
+                        .add(sides),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -119,8 +122,8 @@ class EntityHeaderDelegate extends SliverPersistentHeaderDelegate {
               ),
             ),
             PositionedDirectional(
-              start: 56,
-              end: 56,
+              start: 56 + sides.start,
+              end: 56 + sides.end,
               top: top,
               height: _toolbarHeight,
               child: IgnorePointer(
@@ -145,8 +148,8 @@ class EntityHeaderDelegate extends SliverPersistentHeaderDelegate {
             ),
             PositionedDirectional(
               top: top,
-              start: 6,
-              end: 6,
+              start: 6 + sides.start,
+              end: 6 + sides.end,
               height: _toolbarHeight,
               child: Row(
                 children: [

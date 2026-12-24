@@ -1,7 +1,9 @@
+import '../../Utils/Nav/DpadLayers.dart';
 import '../../Utils/Nav/DpadNav.dart';
 
 import 'package:flutter/material.dart';
 
+import '../Core/Device/TvMode.dart';
 import '../Core/Services/MediaServiceController.dart';
 import '../Core/Services/ServiceSwitcher.dart';
 import '../Utils/Animation/WidgetAnimations.dart';
@@ -237,6 +239,7 @@ class _FloatingBottomNavBarState extends State<FloatingBottomNavBar> {
 
     return DpadFocusable(
       onSelect: () => widget.onTabSelected(item.index),
+      debugLabel: isTvMode && selected ? shellSelectedLabel : null,
       builder: _pillFocus(68),
       child: SizedBox(
         width: 64,
@@ -319,10 +322,49 @@ class FloatingNavLayout extends StatelessWidget {
             nav,
           ],
         )
-      : Row(
-          children: [
-            SizedBox(width: 100, child: nav),
-            Expanded(child: content),
-          ],
-        );
+      : NavRailRow(nav: nav, content: content);
+}
+
+/// The side rail, if there is one, with the page beside it. In TV mode the
+/// rail stands clear of the start and top overscan margins, and the page only
+/// sees the others.
+class NavRailRow extends StatelessWidget {
+  final Widget? nav;
+  final Widget content;
+
+  const NavRailRow({super.key, this.nav, required this.content});
+
+  @override
+  Widget build(BuildContext context) {
+    final nav = this.nav;
+    if (!isTvMode || nav == null) {
+      return Row(
+        children: [
+          if (nav != null) SizedBox(width: 100, child: nav),
+          Expanded(child: content),
+        ],
+      );
+    }
+    final safe = MediaQuery.paddingOf(context);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    return Row(
+      children: [
+        Padding(
+          padding: EdgeInsetsDirectional.only(
+            start: tvRailInset(rtl ? safe.right : safe.left),
+            top: tvRailInset(safe.top),
+          ),
+          child: SizedBox(width: 100, child: nav),
+        ),
+        Expanded(
+          child: MediaQuery.removePadding(
+            context: context,
+            removeLeft: !rtl,
+            removeRight: rtl,
+            child: content,
+          ),
+        ),
+      ],
+    );
+  }
 }

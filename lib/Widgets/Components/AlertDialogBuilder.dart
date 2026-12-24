@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -7,6 +8,7 @@ import '../../Utils/Animation/WidgetAnimations.dart';
 import '../../Utils/Extensions/ContextExtensions.dart';
 import '../../Utils/Functions/NavigateToScreen.dart';
 import 'ThemedContainer.dart';
+import 'TvCanvas.dart';
 
 class AlertDialogBuilder {
   final BuildContext context;
@@ -174,7 +176,10 @@ class AlertDialogBuilder {
         });
         return Dialog(
           backgroundColor: Colors.transparent,
-          insetPadding: const EdgeInsets.all(24),
+          insetPadding: EdgeInsets.symmetric(
+            horizontal: math.max(24, tvOverscan.left),
+            vertical: math.max(24, tvOverscan.top),
+          ),
           child: ConstrainedBox(
             constraints: BoxConstraints(
               maxWidth: MediaQuery.sizeOf(context).width * 0.8,

@@ -6,6 +6,7 @@ import '../../Utils/Nav/DpadNav.dart';
 import 'package:flutter/material.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import '../../Core/Device/TvMode.dart';
 import '../../Core/ThemeManager/CardStyleController.dart';
 import '../../Model/CardStyle.dart';
 import '../../Utils/Animation/WidgetAnimations.dart';
@@ -75,7 +76,10 @@ class _CardShelfState extends State<CardShelf> {
 
   double get _gap => Dimens.cardGap;
 
-  static const _pop = 4.0;
+  /// Room above and below the cards. TV mode leaves enough for the whole
+  /// focused card, which grows from its centre.
+  double get _pop =>
+      isTvMode ? (_railH * (kCardFocusScale - 1) / 2).ceilToDouble() : 4.0;
 
   @override
   void initState() {
@@ -207,7 +211,7 @@ class _CardShelfState extends State<CardShelf> {
                           padding: _horizontalPadding(
                             index,
                             list.length,
-                          ).add(const EdgeInsets.only(top: _pop)),
+                          ).add(EdgeInsets.only(top: _pop)),
                           child: _cardFor(index, item),
                         ),
                       ),

@@ -8939,6 +8939,26 @@ class AppLocalizationsSo extends AppLocalizations {
       'Ku wareeg abka oo ku maamul ciyaartoyga leh koontaroolaha ciyaarta';
 
   @override
+  String get tvMode => 'TV mode';
+
+  @override
+  String tvModeDesc(String mode) {
+    return '$mode. Applies the next time the app starts';
+  }
+
+  @override
+  String get tvModeAutoOn => 'Automatic (on)';
+
+  @override
+  String get tvModeAutoOff => 'Automatic (off)';
+
+  @override
+  String get tvModeOn => 'On';
+
+  @override
+  String get tvModeOff => 'Off';
+
+  @override
   String get trayShow => 'Muuji Dartotsu';
 
   @override

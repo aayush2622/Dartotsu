@@ -6,7 +6,10 @@ import '../../Widgets/Components/ScreenState.dart';
 import 'LoginState.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  /// The setup step Back returns to on a TV; null outside the setup.
+  final int? setupPage;
+
+  const LoginScreen({super.key, this.setupPage});
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -18,5 +21,15 @@ class _LoginScreenState extends BaseScreen<LoginScreen>
   LoginState buildState() => LoginState();
 
   @override
-  Widget buildContent(BuildContext context) => LoginView(onDone: state.enter);
+  Widget buildContent(BuildContext context) {
+    final view = LoginView(onDone: state.enter);
+    final setupPage = widget.setupPage;
+    if (setupPage == null) return view;
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) =>
+          didPop ? null : state.backToSetup(setupPage),
+      child: view,
+    );
+  }
 }

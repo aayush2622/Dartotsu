@@ -5,6 +5,7 @@ import '../../../Core/State/State.dart';
 import '../../../Core/ThemeManager/LanguageSwitcher.dart';
 import '../../../Utils/Animation/WidgetAnimations.dart';
 import '../../../Utils/Extensions/ContextExtensions.dart';
+import '../../../Utils/Functions/WidgetRect.dart';
 import '../../../Widgets/Components/Clickable.dart';
 import 'BarLayout.dart';
 import 'LayoutEditorState.dart';
@@ -135,9 +136,7 @@ class LayoutSlot extends StatelessWidget {
   Offset _anchor(String id) {
     final render = state.keyOf(id).currentContext?.findRenderObject();
     if (render is! RenderBox || !render.attached) return Offset.zero;
-    return render.localToGlobal(
-      Offset(render.size.width / 2, render.size.height),
-    );
+    return rectInApp(render).bottomCenter;
   }
 
   int _indexAt(Offset p, List<String> ids) {
@@ -146,7 +145,7 @@ class LayoutSlot extends StatelessWidget {
       final ctx = state.keyOf(ids[i]).currentContext;
       final render = ctx?.findRenderObject();
       if (render is! RenderBox || !render.attached) continue;
-      final r = render.localToGlobal(Offset.zero) & render.size;
+      final r = rectOnScreen(render);
       final before =
           p.dy < r.top ||
           (p.dy <= r.bottom &&

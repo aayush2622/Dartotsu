@@ -4,6 +4,7 @@ import '../Downloads/Components/OfflineFeed.dart';
 import 'package:flutter/material.dart';
 
 import '../../Core/Services/MediaService.dart';
+import '../../Widgets/Components/TvCanvas.dart';
 import '../Feed/FeedNavigation.dart';
 import '../Feed/ScreenWidgetList.dart';
 import '../Social/Stories/StoriesRow.dart';
@@ -37,25 +38,32 @@ class HomeFeed extends StatelessWidget {
       header: Column(
         children: [
           const HomeHeader(),
-          if (!signedIn && service.auth != null) LoginPrompt(service: service),
-          Watch(
-            () =>
-                signedIn &&
-                    (service.socialView?.hasStories ?? false) &&
-                    (view.storiesPref?.rx.value ?? true)
-                ? StoriesRow(
-                    key: ValueKey('stories-${service.id}'),
-                    service: service,
-                  )
-                : const SizedBox.shrink(),
-          ),
-          Watch(
-            () => watchResumeShelfPref.rx.value
-                ? ResumeShelf(
-                    key: ValueKey('resume-${service.id}'),
-                    service: service,
-                  )
-                : const SizedBox.shrink(),
+          TvSides(
+            child: Column(
+              children: [
+                if (!signedIn && service.auth != null)
+                  LoginPrompt(service: service),
+                Watch(
+                  () =>
+                      signedIn &&
+                          (service.socialView?.hasStories ?? false) &&
+                          (view.storiesPref?.rx.value ?? true)
+                      ? StoriesRow(
+                          key: ValueKey('stories-${service.id}'),
+                          service: service,
+                        )
+                      : const SizedBox.shrink(),
+                ),
+                Watch(
+                  () => watchResumeShelfPref.rx.value
+                      ? ResumeShelf(
+                          key: ValueKey('resume-${service.id}'),
+                          service: service,
+                        )
+                      : const SizedBox.shrink(),
+                ),
+              ],
+            ),
           ),
         ],
       ),

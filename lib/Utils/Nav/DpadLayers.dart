@@ -1,7 +1,11 @@
 import '../Animation/WidgetAnimations.dart';
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
+import '../../Core/Device/TvMode.dart';
+import 'TvBack.dart';
 import 'KeyboardMode.dart';
 import '../Functions/NavigateToScreen.dart';
 import 'DpadNav.dart';
@@ -17,7 +21,29 @@ bool _inRegion(GlobalKey<DpadRegionState> key, FocusNode? node) {
   return nodes != null && node != null && nodes.contains(node);
 }
 
+bool isOnShell(FocusNode? node) => _inRegion(_activeShellKey, node);
+
+/// Marks the side rail's item of the open tab.
+const shellSelectedLabel = 'shellSelected';
+
+/// Focuses the open tab's item on the side rail.
+bool focusShell() {
+  final nodes = _activeShellKey.currentState?.focusNodes.toList() ?? const [];
+  final target =
+      nodes.where((n) {
+        final item = n.context?.findAncestorWidgetOfExactType<DpadFocusable>();
+        return item?.debugLabel == shellSelectedLabel;
+      }).firstOrNull ??
+      nodes.firstOrNull;
+  target?.requestFocus();
+  return target != null;
+}
+
 bool layerBack() {
+  if (isTvMode) {
+    unawaited(TvBack.instance.press());
+    return true;
+  }
   if (guardedBack()) return true;
   final shellKey = _activeShellKey;
   final shell = shellKey.currentState;
@@ -127,18 +153,24 @@ class _DpadEnterState extends State<DpadEnter> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _enter());
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _enter(waitForText: isTvMode),
+    );
     Future<void>.delayed(const Duration(milliseconds: 700), _enter);
   }
 
-  void _enter() {
+  /// A text field or chip that asked for autofocus takes focus itself a frame
+  /// later (Search, the list editor); [waitForText] leaves it to do so instead
+  /// of focusing whatever comes first (the back arrow).
+  void _enter({bool waitForText = false}) {
     if (!mounted) return;
     final scope = FocusScope.of(context);
     final focused = scope.focusedChild;
     if (focused != null && focused.hasPrimaryFocus) return;
     final candidates = scope.traversalDescendants;
     if (candidates.isEmpty) return;
-    if (usingKeyboard) {
+    if (waitForText && candidates.any(_autofocuses)) return;
+    if (usingKeyboard && !isTvMode) {
       scope.nextFocus();
       return;
     }
@@ -152,6 +184,19 @@ class _DpadEnterState extends State<DpadEnter> {
       node.requestFocus();
       return;
     }
+    // Only text fields: on a TV something must still be focused.
+    if (isTvMode) scope.nextFocus();
+  }
+
+  bool _autofocuses(FocusNode node) {
+    final ctx = node.context;
+    if (ctx == null) return false;
+    final chip = ctx.findAncestorWidgetOfExactType<ChoiceChip>();
+    if (chip?.autofocus ?? false) return true;
+    final field = ctx.widget is EditableText
+        ? ctx.widget as EditableText
+        : ctx.findAncestorWidgetOfExactType<EditableText>();
+    return field?.autofocus ?? false;
   }
 
   @override

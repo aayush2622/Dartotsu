@@ -2,8 +2,8 @@ import 'dart:io';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-import 'package:permission_handler/permission_handler.dart';
 
+import '../../Core/Device/TvMode.dart';
 import '../../Core/State/State.dart';
 import '../../Core/ThemeManager/AppTheme.dart';
 import '../../Core/ThemeManager/GlassBackgroundSource.dart';
@@ -20,10 +20,14 @@ import '../../Widgets/Components/CachedNetworkImage.dart';
 import '../../Widgets/Components/ScreenState.dart';
 import '../../Widgets/Components/ScrollConfig.dart';
 import '../../Widgets/Components/SectionCard.dart';
+import '../../Widgets/Components/TvCanvas.dart';
 import 'OnboardingState.dart';
 
 class OnboardingScreen extends StatefulWidget {
-  const OnboardingScreen({super.key});
+  /// The step it opens on, when Back returns to it from the sign-in page.
+  final int initialPage;
+
+  const OnboardingScreen({super.key, this.initialPage = 0});
 
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -32,14 +36,22 @@ class OnboardingScreen extends StatefulWidget {
 class _OnboardingScreenState extends State<OnboardingScreen>
     with ScreenStateHost<OnboardingScreen, OnboardingState> {
   @override
-  OnboardingState buildState() => OnboardingState();
+  OnboardingState buildState() => OnboardingState(widget.initialPage);
 
   ThemeController get _theme => state.theme;
 
   ThemeData get theme => Theme.of(context);
 
   @override
-  Widget build(BuildContext context) => Watch(() => _build(context));
+  Widget build(BuildContext context) => Watch(
+    () => isTvMode
+        ? PopScope(
+            canPop: state.isFirst,
+            onPopInvokedWithResult: (didPop, _) => didPop ? null : state.back(),
+            child: _build(context),
+          )
+        : _build(context),
+  );
 
   Widget _build(BuildContext context) {
     final scheme = theme.colorScheme;
@@ -64,6 +76,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           ),
           _background,
           SafeArea(
+            minimum: tvOverscan,
             child: Column(
               children: [
                 _topBar(page),
@@ -134,9 +147,12 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                   alignment: AlignmentDirectional.centerStart,
                   child: IgnorePointer(
                     ignoring: state.isFirst,
-                    child: TextButton(
-                      onPressed: state.back,
-                      child: Text(getString.onboardingBack),
+                    child: _hideFromFocus(
+                      state.isFirst,
+                      TextButton(
+                        onPressed: state.back,
+                        child: Text(getString.onboardingBack),
+                      ),
                     ),
                   ),
                 ),
@@ -209,6 +225,10 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       ),
     );
   }
+
+  /// In TV mode, keeps focus off a [child] that is not shown.
+  Widget _hideFromFocus(bool hidden, Widget child) =>
+      isTvMode ? ExcludeFocus(excluding: hidden, child: child) : child;
 
   Widget _frame({
     required bool active,
@@ -348,7 +368,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
 
   Widget _featureRow(IconData icon, String title, String desc) {
     final scheme = theme.colorScheme;
-    return SectionCard(
+    final row = SectionCard(
       child: Row(
         children: [
           Container(
@@ -379,6 +399,8 @@ class _OnboardingScreenState extends State<OnboardingScreen>
         ],
       ),
     );
+    // Focus is how a remote scrolls down to the last row.
+    return isTvMode ? DpadFocusable(child: row) : row;
   }
 
   Widget _look(bool active) {
@@ -444,7 +466,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           () => SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: Text(getString.glassMode),
-            value: _theme.useGlassMode.value,
+            value: _theme.glassSetting.value,
             onChanged: _theme.setGlassEffect,
           ),
         ),
@@ -512,39 +534,13 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   }
 
   Widget _permissions(bool active) {
-    final items = [
-      (
-        Permission.notification,
-        Icons.notifications_active_rounded,
-        getString.permNotifications,
-        getString.permNotificationsDesc,
-      ),
-      (
-        Permission.manageExternalStorage,
-        Icons.folder_rounded,
-        getString.permStorage,
-        getString.permStorageDesc,
-      ),
-      (
-        Permission.requestInstallPackages,
-        Icons.system_update_rounded,
-        getString.permInstall,
-        getString.permInstallDesc,
-      ),
-      (
-        Permission.ignoreBatteryOptimizations,
-        Icons.battery_charging_full_rounded,
-        getString.permBattery,
-        getString.permBatteryDesc,
-      ),
-    ];
     return _frame(
       active: active,
       icon: Icons.verified_user_rounded,
       title: getString.onboardingPermsTitle,
       body: getString.onboardingPermsBody,
       children: [
-        for (final (permission, icon, name, desc) in items)
+        for (final (permission, icon, name, desc) in state.permissionItems)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: SectionCard(

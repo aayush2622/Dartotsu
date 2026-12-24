@@ -2,11 +2,13 @@ import 'package:dartotsu_extension_bridge/dartotsu_extension_bridge.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../Api/Services/Extension/Services.dart';
+import '../../Core/Device/TvMode.dart';
 import '../../Core/Downloads/DownloadEngine.dart';
 import '../../Core/Services/MediaService.dart';
 import '../../Core/State/State.dart';
 import '../../Core/ThemeManager/LanguageSwitcher.dart';
 import '../../Utils/Functions/SnackBar.dart';
+import '../../Utils/Nav/TvBack.dart';
 import '../Detail/Watch/Data/EpisodeUnits.dart';
 import '../Detail/Watch/Data/Media/ResumeStore.dart';
 import '../Detail/Watch/Data/UnitLoader.dart';
@@ -55,6 +57,7 @@ Future<void> openResume(
   final episode = DEpisode.fromJson(Map<String, dynamic>.from(raw));
   final src = source;
   openDetail(context, service, media, instant: true);
+  final detail = topRoute(context);
   if (entry.isWatch) {
     await openPlayer(
       PlayRequest(
@@ -118,4 +121,14 @@ Future<void> openResume(
     );
   }
   ResumeStore.endSession(service, media);
+  if (context.mounted) _passOver(context, detail);
+}
+
+/// On a TV, Back from the player or reader returns to the Resume card: the
+/// detail page below was never opened by the user, only loaded to keep the
+/// progress current. Elsewhere that page is where Back lands.
+void _passOver(BuildContext context, Route<dynamic>? detail) {
+  if (isTvMode && detail != null && detail.isCurrent) {
+    Navigator.of(context).removeRoute(detail);
+  }
 }

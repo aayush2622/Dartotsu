@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../Core/Preferences/PrefManager.dart';
+import '../../Core/Security/AppLock.dart';
 import '../../Core/Services/MediaServiceController.dart';
 import '../../Core/Shortcuts/KeyBindings.dart';
 import '../../Core/State/State.dart';
@@ -39,7 +40,7 @@ bool _typingSafe(KeyChord chord) =>
 
 bool appShortcuts(KeyEvent event) {
   usingKeyboard = true;
-  if (event is! KeyDownEvent) return false;
+  if (event is! KeyDownEvent || tvLocked) return false;
 
   final chord = KeyChord.of(event);
   if (chord.isModifier) return false;
@@ -65,7 +66,7 @@ bool _run(String id) {
     case 'appFullscreen':
       toggleDesktopFullscreen();
     case 'appGlass':
-      final v = !theme.useGlassMode.value;
+      final v = !theme.glassSetting.value;
       theme.setGlassEffect(v);
       snackString(
         v ? getString.glassEffectEnabled : getString.glassEffectDisabled,

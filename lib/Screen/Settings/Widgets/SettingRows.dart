@@ -15,10 +15,11 @@ Setting choiceSetting<T>(
   required List<T> values,
   required String Function(T) label,
   required ValueChanged<T> onPick,
+  String? description,
   bool isVisible = true,
 }) => Setting.normal(
   name: name,
-  description: label(value),
+  description: description ?? label(value),
   icon: icon,
   isVisible: isVisible,
   isActivity: true,

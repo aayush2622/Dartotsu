@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../Core/Preferences/PrefManager.dart';
+import '../../Core/State/State.dart';
+import '../../Core/ThemeManager/ThemeController.dart';
 
 double get kAnimationSpeed => PrefName.animationSpeed.value;
 
@@ -350,7 +352,7 @@ extension WidgetAnimations on Widget {
       translation: Offset(0.08 * (1 - t), 0),
       child: RepaintBoundary(child: this),
     );
-    return PrefName.useGlassMode.value
+    return find<ThemeController>().useGlassMode.value
         ? slid
         : Opacity(opacity: t, child: slid);
   }

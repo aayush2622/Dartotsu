@@ -15818,6 +15818,42 @@ abstract class AppLocalizations {
   /// **'Move around the app and control the player with a game controller'**
   String get gamepadNavDesc;
 
+  /// No description provided for @tvMode.
+  ///
+  /// In en, this message translates to:
+  /// **'TV mode'**
+  String get tvMode;
+
+  /// No description provided for @tvModeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'{mode}. Applies the next time the app starts'**
+  String tvModeDesc(String mode);
+
+  /// No description provided for @tvModeAutoOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic (on)'**
+  String get tvModeAutoOn;
+
+  /// No description provided for @tvModeAutoOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic (off)'**
+  String get tvModeAutoOff;
+
+  /// No description provided for @tvModeOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get tvModeOn;
+
+  /// No description provided for @tvModeOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get tvModeOff;
+
   /// No description provided for @trayShow.
   ///
   /// In en, this message translates to:

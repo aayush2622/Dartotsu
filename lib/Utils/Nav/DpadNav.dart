@@ -6,6 +6,7 @@ export 'package:dpad/dpad.dart' hide DpadFocusable;
 
 import 'package:flutter/material.dart';
 
+import '../../Core/Device/TvMode.dart';
 import '../Extensions/ClickCursor.dart';
 
 import '../Extensions/ContextExtensions.dart';
@@ -56,6 +57,13 @@ class DpadFocusable extends StatefulWidget {
   @override
   State<DpadFocusable> createState() => _DpadFocusableState();
 }
+
+/// The remote's Menu key: what holding Select does on the focused item.
+void longSelectFocused() => FocusManager.instance.primaryFocus?.context
+    ?.findAncestorStateOfType<_DpadFocusableState>()
+    ?.widget
+    .onLongSelect
+    ?.call();
 
 class _DpadFocusableState extends State<DpadFocusable> {
   FocusNode? _own;
@@ -116,6 +124,15 @@ class _DpadFocusableState extends State<DpadFocusable> {
     );
   }
 }
+
+/// In TV mode, lets Up and Down leave a [slider] instead of changing it.
+Widget tvSliderKeys(BuildContext context, Widget slider) => isTvMode
+    ? MediaQuery(
+        data: MediaQuery.of(context)
+            .copyWith(navigationMode: NavigationMode.directional),
+        child: slider,
+      )
+    : slider;
 
 bool kFocused(bool rawFocused) => rawFocused && usingKeyboard;
 

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 
+import '../../../Core/Device/TvMode.dart';
 import '../../../Logger.dart';
 
 class VolumeKeys {
@@ -10,7 +11,8 @@ class VolumeKeys {
   static const _channel = MethodChannel('dartotsu/volumekeys');
   static void Function(int direction)? _handler;
 
-  static bool get supported => Platform.isAndroid;
+  /// Not on a TV: there the keys belong to the TV's own volume.
+  static bool get supported => Platform.isAndroid && !isTvMode;
 
   static Future<void> enable(void Function(int direction) onKey) async {
     if (!supported) return;

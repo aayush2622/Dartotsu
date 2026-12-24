@@ -1,3 +1,5 @@
+import '../../Core/Device/TvMode.dart';
+import '../../Utils/Nav/FocusReturn.dart';
 import '../../Core/SourceAlerts/SourceSubscriptions.dart';
 import '../../Core/Offline/OfflineMode.dart';
 import '../../Core/Downloads/DownloadEngine.dart';
@@ -6,6 +8,7 @@ import 'DetailWidgets.dart';
 import '../../Core/Offline/PendingWrites.dart';
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'Watch/Data/Media/MediaRecord.dart';
 import 'Watch/Data/Media/ResumeStore.dart';
@@ -27,6 +30,8 @@ import '../../Core/ThemeManager/ThemeController.dart';
 import '../../Utils/Extensions/ContextExtensions.dart';
 import '../../Utils/Nav/KeyboardMode.dart';
 import '../../Utils/Functions/NavigateToScreen.dart';
+import '../../Utils/Functions/WidgetRect.dart';
+import '../../Widgets/Components/TvCanvas.dart';
 import '../../Utils/Nav/DpadNav.dart';
 import '../../Widgets/Components/ScreenState.dart';
 import '../Feed/FeedNavigation.dart';
@@ -89,6 +94,9 @@ class DetailState extends ScreenState {
   final _lanes = <GlobalKey<DpadRegionState>>[];
   final navLane = GlobalKey<DpadRegionState>();
 
+  /// What each tab holds, in TV mode: a tab that is not shown gets no focus.
+  final tabFocus = List.generate(3, (_) => FocusNode());
+
   GlobalKey<DpadRegionState> lane(int i) {
     while (_lanes.length <= i) {
       _lanes.add(GlobalKey<DpadRegionState>());
@@ -112,6 +120,11 @@ class DetailState extends ScreenState {
         DpadLane.focusFirst(_lanes[i]);
         return;
       }
+    }
+    if (isTvMode && from < 2 && direction == TraversalDirection.down) {
+      // Below the header, Watch and Comments have no lanes of their own.
+      final first = FocusReturn.topmost(tabFocus[tab.value]);
+      if (first != null) return first.requestFocus();
     }
     if (direction == TraversalDirection.down && context.isPhone) {
       DpadLane.focusFirst(navLane);
@@ -152,6 +165,9 @@ class DetailState extends ScreenState {
     _snapTimer?.cancel();
     scroll.dispose();
     actionFocus.dispose();
+    for (final node in tabFocus) {
+      node.dispose();
+    }
   }
 
   void _keepFocusVisible() {
@@ -162,10 +178,12 @@ class DetailState extends ScreenState {
     if (DetailHeaderScope.contains(ctx)) return;
     final box = ctx.findRenderObject();
     if (box is! RenderBox || !box.attached || !box.hasSize) return;
-    final rect = box.localToGlobal(Offset.zero) & box.size;
+    final rect = rectInApp(box);
     final padding = MediaQuery.paddingOf(context);
-    final topInset = padding.top + 56 + 12;
-    final bottomInset = context.isPhone ? 110.0 + padding.bottom : 24.0;
+    final topInset = math.max(padding.top, tvOverscan.top) + 56 + 12;
+    final bottomInset = context.isPhone
+        ? 110.0 + padding.bottom
+        : 24.0 + tvOverscan.bottom;
     final limit = MediaQuery.sizeOf(context).height - bottomInset;
     var delta = 0.0;
     if (rect.top < topInset) {

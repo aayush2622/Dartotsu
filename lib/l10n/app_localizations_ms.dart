@@ -8911,6 +8911,26 @@ class AppLocalizationsMs extends AppLocalizations {
       'Bergerak di sekeliling apl dan kawal pemain dengan pengawal permainan';
 
   @override
+  String get tvMode => 'TV mode';
+
+  @override
+  String tvModeDesc(String mode) {
+    return '$mode. Applies the next time the app starts';
+  }
+
+  @override
+  String get tvModeAutoOn => 'Automatic (on)';
+
+  @override
+  String get tvModeAutoOff => 'Automatic (off)';
+
+  @override
+  String get tvModeOn => 'On';
+
+  @override
+  String get tvModeOff => 'Off';
+
+  @override
   String get trayShow => 'Tunjukkan Dartotsu';
 
   @override
