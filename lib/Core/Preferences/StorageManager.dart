@@ -14,8 +14,11 @@ class StorageManager {
     bool useCustomPath = false,
     bool useSystemPath = true,
   }) async {
+    final appDir = await getApplicationDocumentsDirectory();
+    String withAppRoot(String base) =>
+        base.endsWith('Dartotsu') ? base : path.join(base, 'Dartotsu');
+
     try {
-      final appDir = await getApplicationDocumentsDirectory();
       final customPath = useCustomPath ? loadData(PrefName.customPath) : '';
       final isApple = Platform.isIOS || Platform.isMacOS;
 
@@ -26,9 +29,6 @@ class StorageManager {
         }
         return dir;
       }
-
-      String withAppRoot(String base) =>
-          base.endsWith('Dartotsu') ? base : path.join(base, 'Dartotsu');
 
       if (isApple) {
         return await ensureDir(
@@ -72,7 +72,14 @@ class StorageManager {
       return await ensureDir(path.join(withAppRoot(base), subPath ?? ''));
     } catch (e) {
       logger('Error getting directory: $e', logLevel: LogLevel.error);
-      return await getApplicationDocumentsDirectory();
+      // Never the bare documents folder: callers empty or delete what they get.
+      final dir = Directory(
+        path.join(withAppRoot(appDir.path), subPath ?? '').fixSeparator,
+      );
+      try {
+        await dir.create(recursive: true);
+      } catch (_) {}
+      return dir;
     }
   }
 
