@@ -351,6 +351,13 @@ class AppLocalizationsHr extends AppLocalizations {
   String get amoledBlackDesc => 'Potpuno crne površine u tamnom načinu';
 
   @override
+  String get immersiveMode => 'Immersive mode';
+
+  @override
+  String get immersiveModeDesc =>
+      'Hide the system bars across the app. Swipe from an edge to show them';
+
+  @override
   String get glassMode => 'Stakleni način';
 
   @override

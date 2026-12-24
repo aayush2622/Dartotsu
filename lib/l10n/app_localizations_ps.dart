@@ -348,6 +348,13 @@ class AppLocalizationsPs extends AppLocalizations {
   String get amoledBlackDesc => 'په تیاره حالت کې خالص تور سطحې';
 
   @override
+  String get immersiveMode => 'Immersive mode';
+
+  @override
+  String get immersiveModeDesc =>
+      'Hide the system bars across the app. Swipe from an edge to show them';
+
+  @override
   String get glassMode => 'شیشه‌یي حالت';
 
   @override

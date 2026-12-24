@@ -170,6 +170,8 @@
     "settingsUpdates": "Updates",
     "amoledBlack": "AMOLED black",
     "amoledBlackDesc": "Pure black surfaces on dark mode",
+    "immersiveMode": "Immersive mode",
+    "immersiveModeDesc": "Hide the system bars across the app. Swipe from an edge to show them",
     "glassMode": "Glass mode",
     "glassModeDesc": "Frosted surfaces over your library art",
     "shelfFrame": "Frame around sections",

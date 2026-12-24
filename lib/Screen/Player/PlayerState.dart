@@ -304,7 +304,7 @@ class PlayerState extends ScreenState {
     unawaited(setWakelock(true));
     if (isMobilePlatform) {
       unawaited(_followPage());
-      SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+      SystemChrome.setEnabledSystemUIMode(appSystemUiMode);
       unawaited(_initVolumeAndBrightness());
     } else {
       unawaited(_initFullscreen());
@@ -572,7 +572,7 @@ class PlayerState extends ScreenState {
     if (isMobilePlatform && !keepOrientation) {
       unawaited(ScreenBrightness.instance.resetApplicationScreenBrightness());
       SystemChrome.setPreferredOrientations(DeviceOrientation.values);
-      SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+      SystemChrome.setEnabledSystemUIMode(appSystemUiMode);
     }
     if (Platform.isLinux && _linuxBacklight) {
       unawaited(ScreenBrightness.instance.resetApplicationScreenBrightness());
@@ -1568,7 +1568,7 @@ class PlayerState extends ScreenState {
     if (isMobilePlatform) {
       _hold();
       if (rotate) _manualExit = true;
-      await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+      await SystemChrome.setEnabledSystemUIMode(appSystemUiMode);
       if (rotate && _tablet) {
         await _followPage();
       } else if (rotate) {

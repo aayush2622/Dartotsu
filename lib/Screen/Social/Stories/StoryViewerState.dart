@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../Core/State/State.dart';
+import '../../../Utils/Functions/DisplayMode.dart';
 import '../../../Widgets/Components/ScreenState.dart';
 
 class StoryViewerState extends ScreenState {
@@ -28,7 +29,7 @@ class StoryViewerState extends ScreenState {
 
   @override
   void onClose() {
-    unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
+    unawaited(SystemChrome.setEnabledSystemUIMode(appSystemUiMode));
     pages.dispose();
   }
 

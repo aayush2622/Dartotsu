@@ -1,9 +1,15 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_displaymode/flutter_displaymode.dart';
 
 import '../../Core/Preferences/PrefManager.dart';
 import '../../Logger.dart';
+
+/// The system bars outside the screens that hide them on their own.
+SystemUiMode get appSystemUiMode => PrefName.immersiveMode.value
+    ? SystemUiMode.immersiveSticky
+    : SystemUiMode.edgeToEdge;
 
 Future<void> applyRefreshRate() async {
   if (!Platform.isAndroid) return;

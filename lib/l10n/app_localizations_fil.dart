@@ -349,6 +349,13 @@ class AppLocalizationsFil extends AppLocalizations {
   String get amoledBlackDesc => 'Purong itim na surface sa dark mode';
 
   @override
+  String get immersiveMode => 'Immersive mode';
+
+  @override
+  String get immersiveModeDesc =>
+      'Hide the system bars across the app. Swipe from an edge to show them';
+
+  @override
   String get glassMode => 'Glass mode';
 
   @override

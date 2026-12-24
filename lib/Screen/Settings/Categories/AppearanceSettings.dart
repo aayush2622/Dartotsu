@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 
 import '../../../Core/Preferences/PrefManager.dart';
@@ -78,6 +79,17 @@ List<Setting> appearanceRows(BuildContext context) {
         onSwitchChange: (v) {
           PrefName.highRefreshRate.value = v;
           unawaited(applyRefreshRate());
+        },
+      ),
+    if (Platform.isAndroid || Platform.isIOS)
+      Setting.switchType(
+        name: getString.immersiveMode,
+        description: getString.immersiveModeDesc,
+        icon: Icons.fullscreen_rounded,
+        isChecked: PrefName.immersiveMode.rx.value,
+        onSwitchChange: (v) {
+          PrefName.immersiveMode.value = v;
+          unawaited(SystemChrome.setEnabledSystemUIMode(appSystemUiMode));
         },
       ),
     segmentedSetting<ThemeModePref>(

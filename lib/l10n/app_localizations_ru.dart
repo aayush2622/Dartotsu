@@ -352,6 +352,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get amoledBlackDesc => 'Чисто чёрный фон в тёмном режиме';
 
   @override
+  String get immersiveMode => 'Immersive mode';
+
+  @override
+  String get immersiveModeDesc =>
+      'Hide the system bars across the app. Swipe from an edge to show them';
+
+  @override
   String get glassMode => 'Стеклянный режим';
 
   @override

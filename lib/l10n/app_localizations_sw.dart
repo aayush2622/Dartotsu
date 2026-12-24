@@ -350,6 +350,13 @@ class AppLocalizationsSw extends AppLocalizations {
   String get amoledBlackDesc => 'Nyuso nyeusi kabisa kwenye hali ya giza';
 
   @override
+  String get immersiveMode => 'Immersive mode';
+
+  @override
+  String get immersiveModeDesc =>
+      'Hide the system bars across the app. Swipe from an edge to show them';
+
+  @override
   String get glassMode => 'Hali ya kioo';
 
   @override

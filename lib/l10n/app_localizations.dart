@@ -764,6 +764,18 @@ abstract class AppLocalizations {
   /// **'Pure black surfaces on dark mode'**
   String get amoledBlackDesc;
 
+  /// No description provided for @immersiveMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Immersive mode'**
+  String get immersiveMode;
+
+  /// No description provided for @immersiveModeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the system bars across the app. Swipe from an edge to show them'**
+  String get immersiveModeDesc;
+
   /// No description provided for @glassMode.
   ///
   /// In en, this message translates to:

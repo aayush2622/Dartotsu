@@ -348,6 +348,13 @@ class AppLocalizationsAs extends AppLocalizations {
   String get amoledBlackDesc => 'ডাৰ্ক মোডত একেবাৰে ক’লা পৃষ্ঠ';
 
   @override
+  String get immersiveMode => 'Immersive mode';
+
+  @override
+  String get immersiveModeDesc =>
+      'Hide the system bars across the app. Swipe from an edge to show them';
+
+  @override
   String get glassMode => 'গ্লাছ মোড';
 
   @override

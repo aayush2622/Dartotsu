@@ -349,6 +349,13 @@ class AppLocalizationsTe extends AppLocalizations {
   String get amoledBlackDesc => 'డార్క్ మోడ్‌లో పూర్తి నలుపు సర్ఫేస్‌లు';
 
   @override
+  String get immersiveMode => 'Immersive mode';
+
+  @override
+  String get immersiveModeDesc =>
+      'Hide the system bars across the app. Swipe from an edge to show them';
+
+  @override
   String get glassMode => 'గ్లాస్ మోడ్';
 
   @override

@@ -348,6 +348,13 @@ class AppLocalizationsNe extends AppLocalizations {
   String get amoledBlackDesc => 'डार्क मोडमा पुरै कालो सतह';
 
   @override
+  String get immersiveMode => 'Immersive mode';
+
+  @override
+  String get immersiveModeDesc =>
+      'Hide the system bars across the app. Swipe from an edge to show them';
+
+  @override
   String get glassMode => 'ग्लास मोड';
 
   @override

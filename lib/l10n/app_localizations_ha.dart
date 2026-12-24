@@ -350,6 +350,13 @@ class AppLocalizationsHa extends AppLocalizations {
   String get amoledBlackDesc => 'Baƙin tsantsa a yanayin duhu';
 
   @override
+  String get immersiveMode => 'Immersive mode';
+
+  @override
+  String get immersiveModeDesc =>
+      'Hide the system bars across the app. Swipe from an edge to show them';
+
+  @override
   String get glassMode => 'Yanayin gilashi';
 
   @override
