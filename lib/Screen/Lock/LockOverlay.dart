@@ -24,7 +24,10 @@ class LockOverlay extends StatelessWidget {
       () => Stack(
         fit: StackFit.expand,
         children: [
-          ExcludeFocus(excluding: lock.locked.value, child: child),
+          ExcludeSemantics(
+            excluding: lock.locked.value,
+            child: ExcludeFocus(excluding: lock.locked.value, child: child),
+          ),
           if (lock.locked.value) const _LockScreen(),
         ],
       ),
@@ -101,6 +104,8 @@ class _LockScreenState extends State<_LockScreen> {
 
   Widget _build(BuildContext context) {
     final scheme = context.colorScheme;
+    // Read here: Watch does not see reads inside the LayoutBuilder.
+    final message = _message.value;
     return PopScope(
       canPop: false,
       child: Material(
@@ -134,7 +139,7 @@ class _LockScreenState extends State<_LockScreen> {
               final pad = PinPad(
                 onSubmit: _submit,
                 matches: _matches,
-                message: _message.value,
+                message: message,
               );
               final biometric = [
                 if (find<AppLock>().biometricReady) ...[

@@ -88,10 +88,29 @@ class _PinPadState extends State<PinPad> {
   void _submit() {
     if (_pin.value.length < AppLock.minLength) return;
     final ok = widget.onSubmit(_pin.value);
-    if (ok) return;
+    if (ok) return _swallowHeldKeys();
     _pin.value = '';
     _shake.value++;
     HapticFeedback.heavyImpact();
+  }
+
+  /// The press that confirmed the code ends here: its repeats and its release
+  /// must not act on the page that gets the focus back.
+  void _swallowHeldKeys() {
+    final held = {...HardwareKeyboard.instance.physicalKeysPressed};
+    if (held.isEmpty) return;
+    KeyEventResult swallow(KeyEvent event) {
+      final ours = held.contains(event.physicalKey);
+      if (event is! KeyRepeatEvent) held.remove(event.physicalKey);
+      if (held.isEmpty) {
+        FocusManager.instance.removeEarlyKeyEventHandler(swallow);
+      }
+      return ours && event is! KeyDownEvent
+          ? KeyEventResult.handled
+          : KeyEventResult.ignored;
+    }
+
+    FocusManager.instance.addEarlyKeyEventHandler(swallow);
   }
 
   KeyEventResult _key(FocusNode node, KeyEvent event) {

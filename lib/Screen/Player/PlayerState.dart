@@ -39,6 +39,7 @@ import 'Engine/TorrentStream.dart';
 import '../../Core/Services/Model/Media.dart';
 import '../../Core/Preferences/Incognito.dart';
 import '../../Core/Preferences/StorageManager.dart';
+import '../../Core/Security/AppLock.dart';
 import '../../Core/State/State.dart';
 import '../../Core/ThemeManager/LanguageSwitcher.dart';
 import '../../Logger.dart';
@@ -353,6 +354,10 @@ class PlayerState extends ScreenState {
 
   void _focusBack() {
     _blurTimer?.cancel();
+    if (_pausedByBlur) find<AppLock>().run(_resumeAfterBlur);
+  }
+
+  void _resumeAfterBlur() {
     if (!_pausedByBlur) return;
     _pausedByBlur = false;
     if (!_closed && !engine.playing.value) unawaited(engine.play());
@@ -372,11 +377,7 @@ class PlayerState extends ScreenState {
             fullscreen.value = false;
             unawaited(setDesktopFullscreen(false));
           }
-          _blurTimer?.cancel();
-          if (_pausedByBlur) {
-            _pausedByBlur = false;
-            if (!engine.playing.value) unawaited(engine.play());
-          }
+          _focusBack();
           controlsVisible.value = false;
           commentsOpen.value = false;
           chatOpen.value = false;
