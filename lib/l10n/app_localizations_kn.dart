@@ -347,6 +347,13 @@ class AppLocalizationsKn extends AppLocalizations {
   String get amoledBlackDesc => 'ಡಾರ್ಕ್ ಮೋಡ್‌ನಲ್ಲಿ ಪೂರ್ತಿ ಕಪ್ಪು ಮೇಲ್ಮೈಗಳು';
 
   @override
+  String get immersiveMode => 'Immersive mode';
+
+  @override
+  String get immersiveModeDesc =>
+      'Hide the system bars across the app. Swipe from an edge to show them';
+
+  @override
   String get glassMode => 'ಗ್ಲಾಸ್ ಮೋಡ್';
 
   @override

@@ -342,6 +342,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get amoledBlackDesc => '다크 모드에서 완전한 검은색 배경 사용';
 
   @override
+  String get immersiveMode => 'Immersive mode';
+
+  @override
+  String get immersiveModeDesc =>
+      'Hide the system bars across the app. Swipe from an edge to show them';
+
+  @override
   String get glassMode => '글래스 모드';
 
   @override

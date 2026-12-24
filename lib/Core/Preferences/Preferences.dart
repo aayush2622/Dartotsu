@@ -12,6 +12,7 @@ class PrefName {
     true,
     PrefLocation.THEME,
   );
+  static const immersiveMode = Pref('immersiveMode', false, PrefLocation.THEME);
   static const useGlassMode = Pref('useGlassMode', false, PrefLocation.THEME);
   static const shelfFrame = Pref('shelfFrame', true, PrefLocation.THEME);
   static const isOled = Pref('isOled', false, PrefLocation.THEME);

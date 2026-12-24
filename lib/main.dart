@@ -213,6 +213,9 @@ Future<void> init(List<String> args) async {
   await WindowMemory.instance.restore();
 
   unawaited(applyRefreshRate());
+  if (PrefName.immersiveMode.value) {
+    unawaited(SystemChrome.setEnabledSystemUIMode(appSystemUiMode));
+  }
   applySystemBarStyle(isDark: false);
 
   WidgetsBinding.instance.addPostFrameCallback(

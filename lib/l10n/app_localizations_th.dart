@@ -348,6 +348,13 @@ class AppLocalizationsTh extends AppLocalizations {
   String get amoledBlackDesc => 'พื้นผิวสีดำสนิทในโหมดมืด';
 
   @override
+  String get immersiveMode => 'Immersive mode';
+
+  @override
+  String get immersiveModeDesc =>
+      'Hide the system bars across the app. Swipe from an edge to show them';
+
+  @override
   String get glassMode => 'โหมดกระจก';
 
   @override

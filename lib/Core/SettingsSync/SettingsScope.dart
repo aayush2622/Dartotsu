@@ -133,6 +133,7 @@ class SettingsScope {
     'closeAction',
     'gamepadNav',
     'highRefreshRate',
+    'immersiveMode',
     'useMaterialYou',
     'useDifferentCacheManager',
     'loadExtensionIcon',

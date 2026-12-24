@@ -24,6 +24,7 @@ import '../Detail/Watch/Data/EpisodeUnits.dart';
 import '../../Logger.dart';
 import '../../Widgets/Components/ScreenState.dart';
 import '../Detail/Watch/Components/UnitTile.dart';
+import '../../Utils/Functions/DisplayMode.dart';
 import '../../Utils/Functions/Orientation.dart';
 import '../../Utils/Functions/Wakelock.dart';
 import 'Engine/VolumeKeys.dart';
@@ -224,7 +225,7 @@ class ReaderState extends ScreenState {
     unawaited(snapshot());
     unawaited(setWakelock(false));
     SystemChrome.setPreferredOrientations(const <DeviceOrientation>[]);
-    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    SystemChrome.setEnabledSystemUIMode(appSystemUiMode);
   }
 
   void _applySystem() {
@@ -239,9 +240,7 @@ class ReaderState extends ScreenState {
       unawaited(setWakelock(false));
     }
     SystemChrome.setEnabledSystemUIMode(
-      settings.fullscreen
-          ? SystemUiMode.immersiveSticky
-          : SystemUiMode.edgeToEdge,
+      settings.fullscreen ? SystemUiMode.immersiveSticky : appSystemUiMode,
     );
     switch (settings.orientation) {
       case 'portrait':

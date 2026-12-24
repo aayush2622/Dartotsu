@@ -28,6 +28,7 @@ import '../../../Logger.dart';
 import '../../../Widgets/Components/ScreenState.dart';
 import '../../Detail/Watch/Components/UnitTile.dart';
 import '../../../Utils/Animation/WidgetAnimations.dart';
+import '../../../Utils/Functions/DisplayMode.dart';
 import '../../../Utils/Functions/Wakelock.dart';
 
 const _scale = 10000;
@@ -138,7 +139,7 @@ class NovelState extends ScreenState {
     _save();
     scroll.dispose();
     unawaited(setWakelock(false));
-    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    SystemChrome.setEnabledSystemUIMode(appSystemUiMode);
   }
 
   void _applySystem() {
@@ -153,9 +154,7 @@ class NovelState extends ScreenState {
       unawaited(setWakelock(false));
     }
     SystemChrome.setEnabledSystemUIMode(
-      settings.fullscreen
-          ? SystemUiMode.immersiveSticky
-          : SystemUiMode.edgeToEdge,
+      settings.fullscreen ? SystemUiMode.immersiveSticky : appSystemUiMode,
     );
   }
 

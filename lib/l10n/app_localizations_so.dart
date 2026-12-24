@@ -351,6 +351,13 @@ class AppLocalizationsSo extends AppLocalizations {
   String get amoledBlackDesc => 'Dusha madow oo saafi ah qaabka mugdiga';
 
   @override
+  String get immersiveMode => 'Immersive mode';
+
+  @override
+  String get immersiveModeDesc =>
+      'Hide the system bars across the app. Swipe from an edge to show them';
+
+  @override
   String get glassMode => 'Qaabka muraayadda';
 
   @override
