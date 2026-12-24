@@ -33,6 +33,7 @@ import 'Utils/Functions/WindowMemory.dart';
 import 'Core/ThemeManager/LocaleController.dart';
 import 'Core/ThemeManager/ThemeController.dart';
 import 'DI.dart';
+import 'Core/Security/AppLock.dart';
 import 'Screen/Lock/LockOverlay.dart';
 import 'Utils/Functions/RefreshController.dart';
 import 'Logger.dart';
@@ -274,7 +275,7 @@ class MyApp extends StatefulWidget {
   State<MyApp> createState() => _MyAppState();
 }
 
-class _MyAppState extends State<MyApp> {
+class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   final _focusNode = FocusNode();
   final ThemeController _theme = find();
   final LocaleController _locale = find();
@@ -318,7 +319,26 @@ class _MyAppState extends State<MyApp> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    // Before the navigator's own observer, so it is asked first.
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  /// Back on the lock leaves the app but keeps it running, with the page behind.
+  @override
+  Future<bool> didPopRoute() async {
+    if (!find<AppLock>().locked.value) return false;
+    if (Platform.isAndroid) {
+      await const MethodChannel('dartotsu/external')
+          .invokeMethod<void>('toBackground');
+    }
+    return true;
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _focusNode.dispose();
     try {
       DartotsuExtensionBridge.dispose();

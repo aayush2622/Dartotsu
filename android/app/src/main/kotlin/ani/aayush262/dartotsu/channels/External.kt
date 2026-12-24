@@ -16,6 +16,7 @@ fun Activity.registerExternal(messenger: BinaryMessenger) {
                     result.success(packageManager.getLaunchIntentForPackage(name) != null)
                 }
                 "openVideo" -> openVideo(call, result)
+                "toBackground" -> result.success(moveTaskToBack(true))
                 else -> result.notImplemented()
             }
         }

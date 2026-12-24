@@ -10,6 +10,7 @@ import '../../../Logger.dart';
 import '../../../Core/Fonts/AppFonts.dart';
 import '../../../Core/Preferences/PrefManager.dart';
 import '../../../Core/Preferences/StorageManager.dart';
+import '../../../Core/Security/LockHold.dart';
 import '../../../Core/State/State.dart';
 import '../../../Core/ThemeManager/LanguageSwitcher.dart';
 import 'MpvFiles.dart';
@@ -179,7 +180,9 @@ class PlayerEngine {
     ),
   );
 
-  PlayerEngine(this.settings) {
+  late final LockHold _hold;
+
+  PlayerEngine(this.settings, {Live<bool>? floating}) {
     final software = softwareRender;
     logger(
       'Video output: ${software ? 'software' : 'hardware'} rendering',
@@ -207,6 +210,12 @@ class PlayerEngine {
             : null,
       ),
     );
+    _hold = LockHold(
+      start: () => unawaited(player.play()),
+      stop: () => unawaited(player.pause()),
+      playing: () => player.state.playing,
+      floating: floating,
+    );
     _listen();
   }
 
@@ -219,7 +228,10 @@ class PlayerEngine {
       s.position.listen((v) => position.value = v),
       s.duration.listen((v) => duration.value = v),
       s.buffer.listen((v) => buffer.value = v),
-      s.playing.listen((v) => playing.value = v),
+      s.playing.listen((v) {
+        playing.value = v;
+        if (v) _hold.started();
+      }),
       s.buffering.listen((v) => buffering.value = v),
       s.completed.listen((v) => completed.value = v),
       s.rate.listen((v) => rate.value = v),
@@ -774,7 +786,7 @@ class PlayerEngine {
     if (host != null && _proxyHosts.contains(host)) {
       await _openProxied();
     } else {
-      await player.open(
+      await _load(
         Media(target, start: start, httpHeaders: sent.isEmpty ? null : sent),
         play: autoplay,
       );
@@ -810,7 +822,14 @@ class PlayerEngine {
       'User-Agent': previewHeaders['User-Agent'] ?? _defaultAgent,
     });
     if (_closing) return;
-    await player.open(Media(local, start: at ?? last.start), play: last.play);
+    await _load(Media(local, start: at ?? last.start), play: last.play);
+  }
+
+  Future<void> _load(Media media, {required bool play}) async {
+    final now = _hold.allow(play: play);
+    await player.open(media, play: play && now);
+    // Unlocked while it was opening.
+    if (!now && !_hold.held && _hold.wanted) await player.play();
   }
 
   bool _retryViaProxy(String message, {bool resume = false}) {
@@ -867,11 +886,22 @@ class PlayerEngine {
     );
   }
 
-  Future<void> play() => player.play();
+  Future<void> play() async {
+    if (_hold.allow(play: true)) await player.play();
+  }
 
-  Future<void> pause() => player.pause();
+  Future<void> pause() {
+    _hold.allow(play: false);
+    return player.pause();
+  }
 
-  Future<void> toggle() => player.playOrPause();
+  Future<void> toggle() async {
+    if (_hold.held) {
+      _hold.allow(play: !_hold.wanted);
+    } else {
+      await player.playOrPause();
+    }
+  }
 
   Future<void> seek(Duration to) => player.seek(to);
 
@@ -1017,6 +1047,7 @@ class PlayerEngine {
     _disposed = true;
     _closing = true;
     _redrawTimer?.cancel();
+    _hold.dispose();
     for (final s in _subs) {
       unawaited(s.cancel());
     }

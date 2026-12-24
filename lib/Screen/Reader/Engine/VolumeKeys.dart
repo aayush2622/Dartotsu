@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 
+import '../../../Core/Security/AppLock.dart';
+import '../../../Core/State/State.dart';
 import '../../../Logger.dart';
 
 class VolumeKeys {
@@ -16,7 +18,7 @@ class VolumeKeys {
     if (!supported) return;
     _handler = onKey;
     _channel.setMethodCallHandler((call) async {
-      if (call.method != 'key') return;
+      if (call.method != 'key' || find<AppLock>().locked.value) return;
       _handler?.call(call.arguments == 'up' ? -1 : 1);
     });
     await _set(true);

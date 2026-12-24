@@ -39,7 +39,6 @@ import 'Engine/TorrentStream.dart';
 import '../../Core/Services/Model/Media.dart';
 import '../../Core/Preferences/Incognito.dart';
 import '../../Core/Preferences/StorageManager.dart';
-import '../../Core/Security/AppLock.dart';
 import '../../Core/State/State.dart';
 import '../../Core/ThemeManager/LanguageSwitcher.dart';
 import '../../Logger.dart';
@@ -296,7 +295,7 @@ class PlayerState extends ScreenState {
     openCount++;
     current = this;
     settings = _effective();
-    engine = PlayerEngine(settings);
+    engine = _newEngine();
     unawaited(SeekPreview.sweep());
     together.attach(this);
     fit.value = resizeFits[settings.resizeMode.clamp(0, 2)];
@@ -330,6 +329,10 @@ class PlayerState extends ScreenState {
     unawaited(_begin());
   }
 
+  // On desktop the small window stays in reach while the app is locked.
+  PlayerEngine _newEngine() =>
+      PlayerEngine(settings, floating: isMobilePlatform ? null : pip);
+
   AppLifecycleListener? _lifecycle;
   bool _pausedByBlur = false;
   bool _pipPending = false;
@@ -354,10 +357,6 @@ class PlayerState extends ScreenState {
 
   void _focusBack() {
     _blurTimer?.cancel();
-    if (_pausedByBlur) find<AppLock>().run(_resumeAfterBlur);
-  }
-
-  void _resumeAfterBlur() {
     if (!_pausedByBlur) return;
     _pausedByBlur = false;
     if (!_closed && !engine.playing.value) unawaited(engine.play());
@@ -377,7 +376,11 @@ class PlayerState extends ScreenState {
             fullscreen.value = false;
             unawaited(setDesktopFullscreen(false));
           }
-          _focusBack();
+          _blurTimer?.cancel();
+          if (_pausedByBlur) {
+            _pausedByBlur = false;
+            if (!engine.playing.value) unawaited(engine.play());
+          }
           controlsVisible.value = false;
           commentsOpen.value = false;
           chatOpen.value = false;
@@ -518,7 +521,7 @@ class PlayerState extends ScreenState {
     PlayerEngine.fallBackToSoftware();
     final at = engine.position.value;
     final old = engine;
-    engine = PlayerEngine(settings);
+    engine = _newEngine();
     _bindEngine();
     together.engineChanged(this);
     engineTick.value++;

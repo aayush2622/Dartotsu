@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../Core/Security/AppLock.dart';
 import '../../../Core/State/State.dart';
 import '../../../Core/ThemeManager/LanguageSwitcher.dart';
 import '../../Reader/Engine/NovelSpeech.dart';
@@ -39,9 +40,19 @@ class _SpeakButtonState extends State<SpeakButton> {
   final _speech = NovelSpeech();
   final _speaking = false.live;
   int _run = 0;
+  late final Disposer _lock;
+
+  @override
+  void initState() {
+    super.initState();
+    _lock = onChange(find<AppLock>().locked, (locked) {
+      if (locked && _speaking.value) unawaited(_toggle());
+    });
+  }
 
   @override
   void dispose() {
+    _lock.dispose();
     _run++;
     unawaited(_speech.dispose());
     super.dispose();

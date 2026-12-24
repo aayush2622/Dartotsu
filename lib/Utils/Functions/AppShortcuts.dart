@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../Core/Preferences/PrefManager.dart';
+import '../../Core/Security/AppLock.dart';
 import '../../Core/Services/MediaServiceController.dart';
 import '../../Core/Shortcuts/KeyBindings.dart';
 import '../../Core/State/State.dart';
@@ -52,6 +53,8 @@ bool appShortcuts(KeyEvent event) {
         chord.key == LogicalKeyboardKey.escape;
     return fallback && layerBack();
   }
+  // Fullscreen is the window's own; the rest acts on the pages.
+  if (find<AppLock>().locked.value && action.id != 'appFullscreen') return true;
   return _run(action.id);
 }
 

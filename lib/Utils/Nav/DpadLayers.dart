@@ -2,6 +2,8 @@ import '../Animation/WidgetAnimations.dart';
 
 import 'package:flutter/material.dart';
 
+import '../../Core/Security/AppLock.dart';
+import '../../Core/State/State.dart';
 import 'KeyboardMode.dart';
 import '../Functions/NavigateToScreen.dart';
 import 'DpadNav.dart';
@@ -18,6 +20,7 @@ bool _inRegion(GlobalKey<DpadRegionState> key, FocusNode? node) {
 }
 
 bool layerBack() {
+  if (find<AppLock>().locked.value) return true;
   if (guardedBack()) return true;
   final shellKey = _activeShellKey;
   final shell = shellKey.currentState;

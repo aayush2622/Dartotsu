@@ -21,6 +21,7 @@ import '../Engine/ReaderRequest.dart';
 import '../Engine/ReaderSettings.dart';
 import '../Engine/VolumeKeys.dart';
 import '../../Detail/Watch/Data/TrackConfirm.dart';
+import '../../../Core/Security/LockHold.dart';
 import '../../../Core/State/State.dart';
 import '../../../Core/ThemeManager/LanguageSwitcher.dart';
 import '../../Detail/Watch/Data/EpisodeUnits.dart';
@@ -53,6 +54,7 @@ class NovelState extends ScreenState {
   final _translator = NovelTranslator();
   final _speech = NovelSpeech();
   int _speakRun = 0;
+  late final LockHold _hold;
   final blockKeys = <int, GlobalKey>{};
   final scrollKey = GlobalKey();
   final speakingWord = Live<(int, int)?>(null);
@@ -113,6 +115,14 @@ class NovelState extends ScreenState {
 
   @override
   void onInit() {
+    _hold = LockHold(
+      start: () {
+        final at = speakingAt.value;
+        unawaited(startSpeaking(from: at < 0 ? null : at));
+      },
+      stop: pauseSpeaking,
+      playing: () => speaking.value && !speechPaused.value,
+    );
     final overrides = record.reader;
     final base = ReaderPrefs.global.value;
     settings = overrides.isEmpty ? base.copy() : base.merged(overrides);
@@ -133,6 +143,7 @@ class NovelState extends ScreenState {
     _jumpRun++;
     pageController.dispose();
     _speakRun++;
+    _hold.dispose();
     unawaited(_speech.dispose());
     unawaited(VolumeKeys.disable());
     _save();
@@ -799,9 +810,10 @@ class NovelState extends ScreenState {
       snackString(getString.novelSpeechUnavailable);
       return;
     }
+    if (!_hold.allow(play: true)) return;
     final run = ++_speakRun;
     await _speech.stop();
-    if (run != _speakRun) return;
+    if (run != _speakRun || !_hold.allow(play: true)) return;
     speechPaused.value = false;
     speaking.value = true;
     controlsVisible.value = false;

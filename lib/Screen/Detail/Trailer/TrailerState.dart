@@ -8,6 +8,8 @@ import 'package:flutter/material.dart' show Colors;
 import 'package:webview_all/webview_all.dart';
 import 'package:youtube_explode_dart/youtube_explode_dart.dart';
 
+import '../../../Core/Security/AppLock.dart';
+import '../../../Core/Security/LockHold.dart';
 import '../../../Core/State/State.dart';
 import '../../../Logger.dart';
 import '../../../Utils/Function.dart';
@@ -108,6 +110,8 @@ class TrailerState extends ScreenState {
 
   Player? player;
   VideoController? video;
+  LockHold? _hold;
+  Disposer? _webHold;
   final _proxy = StreamProxy();
 
   final _subs = <StreamSubscription<Object?>>[];
@@ -177,6 +181,10 @@ class TrailerState extends ScreenState {
       headers: const {'Referer': 'https://www.youtube.com/'},
     );
     web = c;
+    _webHold = onChange(find<AppLock>().locked, (locked) {
+      if (!locked) return;
+      unawaited(c.runJavaScript("document.querySelector('video')?.pause()"));
+    });
     embed.value = true;
     loading.value = false;
   }
@@ -203,6 +211,11 @@ class TrailerState extends ScreenState {
       if (!mounted) return;
       final p = player = Player();
       video = PlayerEngine.previewController(p);
+      _hold = LockHold(
+        start: () => unawaited(p.play()),
+        stop: () => unawaited(p.pause()),
+        playing: () => p.state.playing,
+      );
       _subs
         ..add(
           p.stream.playing.listen((v) {
@@ -264,7 +277,7 @@ class TrailerState extends ScreenState {
     if (audio != null) {
       await p.setAudioTrack(AudioTrack.uri(await _proxy.wrap(audio, headers)));
     }
-    if (play) await p.play();
+    if (play && _hold!.allow(play: true)) await p.play();
   }
 
   void toggle() {
@@ -301,6 +314,8 @@ class TrailerState extends ScreenState {
   @override
   void onClose() {
     _hide?.cancel();
+    _hold?.dispose();
+    _webHold?.dispose();
     for (final s in _subs) {
       unawaited(s.cancel());
     }
