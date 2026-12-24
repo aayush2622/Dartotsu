@@ -4,6 +4,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:path/path.dart' as p;
+
 import '../../../Core/Preferences/StorageManager.dart';
 import '../../../Core/State/State.dart';
 import '../../../Logger.dart';
@@ -38,8 +40,15 @@ class SeekPreview {
 
   VideoController? get controller => _controller;
 
-  static Future<Directory?> _root() =>
-      StorageManager.getDirectory(subPath: 'cache/mpv-preview');
+  // sweep() empties this folder, so accept nothing but the preview cache itself.
+  static Future<Directory?> _root() async {
+    final dir = await StorageManager.getDirectory(subPath: 'cache/mpv-preview');
+    if (dir == null) return null;
+    final own =
+        p.basename(dir.path) == 'mpv-preview' &&
+        p.basename(p.dirname(dir.path)) == 'cache';
+    return own ? dir : null;
+  }
 
   static Future<void> sweep() async {
     try {
