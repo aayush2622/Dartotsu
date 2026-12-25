@@ -9015,6 +9015,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get forum => 'Forum';
 
   @override
+  String get forumThreads => 'Threads';
+
+  @override
   String get forumCreate => 'Create thread';
 
   @override

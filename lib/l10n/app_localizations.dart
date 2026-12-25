@@ -15956,6 +15956,12 @@ abstract class AppLocalizations {
   /// **'Forum'**
   String get forum;
 
+  /// No description provided for @forumThreads.
+  ///
+  /// In en, this message translates to:
+  /// **'Threads'**
+  String get forumThreads;
+
   /// No description provided for @forumCreate.
   ///
   /// In en, this message translates to:

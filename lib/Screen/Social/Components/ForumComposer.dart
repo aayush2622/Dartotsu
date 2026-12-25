@@ -15,6 +15,8 @@ import 'ForumComposerState.dart';
 class ForumComposer extends StatefulWidget {
   final SocialScreenView view;
   final ForumThread? edit;
+  final ForumMedia? media;
+  final List<int> initialCategories;
   final String? threadId;
   final String? parentId;
   final String? parentName;
@@ -23,6 +25,8 @@ class ForumComposer extends StatefulWidget {
     super.key,
     required this.view,
     this.edit,
+    this.media,
+    this.initialCategories = const [],
     this.threadId,
     this.parentId,
     this.parentName,
@@ -38,6 +42,8 @@ class _ForumComposerState extends State<ForumComposer>
   ForumComposerState buildState() => ForumComposerState(
     view: widget.view,
     edit: widget.edit,
+    media: widget.media,
+    initialCategories: widget.initialCategories,
     threadId: widget.threadId,
     parentId: widget.parentId,
     parentName: widget.parentName,
@@ -82,6 +88,30 @@ class _ForumComposerState extends State<ForumComposer>
                     ),
                   ),
                 if (!reply) ...[
+                  if (state.media case final tagged?
+                      when tagged.title.isNotEmpty) ...[
+                    SizedBox(height: Dimens.gapSm),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Chip(
+                            visualDensity: VisualDensity.compact,
+                            avatar: Icon(
+                              tagged.anime
+                                  ? Icons.movie_filter_rounded
+                                  : Icons.import_contacts_rounded,
+                              size: 16,
+                            ),
+                            label: Text(
+                              tagged.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                   SizedBox(height: Dimens.gapSm),
                   Wrap(
                     spacing: Dimens.gapXs,
@@ -135,6 +165,8 @@ Future<String?> showForumComposer(
   BuildContext context,
   SocialScreenView view, {
   ForumThread? edit,
+  ForumMedia? media,
+  List<int> initialCategories = const [],
   String? threadId,
   String? parentId,
   String? parentName,
@@ -143,6 +175,8 @@ Future<String?> showForumComposer(
   ForumComposer(
     view: view,
     edit: edit,
+    media: media,
+    initialCategories: initialCategories,
     threadId: threadId,
     parentId: parentId,
     parentName: parentName,
