@@ -34,13 +34,11 @@ class ForumComposerState extends ScreenState {
       if (c.postable) c,
   ];
   late final categories = <int>[
-    if (edit != null)
-      for (final c in edit!.categories)
-        if (choices.any((choice) => choice.id == c.id))
-          c.id
-        else
-          for (final id in initialCategories)
-            if (choices.any((choice) => choice.id == id)) id,
+    for (final id
+        in edit == null
+            ? initialCategories
+            : [for (final c in edit!.categories) c.id])
+      if (choices.any((choice) => choice.id == id)) id,
   ].liveList;
   final busy = false.live;
   final preview = false.live;

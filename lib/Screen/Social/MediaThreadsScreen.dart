@@ -130,6 +130,7 @@ class _MediaThreadsScreenState extends BaseScreen<MediaThreadsScreen>
     return ForumCard(
       key: ValueKey(thread.id),
       thread: thread,
+      hideMediaId: widget.media.id,
       onTap: () => state.open(thread),
       onUser: user == null ? null : () => state.openUser(user),
       onCategory: state.openCategory,

@@ -199,12 +199,8 @@ Future<String?> createMediaThread(
   return id;
 }
 
-int? _forumCategoryId(SocialScreenView view, Media media) {
-  final want = _forumCategoryName(media);
-  final match = _categoryId(view, want);
-  if (match != null || want == 'manga') return match;
-  return _categoryId(view, 'manga');
-}
+int? _forumCategoryId(SocialScreenView view, Media media) =>
+    _categoryId(view, _forumCategoryName(media));
 
 int? _categoryId(SocialScreenView view, String name) {
   for (final c in view.forumCategories) {
