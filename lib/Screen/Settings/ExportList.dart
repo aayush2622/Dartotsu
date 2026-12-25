@@ -214,20 +214,18 @@ String _buildMalXml(
         nest: '$totalPlanned',
       );
     });
-    final missing = <Media>[];
     for (final m in entries) {
-      final malId = m is AnilistMedia
-          ? m.idMal
-          : (m.malId ?? int.tryParse(m.id));
+      final malId = m is AnilistMedia ? m.idMal : m.malId;
       if (malId == null || malId <= 0) {
-        missing.add(m);
-        continue;
+        builder.comment(
+          ' No MAL ID for ${service.id}:${m.id} (${m.shareLink}) ',
+        );
       }
       final repeating = m.userStatus == 'REPEATING' ? '1' : '0';
       builder.element(isAnime ? 'anime' : 'manga', nest: () {
         builder.element(
           isAnime ? 'series_animedb_id' : 'manga_mangadb_id',
-          nest: '$malId',
+          nest: '${malId != null && malId > 0 ? malId : 0}',
         );
         builder.element(
           isAnime ? 'series_title' : 'manga_title',
@@ -280,13 +278,6 @@ String _buildMalXml(
         builder.element('my_sns', nest: 'default');
         builder.element('update_on_import', nest: '1');
       });
-    }
-    if (missing.isNotEmpty) {
-      final notes = [
-        for (final m in missing)
-          'MAL entry not found for "${m.mainName}" ${m.shareLink}',
-      ].join('\n        ');
-      builder.comment('\n        $notes\n    ');
     }
   });
   return builder.buildDocument().toXmlString(pretty: true);
