@@ -3302,5 +3302,128 @@
     "markupSpoiler": "Spoiler",
     "traktSetupTitle": "Set up Trakt",
     "markupLink": "Link",
-    "markupImage": "Image"
+    "markupImage": "Image",
+    "immersiveMode": "Immersive mode",
+    "immersiveModeDesc": "Hide the system bars across the app. Swipe from an edge to show them",
+    "dubbedReleases": "Dubbed releases",
+    "dubFilterOff": "Showing all releases",
+    "dubFilterOn": "Showing dubbed releases only",
+    "repositoryAlreadyAdded": "Repository already added",
+    "dubLoadFailed": "Could not load the dub release schedule",
+    "repositoryUrlOrShortcode": "Repository URL or shortcode",
+    "readerMangaAutoMode": "Manga mode (Auto)",
+    "readerWebtoonAutoMode": "Webtoon mode (Auto)",
+    "readerWebtoon": "Webtoon",
+    "reconnectNow": "Reconnect now",
+    "rankings": "Rankings",
+    "externalLinks": "External links",
+    "dubEpisode": "Dub Ep {episode}",
+    "@dubEpisode": {
+        "placeholders": {
+            "episode": {
+                "type": "int"
+            }
+        }
+    },
+    "shortcodeNotFound": "No repository found for \"{code}\"",
+    "@shortcodeNotFound": {
+        "placeholders": {
+            "code": {
+                "type": "String"
+            }
+        }
+    },
+    "tokenExpiresIn": "{days, plural, =1{Token expires in 1 day} other{Token expires in {days} days}}",
+    "@tokenExpiresIn": {
+        "placeholders": {
+            "days": {
+                "type": "int"
+            }
+        }
+    },
+    "search": "Search",
+    "exportList": "Export list",
+    "exportListDesc": "Save your {service} list to a file (MAL XML, JSON or tar.gz)",
+    "@exportListDesc": {
+        "placeholders": {
+            "service": {
+                "type": "String"
+            }
+        }
+    },
+    "exportListXmlAnime": "MAL XML, anime (.xml)",
+    "exportListXmlManga": "MAL XML, manga (.xml)",
+    "exportListJson": "JSON (.json)",
+    "exportListArchive": "Archive with XML and JSON (.tar.gz)",
+    "exportListUnsupported": "{service} does not support list export",
+    "@exportListUnsupported": {
+        "placeholders": {
+            "service": {
+                "type": "String"
+            }
+        }
+    },
+    "exportListLoading": "Loading your {service} list…",
+    "@exportListLoading": {
+        "placeholders": {
+            "service": {
+                "type": "String"
+            }
+        }
+    },
+    "exportListEmpty": "No list entries to export",
+    "exportListDone": "{count, plural, =1{Exported 1 entry as {file}} other{Exported {count} entries as {file}}}",
+    "@exportListDone": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            },
+            "file": {
+                "type": "String"
+            }
+        }
+    },
+    "exportListFailed": "Export failed: {error}",
+    "@exportListFailed": {
+        "placeholders": {
+            "error": {
+                "type": "String"
+            }
+        }
+    },
+    "downloadAutoDeleteAfter": "Auto-delete after",
+    "downloadAutoDeleteAfterDesc": "Which finished chapter or episode to delete, counting back from the one just finished",
+    "downloadAutoDeleteNow": "Now",
+    "downloadAutoDeleteSecond": "2nd",
+    "downloadAutoDeleteThird": "3rd",
+    "downloadAutoDeleteFourth": "4th",
+    "downloadAhead": "Download ahead",
+    "downloadAheadDesc": "While the next chapter or episode is already downloaded, queue the ones after it",
+    "playerAutoClose": "Auto-close when idle",
+    "playerAutoCloseDesc": "Close the player after a while without any input",
+    "playerAutoCloseTimeout": "Idle timeout",
+    "playerAutoCloseValue": "{minutes} min",
+    "@playerAutoCloseValue": {
+        "placeholders": {
+            "minutes": {
+                "type": "int"
+            }
+        }
+    },
+    "playerAutoClosed": "Player closed after being idle",
+    "readerPageCurl": "3D page curl",
+    "readerPageCurlDesc": "Turn pages with a curl animation in left-to-right and right-to-left modes",
+    "readerPageSound": "Page turn sound",
+    "readerPageSoundDesc": "Click and vibrate when the page changes",
+    "mediaNews": "News",
+    "mediaNewsTitle": "News · {title}",
+    "@mediaNewsTitle": {
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "mediaNewsEmpty": "No news found for this title",
+    "shelfRandom": "Pick at random"
 }
