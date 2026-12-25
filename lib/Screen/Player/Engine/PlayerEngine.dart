@@ -180,6 +180,9 @@ class PlayerEngine {
   );
 
   PlayerEngine(this.settings) {
+    audioDelay.value = settings.keepAudioDelay
+        ? _clampDelay(settings.defaultAudioDelay)
+        : 0;
     final software = softwareRender;
     logger(
       'Video output: ${software ? 'software' : 'hardware'} rendering',
@@ -208,6 +211,7 @@ class PlayerEngine {
       ),
     );
     _listen();
+    _syncDelayFromSettings();
   }
 
   NativePlayer? get native =>
@@ -298,6 +302,25 @@ class PlayerEngine {
         _syncActive(activeAudio, t.audio.id, 'aid');
       }),
     ]);
+  }
+
+  /// Keeps the running engine's audio delay in sync with PlayerSettings,
+  /// e.g. when the user changes it from the player settings sheet.
+  void _syncDelayFromSettings() {
+    _subs.add(PlayerSettings.global.listen((s) {
+      if (!s.keepAudioDelay) {
+        if (audioDelay.value != 0) {
+          audioDelay.value = 0;
+          unawaited(_applyAudioDelay());
+        }
+        return;
+      }
+      final d = _clampDelay(s.defaultAudioDelay);
+      if (audioDelay.value != d) {
+        audioDelay.value = d;
+        unawaited(_applyAudioDelay());
+      }
+    }));
   }
 
   void _syncActive(Live<String?> live, String id, String property) {
@@ -747,13 +770,10 @@ class PlayerEngine {
     }
     source = url;
     subtitleDelay.value = 0;
-    audioDelay.value = 0;
-    for (final key in const ['sub-delay', 'audio-delay']) {
-      try {
-        await native?.setProperty(key, '0');
-      } catch (e, st) {
-        logError('PlayerEngine', e, st, 'mpv $key reset failed');
-      }
+    try {
+      await native?.setProperty('sub-delay', '0');
+    } catch (e, st) {
+      logError('PlayerEngine', e, st, 'mpv sub-delay reset failed');
     }
     final sent = {...?headers};
     String? agent;
@@ -768,6 +788,8 @@ class PlayerEngine {
       logger('mpv user-agent failed: $e', tag: 'MPV');
     }
     if (_closing) return;
+    if (!settings.keepAudioDelay) audioDelay.value = 0;
+    await _applyAudioDelay();
     _last = (url: target, headers: sent, start: start, play: autoplay);
     _proxied = false;
     final host = _remoteHost(target);
@@ -810,6 +832,8 @@ class PlayerEngine {
       'User-Agent': previewHeaders['User-Agent'] ?? _defaultAgent,
     });
     if (_closing) return;
+    if (!settings.keepAudioDelay) audioDelay.value = 0;
+    await _applyAudioDelay();
     await player.open(Media(local, start: at ?? last.start), play: last.play);
   }
 
@@ -898,8 +922,16 @@ class PlayerEngine {
   Future<void> setAudioDelay(double seconds) =>
       _delay('audio-delay', audioDelay, seconds);
 
+  Future<void> _applyAudioDelay() async {
+    try {
+      await native?.setProperty('audio-delay', '${audioDelay.value}');
+    } catch (e, st) {
+      logError('PlayerEngine', e, st, 'mpv audio-delay failed');
+    }
+  }
+
   Future<void> _delay(String key, Live<double> live, double seconds) async {
-    final value = (seconds.clamp(-60.0, 60.0) * 10).round() / 10;
+    final value = _clampDelay(seconds);
     live.value = value;
     try {
       await native?.setProperty(key, '$value');
@@ -907,6 +939,9 @@ class PlayerEngine {
       logError('PlayerEngine', e, st, 'mpv $key failed');
     }
   }
+
+  static double _clampDelay(double seconds) =>
+      (seconds.clamp(-60.0, 60.0) * 10).round() / 10;
 
   Future<void> addSubtitle(String uri, String title) =>
       player.setSubtitleTrack(SubtitleTrack.uri(uri, title: title));
