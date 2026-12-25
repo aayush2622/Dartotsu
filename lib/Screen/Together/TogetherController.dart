@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/widgets.dart';
 
+import '../../Core/Security/AppLock.dart';
 import '../../Core/Services/MediaServiceController.dart';
 import '../../Logger.dart';
 import '../../Core/State/State.dart';
@@ -584,6 +585,13 @@ class TogetherController extends AppController {
     final pos = _position;
     final paused = !engine.playing.value;
     if (!isHost) {
+      if (find<AppLock>().locked.value) {
+        // Paused by the lock, not by choice: follow the host's clock, and going
+        // on after the unlock is not a wish to resume the room.
+        _selfChange = now;
+        _idle(now);
+        return;
+      }
       if (now.difference(_lastSend) >= const Duration(seconds: 1)) {
         client.sendState(pos, _hostPlay?.paused ?? paused);
         _lastSend = now;
@@ -652,6 +660,7 @@ class TogetherController extends AppController {
       if (isHost) return _sendPlaystate();
       final now = DateTime.now();
       if (!connected ||
+          find<AppLock>().locked.value ||
           now.difference(_selfChange) < const Duration(milliseconds: 800) ||
           now.difference(_lastAsk) < const Duration(seconds: 1)) {
         return;
@@ -673,6 +682,7 @@ class TogetherController extends AppController {
     final s = _hostPlay;
     final engine = _engine;
     if (s == null || engine == null || _duration <= 0) return;
+    if (find<AppLock>().locked.value) return;
     if (_player?.loading.value ?? false) return;
     final mine = _myStream?.id;
     final theirs = hostTag?.id;

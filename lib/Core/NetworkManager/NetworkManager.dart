@@ -9,6 +9,7 @@ import 'package:flutter/services.dart' show PlatformException;
 import 'package:rhttp/rhttp.dart';
 import 'package:webview_all/webview_all.dart' show OffscreenWebViewSession;
 
+import '../../Utils/Functions/NavigateToScreen.dart';
 import '../Offline/OfflineGate.dart';
 import '../Preferences/PrefManager.dart';
 import 'CookieManager.dart';
@@ -59,7 +60,7 @@ class NetworkManager extends AppController implements BridgeNetwork {
   Future<bool> presentChallenge(Widget page) async {
     final navigator = appNavigator;
     if (navigator == null) return false;
-    await navigator.push(MaterialPageRoute<void>(builder: (_) => page));
+    await navigateToPage<void>(navigator.context, page);
     return true;
   }
 

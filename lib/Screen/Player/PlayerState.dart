@@ -295,7 +295,7 @@ class PlayerState extends ScreenState {
     openCount++;
     current = this;
     settings = _effective();
-    engine = PlayerEngine(settings);
+    engine = _newEngine();
     unawaited(SeekPreview.sweep());
     together.attach(this);
     fit.value = resizeFits[settings.resizeMode.clamp(0, 2)];
@@ -328,6 +328,10 @@ class PlayerState extends ScreenState {
     unawaited(_initPip());
     unawaited(_begin());
   }
+
+  // On desktop the small window stays in reach while the app is locked.
+  PlayerEngine _newEngine() =>
+      PlayerEngine(settings, floating: isMobilePlatform ? null : pip);
 
   AppLifecycleListener? _lifecycle;
   bool _pausedByBlur = false;
@@ -517,7 +521,7 @@ class PlayerState extends ScreenState {
     PlayerEngine.fallBackToSoftware();
     final at = engine.position.value;
     final old = engine;
-    engine = PlayerEngine(settings);
+    engine = _newEngine();
     _bindEngine();
     together.engineChanged(this);
     engineTick.value++;

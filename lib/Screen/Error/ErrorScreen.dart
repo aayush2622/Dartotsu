@@ -7,6 +7,7 @@ import '../../Logger.dart';
 import '../../Utils/Animation/WidgetAnimations.dart';
 import '../../Utils/Extensions/ContextExtensions.dart';
 import '../../Utils/Extensions/NumExtensions.dart';
+import '../../Utils/Functions/NavigateToScreen.dart';
 import 'Widgets/AppButton.dart';
 import '../../Widgets/Components/ScrollConfig.dart';
 import '../../Core/State/State.dart';
@@ -225,21 +226,22 @@ void handleError(
     if (_errorScreenOpen) return;
     _errorScreenOpen = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final errorPage = MaterialPageRoute(
-        builder: (_) => ErrorScreen(
-          error: error.toString(),
-          stackTrace: stack?.toString() ?? other ?? '',
-          softCrash: softCrash,
-          onClose: () {
-            _errorScreenOpen = false;
-          },
-        ),
+      final errorPage = ErrorScreen(
+        error: error.toString(),
+        stackTrace: stack?.toString() ?? other ?? '',
+        softCrash: softCrash,
+        onClose: () {
+          _errorScreenOpen = false;
+        },
       );
 
       if (softCrash) {
-        nav.push(errorPage);
+        unawaited(navigateToPage(nav.context, errorPage));
       } else {
-        nav.pushAndRemoveUntil(errorPage, (route) => false);
+        nav.pushAndRemoveUntil(
+          MaterialPageRoute(builder: (_) => errorPage),
+          (route) => false,
+        );
       }
     });
   } else {

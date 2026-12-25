@@ -50,10 +50,15 @@ final _digitKeys = {
   LogicalKeyboardKey.numpad9: '9',
 };
 
+const _enterGrace = Duration(seconds: 1);
+
 class _PinPadState extends State<PinPad> {
   final _pin = ''.live;
   final _shake = 0.live;
   final _focus = FocusNode(debugLabel: 'PinPad');
+
+  /// When the digit key that is being handled went down.
+  Duration? _digitAt;
 
   @override
   void initState() {
@@ -88,11 +93,43 @@ class _PinPadState extends State<PinPad> {
   void _submit() {
     if (_pin.value.length < AppLock.minLength) return;
     final ok = widget.onSubmit(_pin.value);
-    if (ok) return;
+    if (ok) return _swallowHeldKeys();
     _pin.value = '';
     _shake.value++;
     HapticFeedback.heavyImpact();
   }
+
+  /// The press that confirmed the code ends here: its repeats and its release
+  /// must not act on the page that gets the focus back. Neither must an Enter
+  /// typed out of habit right after the digit that already confirmed it.
+  void _swallowHeldKeys() {
+    final held = {...HardwareKeyboard.instance.physicalKeysPressed};
+    var enterUntil = _digitAt == null ? null : _digitAt! + _enterGrace;
+    if (held.isEmpty && enterUntil == null) return;
+    KeyEventResult swallow(KeyEvent event) {
+      final key = event.physicalKey;
+      var ours = held.contains(key) && event is! KeyDownEvent;
+      if (event is! KeyRepeatEvent) held.remove(key);
+      if (event is KeyDownEvent) {
+        final until = enterUntil;
+        enterUntil = null;
+        if (until != null && _isEnter(event) && event.timeStamp <= until) {
+          held.add(key);
+          ours = true;
+        }
+      }
+      if (held.isEmpty && enterUntil == null) {
+        FocusManager.instance.removeEarlyKeyEventHandler(swallow);
+      }
+      return ours ? KeyEventResult.handled : KeyEventResult.ignored;
+    }
+
+    FocusManager.instance.addEarlyKeyEventHandler(swallow);
+  }
+
+  bool _isEnter(KeyEvent event) =>
+      event.logicalKey == LogicalKeyboardKey.enter ||
+      event.logicalKey == LogicalKeyboardKey.numpadEnter;
 
   KeyEventResult _key(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent) return KeyEventResult.ignored;
@@ -102,15 +139,16 @@ class _PinPadState extends State<PinPad> {
         _digitKeys[key] ??
         (label != null && RegExp(r'^[0-9]$').hasMatch(label) ? label : null);
     if (digit != null) {
+      _digitAt = event.timeStamp;
       _add(digit);
+      _digitAt = null;
       return KeyEventResult.handled;
     }
     if (key == LogicalKeyboardKey.backspace) {
       _back();
       return KeyEventResult.handled;
     }
-    if (key == LogicalKeyboardKey.enter ||
-        key == LogicalKeyboardKey.numpadEnter) {
+    if (_isEnter(event)) {
       _submit();
       return KeyEventResult.handled;
     }
