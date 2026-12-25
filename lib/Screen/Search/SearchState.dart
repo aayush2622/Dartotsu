@@ -141,6 +141,9 @@ class SearchState extends ScreenState {
       (query.value.search?.isNotEmpty ?? false) ||
       (isMedia && query.value.toChipList().isNotEmpty);
 
+  // Trending is never written into [query], so typed searches keep relevance order.
+  bool get showsTrending => isMedia && spec.sorts.containsKey('TRENDING_DESC');
+
   late final Future<void> prepared = view.prepare();
 
   @override
@@ -157,8 +160,7 @@ class SearchState extends ScreenState {
         query.value.sort = 'TRENDING_DESC';
       }
       restart();
-    } else if (isMedia && spec.sorts.containsKey('TRENDING_DESC')) {
-      query.value.sort = 'TRENDING_DESC';
+    } else if (showsTrending) {
       restart();
     }
   }
@@ -188,7 +190,7 @@ class SearchState extends ScreenState {
     failed.value = false;
     items.clear();
     query.refresh();
-    if (hasCriteria) unawaited(search());
+    if (hasCriteria || showsTrending) unawaited(search());
   }
 
   List<Object> pick(SearchResults res) => switch (type.value) {
@@ -200,12 +202,21 @@ class SearchState extends ScreenState {
   };
 
   Future<void> search() async {
-    if (loading.value || !hasMore || !hasCriteria) return;
+    if (loading.value || !hasMore || !(hasCriteria || showsTrending)) return;
     loading.value = true;
     failed.value = false;
     final generation = _generation;
     try {
-      final res = await view.search(query.value);
+      final res = await view.search(
+        hasCriteria
+            ? query.value
+            : SearchResults(
+                type: type.value,
+                sort: 'TRENDING_DESC',
+                page: query.value.page,
+                perPage: query.value.perPage,
+              ),
+      );
       if (generation != _generation) return;
       query.value.page = (query.value.page ?? 1) + 1;
       hasMore = res?.hasNextPage ?? false;

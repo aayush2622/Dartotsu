@@ -55,8 +55,8 @@ List<Setting> accountSettings(BuildContext context) {
       onClick: () => navigateToPage(context, const SyncScreen()),
     ),
     Setting.normal(
-      name: 'Export list',
-      description: 'Save your ${service.name} list locally (XML, JSON, or tar.gz)',
+      name: getString.exportList,
+      description: getString.exportListDesc(service.name),
       icon: Icons.file_download_outlined,
       onClick: () => showExportListSheet(context),
     ),

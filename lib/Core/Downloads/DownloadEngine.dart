@@ -433,7 +433,6 @@ class DownloadEngine extends AppController {
   }
 
   final _finished = <String>{};
-  final _finishedHistory = <String, List<String>>{};
 
   void markFinished(String serviceId, String mediaId, String unitKey) {
     if (!downloadAutoDeletePref.value) return;
@@ -444,13 +443,15 @@ class DownloadEngine extends AppController {
       _finished.add(id);
       return;
     }
-    final mediaKey = '$serviceId/$mediaId';
-    final history = _finishedHistory.putIfAbsent(mediaKey, () => <String>[])
-      ..remove(id)
-      ..add(id);
+    final key = 'downloadFinished/$serviceId/$mediaId';
+    final history = [
+      ...?loadCustomData<List<String>>(key, location: PrefLocation.CACHE),
+    ]..remove(id);
+    history.add(id);
     while (history.length >= nth) {
       _finished.add(history.removeAt(0));
     }
+    saveCustomData<List<String>>(key, history, location: PrefLocation.CACHE);
   }
 
   void sweepFinished() {

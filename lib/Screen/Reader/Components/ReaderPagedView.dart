@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -57,12 +59,60 @@ class _ReaderPagedViewState extends State<ReaderPagedView> {
 
   void _onPageChanged(int index) {
     if (index != _lastPage && state.settings.pageTurnSound) {
-      HapticFeedback.selectionClick();
-      SystemSound.play(SystemSoundType.click);
+      unawaited(HapticFeedback.selectionClick());
+      unawaited(SystemSound.play(SystemSoundType.click));
     }
     _lastPage = index;
     state.onVisible(index);
   }
+
+  // One tree shape at rest and in motion, or a swipe rebuilds the page and loses its zoom.
+  Widget _curled(int index, Widget child, ReaderSettings settings) =>
+      AnimatedBuilder(
+        animation: _controller,
+        child: child,
+        builder: (context, content) {
+          final page =
+              _controller.hasClients && _controller.position.haveDimensions
+              ? _controller.page ?? index.toDouble()
+              : index.toDouble();
+          var delta = (page - index).clamp(-1.0, 1.0);
+          if (delta.abs() < 0.001) delta = 0;
+          final turn = delta * (settings.reversed ? -1.0 : 1.0);
+          final spine = turn < 0 ? Alignment.centerRight : Alignment.centerLeft;
+          final shade = delta.abs() * 0.45;
+          return Transform(
+            alignment: spine,
+            transform: turn == 0
+                ? Matrix4.identity()
+                : (Matrix4.identity()
+                    ..setEntry(3, 2, 0.0014)
+                    ..rotateY(turn * 1.15)),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                content!,
+                if (delta != 0)
+                  IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: spine,
+                          end: -spine,
+                          colors: [
+                            Colors.black.withValues(alpha: shade),
+                            Colors.black.withValues(alpha: shade * 0.25),
+                            Colors.transparent,
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
+      );
 
   @override
   Widget build(BuildContext context) => Watch(() => _build(context));
@@ -86,59 +136,7 @@ class _ReaderPagedViewState extends State<ReaderPagedView> {
         onPageChanged: _onPageChanged,
         itemBuilder: (context, i) {
           final child = _page(context, items[i], settings);
-          if (!curl) return child;
-          return AnimatedBuilder(
-            animation: _controller,
-            child: child,
-            builder: (context, content) {
-              double position = i.toDouble();
-              if (_controller.hasClients && _controller.position.haveDimensions) {
-                position = _controller.page ?? position;
-              }
-              final delta = (position - i).clamp(-1.0, 1.0);
-              final absDelta = delta.abs();
-              if (absDelta < 0.001) return content!;
-
-              final dir = settings.reversed ? -1.0 : 1.0;
-              final angle = delta * dir * 1.15;
-              final pivot = (delta * dir > 0)
-                  ? Alignment.centerLeft
-                  : Alignment.centerRight;
-              final matrix = Matrix4.identity()
-                ..setEntry(3, 2, 0.0014)
-                ..rotateY(angle);
-              final shade = (absDelta * 0.45).clamp(0.0, 0.45);
-              return Transform(
-                alignment: pivot,
-                transform: matrix,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    content!,
-                    IgnorePointer(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: pivot == Alignment.centerLeft
-                                ? Alignment.centerLeft
-                                : Alignment.centerRight,
-                            end: pivot == Alignment.centerLeft
-                                ? Alignment.centerRight
-                                : Alignment.centerLeft,
-                            colors: [
-                              Colors.black.withValues(alpha: shade),
-                              Colors.black.withValues(alpha: shade * 0.25),
-                              Colors.transparent,
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            },
-          );
+          return curl ? _curled(i, child, settings) : child;
         },
       ),
     );

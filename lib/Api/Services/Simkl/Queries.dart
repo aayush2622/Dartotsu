@@ -693,30 +693,32 @@ class SimklQueries extends Queries {
       1,
       query.isEmpty ? 60 : 50,
     );
-    List<dynamic> found = const [];
-    try {
-      final data = await client.get(
-        query.isEmpty ? browse! : '/search/$type',
-        query: {
-          if (query.isNotEmpty) 'q': query,
-          'limit': '$limit',
-          'page': '${results.page ?? 1}',
-        },
-        auth: client.hasToken,
-      );
-      found = (data as List?) ?? const [];
-    } catch (e) {
-      if (client.hasToken) rethrow;
-      found = const [];
+    final signedIn = client.hasToken;
+    var found = const <dynamic>[];
+    if (signedIn || query.isEmpty) {
+      try {
+        final data = await client.get(
+          query.isEmpty ? browse! : '/search/$type',
+          query: {
+            if (query.isNotEmpty) 'q': query,
+            'limit': '$limit',
+            'page': '${results.page ?? 1}',
+          },
+          auth: signedIn,
+        );
+        found = (data as List?) ?? const [];
+      } catch (e, st) {
+        if (signedIn) rethrow;
+        logError('SimklSearch', e, st);
+      }
     }
     var items = [
       for (final item in found)
         ?mapSimklItem((item as Map).cast<String, dynamic>(), kind: kind),
     ];
-    if (items.isEmpty && !client.hasToken) {
-      items = await _publicSearchFallback(kind, query, results);
+    if (items.isEmpty && !signedIn && (results.page ?? 1) == 1) {
       return results
-        ..results = items
+        ..results = await _publicSearch(kind, query, results)
         ..hasNextPage = false;
     }
     if (query.isNotEmpty && (results.seasonYear ?? results.startYear) != null) {
@@ -730,57 +732,52 @@ class SimklQueries extends Queries {
       ..hasNextPage = found.length >= limit;
   }
 
-  /// Searches Simkl's public trending data files when logged out so movie,
-  /// series, and anime discovery works without requiring a Simkl account.
-  Future<List<Media>> _publicSearchFallback(
+  Future<List<Media>> _publicSearch(
     SimklKind kind,
     String query,
     SearchResults results,
   ) async {
+    final files = await Future.wait([
+      for (final file in const ['month_500', 'week_500', 'today_500'])
+        client.get(
+          '$simklData/discover/trending/${kind.path}/$file.json',
+          auth: false,
+        ),
+    ]);
     final needle = query.toLowerCase();
+    final year = results.seasonYear ?? results.startYear;
+    final genres = [
+      for (final g in results.genres ?? const <String>[]) g.toLowerCase(),
+    ];
+    final country = results.countryOfOrigin?.trim().toLowerCase() ?? '';
+
+    bool matches(Media m) {
+      if (year != null && m.startDate?.year != year) return false;
+      if (country.isNotEmpty && m.countryOfOrigin?.toLowerCase() != country) {
+        return false;
+      }
+      if (needle.isNotEmpty &&
+          ![
+            m.name,
+            m.nameRomaji,
+            m.userPreferredName,
+          ].any((n) => n?.toLowerCase().contains(needle) ?? false)) {
+        return false;
+      }
+      if (genres.isEmpty) return true;
+      final own = {for (final g in m.genres) g.toLowerCase()};
+      return genres.every(own.contains);
+    }
+
     final seen = <String>{};
     final out = <Media>[];
-    final year = results.seasonYear ?? results.startYear;
-    final wantGenres = {
-      for (final g in results.genres ?? const <String>[]) g.toLowerCase(),
-    };
-    final country = results.countryOfOrigin?.trim().toLowerCase();
-
-    for (final file in const ['month_500', 'week_500', 'today_500']) {
-      try {
-        final body = await client.getText(
-          '$simklData/discover/trending/${kind.path}/$file.json',
-        );
-        final decoded = body.isEmpty ? null : jsonDecode(body);
-        if (decoded is! List) continue;
-        for (final raw in decoded) {
-          if (raw is! Map) continue;
-          final media = mapSimklItem(raw.cast<String, dynamic>(), kind: kind);
-          if (media == null || !seen.add(media.id)) continue;
-          if (needle.isNotEmpty) {
-            final hay = [
-              media.name,
-              media.nameRomaji,
-              media.userPreferredName,
-            ].whereType<String>().join(' ').toLowerCase();
-            if (!hay.contains(needle)) continue;
-          }
-          if (year != null && media.startDate?.year != year) continue;
-          if (country != null &&
-              country.isNotEmpty &&
-              (media.countryOfOrigin?.toLowerCase() ?? '') != country) {
-            continue;
-          }
-          if (wantGenres.isNotEmpty) {
-            final hasAll = wantGenres.every(
-              (g) => media.genres.any((mg) => mg.toLowerCase() == g),
-            );
-            if (!hasAll) continue;
-          }
+    for (final data in files) {
+      for (final raw in (data as List?) ?? const []) {
+        if (raw is! Map) continue;
+        final media = mapSimklItem(raw.cast<String, dynamic>(), kind: kind);
+        if (media != null && seen.add(media.id) && matches(media)) {
           out.add(media);
         }
-      } catch (e, st) {
-        logError('SimklPublicSearch', e, st);
       }
     }
     switch (results.sort) {

@@ -1,4 +1,6 @@
 import '../../Core/Downloads/DownloadEngine.dart';
+import '../../Core/Downloads/DownloadQueue.dart';
+import '../Downloads/DownloadPicker.dart';
 
 import 'dart:async';
 import 'dart:math' as math;
@@ -498,11 +500,22 @@ class ReaderState extends ScreenState {
     final count = _pagesOf(chapterIndex);
     final reached = force || (count > 0 && page >= count - 1);
     if (!reached || !_marked.add(chapterIndex)) return;
-    find<DownloadEngine>().markFinished(
-      request.service.id,
-      request.media.id,
-      units[chapterIndex].key,
-    );
+    final downloads = find<DownloadEngine>()
+      ..markFinished(
+        request.service.id,
+        request.media.id,
+        units[chapterIndex].key,
+      );
+    final source = request.source;
+    if (source != null) {
+      downloads.downloadAhead(
+        service: request.service,
+        media: request.media,
+        source: source,
+        units: asDownloadUnits(units),
+        key: units[chapterIndex].key,
+      );
+    }
     unawaited(_trackProgress(chapterIndex));
   }
 

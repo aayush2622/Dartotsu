@@ -1,6 +1,8 @@
 import 'package:dartotsu_extension_bridge/downloads.dart';
 
 import '../../../Core/Downloads/DownloadEngine.dart';
+import '../../../Core/Downloads/DownloadQueue.dart';
+import '../../Downloads/DownloadPicker.dart';
 
 import 'dart:async';
 
@@ -475,11 +477,18 @@ class NovelState extends ScreenState {
     _saveTimer = Timer(const Duration(seconds: 1), _save);
     if (!_marked && fraction.value >= 0.9) {
       _marked = true;
-      find<DownloadEngine>().markFinished(
-        request.service.id,
-        request.media.id,
-        unit.key,
-      );
+      final downloads = find<DownloadEngine>()
+        ..markFinished(request.service.id, request.media.id, unit.key);
+      final source = request.source;
+      if (source != null) {
+        downloads.downloadAhead(
+          service: request.service,
+          media: request.media,
+          source: source,
+          units: asDownloadUnits(units),
+          key: unit.key,
+        );
+      }
       unawaited(_track());
     }
   }

@@ -51,48 +51,52 @@ class _ShelfScreenState extends BaseScreen<ShelfScreen>
   DiscordPresence? get presence => state.presence;
 
   @override
-  Widget buildContent(BuildContext context) => Scaffold(
-    backgroundColor: Colors.transparent,
-    appBar: AppScreenBar(
-      title: state.searching.value ? null : widget.title,
-      titleWidget: state.searching.value
-          ? TextField(
-              controller: state.searchController,
-              autofocus: true,
-              textInputAction: TextInputAction.search,
-              onChanged: (v) => state.query.value = v,
-              decoration: InputDecoration(
-                hintText: widget.title,
-                border: InputBorder.none,
-                isDense: true,
-              ),
-            )
-          : null,
-      actions: [
-        IconButton(
-          tooltip: state.searching.value ? getString.cancel : 'Search',
-          icon: Icon(
-            state.searching.value ? Icons.close_rounded : Icons.search_rounded,
-          ),
-          onPressed: state.toggleSearch,
-        ),
-        if (state.items.isNotEmpty)
+  Widget buildContent(BuildContext context) {
+    final visible = state.filteredItems;
+    final searching = state.searching.value;
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      appBar: AppScreenBar(
+        title: searching ? null : widget.title,
+        titleWidget: searching
+            ? TextField(
+                controller: state.searchController,
+                autofocus: true,
+                textInputAction: TextInputAction.search,
+                onChanged: (v) => state.query.value = v,
+                decoration: InputDecoration(
+                  hintText: widget.title,
+                  border: InputBorder.none,
+                  isDense: true,
+                ),
+              )
+            : null,
+        actions: [
           IconButton(
-            tooltip: 'Random',
-            icon: const Icon(Icons.casino_rounded),
-            onPressed: () => state.openRandom(context),
+            tooltip: searching ? getString.cancel : getString.search,
+            icon: Icon(searching ? Icons.close_rounded : Icons.search_rounded),
+            onPressed: state.toggleSearch,
           ),
-      ],
-    ),
-    body: state.filteredItems.isEmpty ? _empty() : _grid(context),
-  );
+          if (visible.isNotEmpty)
+            IconButton(
+              tooltip: getString.shelfRandom,
+              icon: const Icon(Icons.casino_rounded),
+              onPressed: () {
+                final i = state.randomIndex(visible.length);
+                widget.itemFor(context, i, visible[i]).onTap?.call();
+              },
+            ),
+        ],
+      ),
+      body: visible.isEmpty ? _empty() : _grid(context, visible),
+    );
+  }
 
   Widget _empty() =>
       EmptyState(icon: Icons.inbox_rounded, title: getString.nothingHereYet);
 
-  Widget _grid(BuildContext context) {
+  Widget _grid(BuildContext context, List<Media> visible) {
     final style = tryFind<CardStyleController>()?.current ?? CardStyle.cozy;
-    final visible = state.filteredItems;
     final tail = state.query.value.trim().isEmpty && state.more.value ? 8 : 0;
     return NotificationListener<ScrollNotification>(
       onNotification: state.onScroll,

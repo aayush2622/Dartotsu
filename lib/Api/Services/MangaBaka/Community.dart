@@ -98,6 +98,14 @@ class MangaBakaCommunity {
     return parseNewsPage(body);
   }
 
+  Future<List<NewsItem>> seriesNews(int id) async {
+    final body = await client.get(
+      '/series/$id/news',
+      cache: const Duration(minutes: 10),
+    );
+    return parseNewsPage(body).items;
+  }
+
   Future<List<Media>> rising({int limit = pageSize}) async {
     final body = await client.get(
       '/v2/series/discover/rising',

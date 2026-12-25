@@ -129,14 +129,10 @@ class _PlayerPageState extends State<PlayerPage>
   }
 
   @override
-  Widget build(BuildContext context) => Listener(
-    behavior: HitTestBehavior.translucent,
-    onPointerDown: (_) => state.resetInactivityTimer(),
-    child: Watch(() {
-      state.settingsVersion.value;
-      return _build(context);
-    }),
-  );
+  Widget build(BuildContext context) => Watch(() {
+    state.settingsVersion.value;
+    return _build(context);
+  });
 
   Widget _build(BuildContext context) {
     final request = widget.request;
