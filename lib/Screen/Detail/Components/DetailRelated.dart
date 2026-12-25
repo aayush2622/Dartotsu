@@ -11,6 +11,7 @@ import '../../../Utils/Extensions/ClickCursor.dart';
 import '../../../Utils/Functions/NavigateToScreen.dart';
 import '../../../Widgets/Components/Clickable.dart';
 import '../../WatchOrder/WatchOrderScreen.dart';
+import 'MediaNewsSheet.dart';
 
 List<ScreenWidget> prequelSequelWidgets(DetailHost host, Media m) {
   Media? find(String label) {
@@ -22,7 +23,6 @@ List<ScreenWidget> prequelSequelWidgets(DetailHost host, Media m) {
 
   final prequel = m.prequel ?? find('prequel');
   final sequel = m.sequel ?? find('sequel');
-  if (prequel == null && sequel == null) return const [];
   return [
     ScreenWidget.extra(
       DetailRelated(
@@ -50,50 +50,78 @@ class DetailRelated extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hasCards = prequel != null || sequel != null;
+    final scheme = context.colorScheme;
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: Dimens.pagePad),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          if (hasCards)
+            Row(
+              children: [
+                if (prequel != null)
+                  Expanded(child: _card(context, getString.prequel, prequel!)),
+                if (prequel != null && sequel != null)
+                  SizedBox(width: Dimens.gap),
+                if (sequel != null)
+                  Expanded(child: _card(context, getString.sequel, sequel!)),
+              ],
+            ),
+          if (hasCards) SizedBox(height: Dimens.gapSm),
+          Wrap(
+            spacing: Dimens.gapSm,
+            runSpacing: Dimens.gapXs,
             children: [
-              if (prequel != null)
-                Expanded(child: _card(context, getString.prequel, prequel!)),
-              if (prequel != null && sequel != null)
-                SizedBox(width: Dimens.gap),
-              if (sequel != null)
-                Expanded(child: _card(context, getString.sequel, sequel!)),
+              if (_hasWatchOrder)
+                ActionChip(
+                  mouseCursor: kClickCursor,
+                  avatar: Icon(
+                    Icons.account_tree_rounded,
+                    size: 18,
+                    color: scheme.primary,
+                  ),
+                  label: Text(getString.watchOrder),
+                  labelStyle: context.textTheme.labelLarge?.copyWith(
+                    color: scheme.primary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                  color: WidgetStatePropertyAll(
+                    scheme.primary.withValues(alpha: 0.18),
+                  ),
+                  side: BorderSide(
+                    color: scheme.primary.withValues(alpha: 0.6),
+                  ),
+                  onPressed: () => navigateToPage(
+                    context,
+                    WatchOrderScreen(
+                      service: host.service,
+                      media: host.media.value,
+                    ),
+                  ),
+                ),
+              ActionChip(
+                mouseCursor: kClickCursor,
+                avatar: Icon(
+                  Icons.newspaper_rounded,
+                  size: 18,
+                  color: scheme.primary,
+                ),
+                label: const Text('News'),
+                labelStyle: context.textTheme.labelLarge?.copyWith(
+                  color: scheme.primary,
+                  fontWeight: FontWeight.w700,
+                ),
+                color: WidgetStatePropertyAll(
+                  scheme.primary.withValues(alpha: 0.18),
+                ),
+                side: BorderSide(
+                  color: scheme.primary.withValues(alpha: 0.6),
+                ),
+                onPressed: () => showMediaNewsSheet(context, host.media.value),
+              ),
             ],
           ),
-          if (_hasWatchOrder) ...[
-            SizedBox(height: Dimens.gapSm),
-            ActionChip(
-              mouseCursor: kClickCursor,
-              avatar: Icon(
-                Icons.account_tree_rounded,
-                size: 18,
-                color: context.colorScheme.primary,
-              ),
-              label: Text(getString.watchOrder),
-              labelStyle: context.textTheme.labelLarge?.copyWith(
-                color: context.colorScheme.primary,
-                fontWeight: FontWeight.w700,
-              ),
-              color: WidgetStatePropertyAll(
-                context.colorScheme.primary.withValues(alpha: 0.18),
-              ),
-              side: BorderSide(
-                color: context.colorScheme.primary.withValues(alpha: 0.6),
-              ),
-              onPressed: () => navigateToPage(
-                context,
-                WatchOrderScreen(
-                  service: host.service,
-                  media: host.media.value,
-                ),
-              ),
-            ),
-          ],
         ],
       ),
     );

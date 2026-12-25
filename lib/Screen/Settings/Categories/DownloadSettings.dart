@@ -107,6 +107,37 @@ List<Setting> downloadSettings(BuildContext context) {
       isChecked: downloadAutoDeletePref.rx.value,
       onSwitchChange: (v) => downloadAutoDeletePref.rx.value = v,
     ),
+    if (downloadAutoDeletePref.rx.value)
+      segmentedSetting<int>(
+        name: 'Auto-delete after',
+        description: 'Delete the Nth-to-last completed chapter or episode',
+        icon: Icons.history_toggle_off_rounded,
+        label: 'Auto-delete after',
+        value: downloadAutoDeleteAfterPref.rx.value,
+        onChanged: (v) => downloadAutoDeleteAfterPref.rx.value = v,
+        segments: const [
+          AppSegment(1, label: 'Now'),
+          AppSegment(2, label: '2nd'),
+          AppSegment(3, label: '3rd'),
+          AppSegment(4, label: '4th'),
+        ],
+      ),
+    segmentedSetting<int>(
+      name: 'Download ahead',
+      description:
+          'Automatically download upcoming chapters or episodes when current and next are downloaded',
+      icon: Icons.downloading_rounded,
+      label: 'Download ahead',
+      value: downloadAheadPref.rx.value,
+      onChanged: (v) => downloadAheadPref.rx.value = v,
+      segments: [
+        AppSegment(0, label: getString.off),
+        const AppSegment(1, label: '1'),
+        const AppSegment(2, label: '2'),
+        const AppSegment(3, label: '3'),
+        const AppSegment(5, label: '5'),
+      ],
+    ),
     Setting.header(getString.offlineHeader),
     segmentedSetting<String>(
       name: getString.offlineMode,

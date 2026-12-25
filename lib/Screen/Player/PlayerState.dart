@@ -296,6 +296,7 @@ class PlayerState extends ScreenState {
     current = this;
     settings = _effective();
     engine = PlayerEngine(settings);
+    resetInactivityTimer();
     unawaited(SeekPreview.sweep());
     together.attach(this);
     fit.value = resizeFits[settings.resizeMode.clamp(0, 2)];
@@ -531,6 +532,7 @@ class PlayerState extends ScreenState {
     openCount--;
     if (identical(current, this)) current = null;
     _closed = true;
+    _inactivityTimer?.cancel();
     _feed?.cancel();
     _feedWatch?.dispose();
     if (cast.active || cast.sharing) unawaited(cast.stop());
@@ -1417,6 +1419,20 @@ class PlayerState extends ScreenState {
     unawaited(engine.setRate(value));
   }
 
+  Timer? _inactivityTimer;
+
+  void resetInactivityTimer() {
+    _inactivityTimer?.cancel();
+    if (_closed || !settings.autoCloseInactive) return;
+    final mins = settings.autoCloseMinutes.clamp(1, 240);
+    _inactivityTimer = Timer(Duration(minutes: mins), () {
+      if (_closed || !settings.autoCloseInactive) return;
+      unawaited(engine.pause());
+      snackString('Player closed due to inactivity');
+      if (context.mounted) popPage(context);
+    });
+  }
+
   void updateSettings(void Function(PlayerSettings s) change) {
     final before = settings.toJson();
     change(settings);
@@ -1425,6 +1441,10 @@ class PlayerState extends ScreenState {
       for (final k in {...before.keys, ...after.keys})
         if (before[k] != after[k]) k,
     };
+    if (changed.contains('autoCloseInactive') ||
+        changed.contains('autoCloseMinutes')) {
+      resetInactivityTimer();
+    }
     if (changed.any((k) => k.startsWith('subtitle') || k == 'useLibass')) {
       unawaited(engine.applySubtitleStyle());
     }

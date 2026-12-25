@@ -693,19 +693,32 @@ class SimklQueries extends Queries {
       1,
       query.isEmpty ? 60 : 50,
     );
-    final data = await client.get(
-      query.isEmpty ? browse! : '/search/$type',
-      query: {
-        if (query.isNotEmpty) 'q': query,
-        'limit': '$limit',
-        'page': '${results.page ?? 1}',
-      },
-    );
-    final found = (data as List?) ?? const [];
+    List<dynamic> found = const [];
+    try {
+      final data = await client.get(
+        query.isEmpty ? browse! : '/search/$type',
+        query: {
+          if (query.isNotEmpty) 'q': query,
+          'limit': '$limit',
+          'page': '${results.page ?? 1}',
+        },
+        auth: client.hasToken,
+      );
+      found = (data as List?) ?? const [];
+    } catch (e) {
+      if (client.hasToken) rethrow;
+      found = const [];
+    }
     var items = [
       for (final item in found)
         ?mapSimklItem((item as Map).cast<String, dynamic>(), kind: kind),
     ];
+    if (items.isEmpty && !client.hasToken) {
+      items = await _publicSearchFallback(kind, query, results);
+      return results
+        ..results = items
+        ..hasNextPage = false;
+    }
     if (query.isNotEmpty && (results.seasonYear ?? results.startYear) != null) {
       items = [
         for (final m in items)
@@ -715,6 +728,75 @@ class SimklQueries extends Queries {
     return results
       ..results = items
       ..hasNextPage = found.length >= limit;
+  }
+
+  /// Searches Simkl's public trending data files when logged out so movie,
+  /// series, and anime discovery works without requiring a Simkl account.
+  Future<List<Media>> _publicSearchFallback(
+    SimklKind kind,
+    String query,
+    SearchResults results,
+  ) async {
+    final needle = query.toLowerCase();
+    final seen = <String>{};
+    final out = <Media>[];
+    final year = results.seasonYear ?? results.startYear;
+    final wantGenres = {
+      for (final g in results.genres ?? const <String>[]) g.toLowerCase(),
+    };
+    final country = results.countryOfOrigin?.trim().toLowerCase();
+
+    for (final file in const ['month_500', 'week_500', 'today_500']) {
+      try {
+        final body = await client.getText(
+          '$simklData/discover/trending/${kind.path}/$file.json',
+        );
+        final decoded = body.isEmpty ? null : jsonDecode(body);
+        if (decoded is! List) continue;
+        for (final raw in decoded) {
+          if (raw is! Map) continue;
+          final media = mapSimklItem(raw.cast<String, dynamic>(), kind: kind);
+          if (media == null || !seen.add(media.id)) continue;
+          if (needle.isNotEmpty) {
+            final hay = [
+              media.name,
+              media.nameRomaji,
+              media.userPreferredName,
+            ].whereType<String>().join(' ').toLowerCase();
+            if (!hay.contains(needle)) continue;
+          }
+          if (year != null && media.startDate?.year != year) continue;
+          if (country != null &&
+              country.isNotEmpty &&
+              (media.countryOfOrigin?.toLowerCase() ?? '') != country) {
+            continue;
+          }
+          if (wantGenres.isNotEmpty) {
+            final hasAll = wantGenres.every(
+              (g) => media.genres.any((mg) => mg.toLowerCase() == g),
+            );
+            if (!hasAll) continue;
+          }
+          out.add(media);
+        }
+      } catch (e, st) {
+        logError('SimklPublicSearch', e, st);
+      }
+    }
+    switch (results.sort) {
+      case 'SCORE_DESC' || 'RANK':
+        out.sort((a, b) => (b.meanScore ?? 0).compareTo(a.meanScore ?? 0));
+      case 'START_DATE_DESC' || 'RELEASE_DATE':
+        out.sort(
+          (a, b) => (b.startDate?.year ?? 0).compareTo(a.startDate?.year ?? 0),
+        );
+      case 'TITLE_ROMAJI' || 'TITLE':
+        out.sort(
+          (a, b) =>
+              a.mainName.toLowerCase().compareTo(b.mainName.toLowerCase()),
+        );
+    }
+    return out;
   }
 }
 

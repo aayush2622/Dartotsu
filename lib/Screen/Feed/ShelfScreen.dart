@@ -53,8 +53,38 @@ class _ShelfScreenState extends BaseScreen<ShelfScreen>
   @override
   Widget buildContent(BuildContext context) => Scaffold(
     backgroundColor: Colors.transparent,
-    appBar: AppScreenBar(title: widget.title),
-    body: state.items.isEmpty ? _empty() : _grid(context),
+    appBar: AppScreenBar(
+      title: state.searching.value ? null : widget.title,
+      titleWidget: state.searching.value
+          ? TextField(
+              controller: state.searchController,
+              autofocus: true,
+              textInputAction: TextInputAction.search,
+              onChanged: (v) => state.query.value = v,
+              decoration: InputDecoration(
+                hintText: widget.title,
+                border: InputBorder.none,
+                isDense: true,
+              ),
+            )
+          : null,
+      actions: [
+        IconButton(
+          tooltip: state.searching.value ? getString.cancel : 'Search',
+          icon: Icon(
+            state.searching.value ? Icons.close_rounded : Icons.search_rounded,
+          ),
+          onPressed: state.toggleSearch,
+        ),
+        if (state.items.isNotEmpty)
+          IconButton(
+            tooltip: 'Random',
+            icon: const Icon(Icons.casino_rounded),
+            onPressed: () => state.openRandom(context),
+          ),
+      ],
+    ),
+    body: state.filteredItems.isEmpty ? _empty() : _grid(context),
   );
 
   Widget _empty() =>
@@ -62,7 +92,8 @@ class _ShelfScreenState extends BaseScreen<ShelfScreen>
 
   Widget _grid(BuildContext context) {
     final style = tryFind<CardStyleController>()?.current ?? CardStyle.cozy;
-    final tail = state.more.value ? 8 : 0;
+    final visible = state.filteredItems;
+    final tail = state.query.value.trim().isEmpty && state.more.value ? 8 : 0;
     return NotificationListener<ScrollNotification>(
       onNotification: state.onScroll,
       child: ScrollConfig(
@@ -76,9 +107,9 @@ class _ShelfScreenState extends BaseScreen<ShelfScreen>
               Dimens.gapXl,
             ),
             gridDelegate: style.posterGrid(context),
-            itemCount: state.items.length + (state.loading.value ? tail : 0),
+            itemCount: visible.length + (state.loading.value ? tail : 0),
             itemBuilder: (context, i) {
-              if (i >= state.items.length) {
+              if (i >= visible.length) {
                 return Skeletonizer(
                   child: Align(
                     alignment: Alignment.topCenter,
@@ -86,9 +117,9 @@ class _ShelfScreenState extends BaseScreen<ShelfScreen>
                   ),
                 );
               }
-              final item = widget.itemFor(context, i, state.items[i]);
+              final item = widget.itemFor(context, i, visible[i]);
               return Align(
-                key: ValueKey('shelf:${state.items[i].id}'),
+                key: ValueKey('shelf:${visible[i].id}'),
                 alignment: Alignment.topCenter,
                 child: _card(item),
               );

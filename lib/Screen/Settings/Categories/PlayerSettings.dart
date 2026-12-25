@@ -132,6 +132,23 @@ List<Setting> playerSettingsRows(
       (v) => update((x) => x.pauseOnBlur = v),
     ),
     switchSetting(
+      'Auto-close on inactivity',
+      'Close the video player after no screen touches for the set duration',
+      Icons.bedtime_rounded,
+      s.autoCloseInactive,
+      (v) => update((x) => x.autoCloseInactive = v),
+    ),
+    if (s.autoCloseInactive)
+      sliderSetting(
+        'Inactivity timeout',
+        '${s.autoCloseMinutes} min',
+        Icons.timer_off_rounded,
+        s.autoCloseMinutes,
+        5,
+        180,
+        (v) => update((x) => x.autoCloseMinutes = v),
+      ),
+    switchSetting(
       getString.playerAutoPlay,
       getString.playerAutoPlayDesc,
       Icons.skip_next_rounded,

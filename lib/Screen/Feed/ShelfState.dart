@@ -1,12 +1,15 @@
 import '../../Logger.dart';
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 
 import '../../Api/Discord/DiscordPresence.dart';
+import '../../Core/Services/MediaServiceController.dart';
 import '../../Core/Services/Model/Media.dart';
 import '../../Core/State/State.dart';
 import '../../Widgets/Components/ScreenState.dart';
+import 'FeedNavigation.dart';
 
 class ShelfState extends ScreenState {
   final String title;
@@ -25,6 +28,43 @@ class ShelfState extends ScreenState {
   late final Set<String> known;
   final loading = false.live;
   final Live<bool> more;
+  final searching = false.live;
+  final query = ''.live;
+  final searchController = TextEditingController();
+  final _random = Random();
+
+  List<Media> get filteredItems {
+    final needle = query.value.trim().toLowerCase();
+    if (needle.isEmpty) return items.toList();
+    return [
+      for (final m in items)
+        if ([m.name, m.nameRomaji, m.userPreferredName]
+            .whereType<String>()
+            .any((s) => s.toLowerCase().contains(needle)))
+          m,
+    ];
+  }
+
+  void toggleSearch() {
+    searching.value = !searching.value;
+    if (!searching.value) {
+      searchController.clear();
+      query.value = '';
+    }
+  }
+
+  void openRandom(BuildContext context) {
+    final pool = filteredItems;
+    if (pool.isEmpty) return;
+    final pick = pool[_random.nextInt(pool.length)];
+    final service = find<MediaServiceController>().currentService.value;
+    openDetail(context, service, pick);
+  }
+
+  @override
+  void onClose() {
+    searchController.dispose();
+  }
 
   DiscordPresence get presence =>
       DiscordPresence.browsing('Browsing a list', state: title);

@@ -157,6 +157,9 @@ class SearchState extends ScreenState {
         query.value.sort = 'TRENDING_DESC';
       }
       restart();
+    } else if (isMedia && spec.sorts.containsKey('TRENDING_DESC')) {
+      query.value.sort = 'TRENDING_DESC';
+      restart();
     }
   }
 

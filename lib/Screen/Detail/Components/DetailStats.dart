@@ -31,14 +31,30 @@ class DetailStats extends StatelessWidget {
     return '${d.inMinutes}m';
   }
 
-  static List<(String, String)> _items(Media m) => [
-    if ((m.meanScore ?? 0) > 0)
-      ('Score', (m.meanScore! / 10).toStringAsFixed(1)),
-    if ((m.popularity ?? 0) > 0) ('Popularity', compact(m.popularity!)),
-    if ((m.favourites ?? 0) > 0) ('Favorites', compact(m.favourites!)),
-    if (m.anime?.episodeDuration != null)
-      ('Duration', m.anime!.episodeDuration!.durationLabel),
-  ];
+  static String _totalLength(int minutes) {
+    final hours = minutes ~/ 60;
+    final mins = minutes % 60;
+    if (hours > 0 && mins > 0) return '${hours}h ${mins}m';
+    if (hours > 0) return '${hours}h';
+    return '${mins}m';
+  }
+
+  static List<(String, String)> _items(Media m) {
+    final duration = m.anime?.episodeDuration;
+    final episodes = m.anime?.totalEpisodes;
+    return [
+      if ((m.meanScore ?? 0) > 0)
+        ('Score', (m.meanScore! / 10).toStringAsFixed(1)),
+      if ((m.popularity ?? 0) > 0) ('Popularity', compact(m.popularity!)),
+      if ((m.favourites ?? 0) > 0) ('Favorites', compact(m.favourites!)),
+      if (duration != null) ('Duration', duration.durationLabel),
+      if (duration != null &&
+          duration > 0 &&
+          episodes != null &&
+          episodes > 1)
+        ('Total', _totalLength(episodes * duration)),
+    ];
+  }
 
   static Duration? _airingIn(Media m) {
     final at = m.anime?.nextAiringEpisodeTime;

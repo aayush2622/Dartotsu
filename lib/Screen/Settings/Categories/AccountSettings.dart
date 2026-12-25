@@ -8,6 +8,7 @@ import '../../../Model/Setting.dart';
 import '../../../Utils/Functions/NavigateToScreen.dart';
 import '../../../Widgets/Components/AlertDialogBuilder.dart';
 import '../../Login/LoginScreen.dart';
+import '../ExportList.dart';
 import '../SettingsSync/SettingsSyncScreen.dart';
 import '../Sync/SyncScreen.dart';
 import '../Discord/DiscordSettingsScreen.dart';
@@ -52,6 +53,12 @@ List<Setting> accountSettings(BuildContext context) {
       icon: Icons.sync_rounded,
       isActivity: true,
       onClick: () => navigateToPage(context, const SyncScreen()),
+    ),
+    Setting.normal(
+      name: 'Export list',
+      description: 'Save your ${service.name} list locally (XML, JSON, or tar.gz)',
+      icon: Icons.file_download_outlined,
+      onClick: () => showExportListSheet(context),
     ),
     Setting.normal(
       name: getString.settingsSync,

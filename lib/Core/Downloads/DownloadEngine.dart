@@ -433,11 +433,23 @@ class DownloadEngine extends AppController {
   }
 
   final _finished = <String>{};
+  final _finishedHistory = <String, List<String>>{};
 
   void markFinished(String serviceId, String mediaId, String unitKey) {
     if (!downloadAutoDeletePref.value) return;
-    if (isDownloaded(serviceId, mediaId, unitKey)) {
-      _finished.add(DownloadTask.idOf(serviceId, mediaId, unitKey));
+    if (!isDownloaded(serviceId, mediaId, unitKey)) return;
+    final id = DownloadTask.idOf(serviceId, mediaId, unitKey);
+    final nth = downloadAutoDeleteAfterPref.value.clamp(1, 10);
+    if (nth <= 1) {
+      _finished.add(id);
+      return;
+    }
+    final mediaKey = '$serviceId/$mediaId';
+    final history = _finishedHistory.putIfAbsent(mediaKey, () => <String>[])
+      ..remove(id)
+      ..add(id);
+    while (history.length >= nth) {
+      _finished.add(history.removeAt(0));
     }
   }
 

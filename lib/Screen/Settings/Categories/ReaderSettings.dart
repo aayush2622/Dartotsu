@@ -178,6 +178,20 @@ List<Setting> mangaReaderRows(
         s.animate,
         (v) => update((x) => x.animate = v),
       ),
+      switchSetting(
+        '3D page curl',
+        'Use a 3D page-turn curl animation for RTL and LTR modes',
+        Icons.auto_stories_rounded,
+        s.pageCurl,
+        (v) => update((x) => x.pageCurl = v),
+      ),
+      switchSetting(
+        'Page turn sound',
+        'Play subtle click and haptic feedback when turning pages',
+        Icons.volume_up_rounded,
+        s.pageTurnSound,
+        (v) => update((x) => x.pageTurnSound = v),
+      ),
     ] else ...[
       sliderSetting(
         getString.readerSidePadding,
