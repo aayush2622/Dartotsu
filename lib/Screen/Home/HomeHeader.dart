@@ -12,7 +12,6 @@ import '../../Core/Preferences/PrefManager.dart';
 import '../../Core/ThemeManager/ThemeController.dart';
 import '../../Utils/Extensions/ContextExtensions.dart';
 import '../Feed/FeedNavigation.dart';
-import '../Feed/RatingFilterSheet.dart';
 import '../../Utils/Functions/NavigateToScreen.dart';
 import '../MediaList/MediaListScreen.dart';
 import '../Social/SocialNavigation.dart';
@@ -131,7 +130,7 @@ class HomeHeader extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const RatingFilterButton(),
+                  const SizedBox(width: 6),
                   if (service.searchView != null)
                     IconButton(
                       icon: const Icon(Icons.search_rounded),
