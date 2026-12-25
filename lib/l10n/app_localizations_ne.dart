@@ -9099,4 +9099,127 @@ class AppLocalizationsNe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String get exportList => 'Export list';
+
+  @override
+  String exportListDesc(String service) {
+    return 'Save your $service list to a file (MAL XML, JSON or tar.gz)';
+  }
+
+  @override
+  String get exportListXmlAnime => 'MAL XML, anime (.xml)';
+
+  @override
+  String get exportListXmlManga => 'MAL XML, manga (.xml)';
+
+  @override
+  String get exportListJson => 'JSON (.json)';
+
+  @override
+  String get exportListArchive => 'Archive with XML and JSON (.tar.gz)';
+
+  @override
+  String exportListUnsupported(String service) {
+    return '$service does not support list export';
+  }
+
+  @override
+  String exportListLoading(String service) {
+    return 'Loading your $service list…';
+  }
+
+  @override
+  String get exportListEmpty => 'No list entries to export';
+
+  @override
+  String exportListDone(int count, String file) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Exported $count entries as $file',
+      one: 'Exported 1 entry as $file',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exportListFailed(String error) {
+    return 'Export failed: $error';
+  }
+
+  @override
+  String get downloadAutoDeleteAfter => 'Auto-delete after';
+
+  @override
+  String get downloadAutoDeleteAfterDesc =>
+      'Which finished chapter or episode to delete, counting back from the one just finished';
+
+  @override
+  String get downloadAutoDeleteNow => 'Now';
+
+  @override
+  String get downloadAutoDeleteSecond => '2nd';
+
+  @override
+  String get downloadAutoDeleteThird => '3rd';
+
+  @override
+  String get downloadAutoDeleteFourth => '4th';
+
+  @override
+  String get downloadAhead => 'Download ahead';
+
+  @override
+  String get downloadAheadDesc =>
+      'While the next chapter or episode is already downloaded, queue the ones after it';
+
+  @override
+  String get playerAutoClose => 'Auto-close when idle';
+
+  @override
+  String get playerAutoCloseDesc =>
+      'Close the player after a while without any input';
+
+  @override
+  String get playerAutoCloseTimeout => 'Idle timeout';
+
+  @override
+  String playerAutoCloseValue(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get playerAutoClosed => 'Player closed after being idle';
+
+  @override
+  String get readerPageCurl => '3D page curl';
+
+  @override
+  String get readerPageCurlDesc =>
+      'Turn pages with a curl animation in left-to-right and right-to-left modes';
+
+  @override
+  String get readerPageSound => 'Page turn sound';
+
+  @override
+  String get readerPageSoundDesc => 'Click and vibrate when the page changes';
+
+  @override
+  String get mediaNews => 'News';
+
+  @override
+  String mediaNewsTitle(String title) {
+    return 'News · $title';
+  }
+
+  @override
+  String get mediaNewsEmpty => 'No news found for this title';
+
+  @override
+  String get shelfRandom => 'Pick at random';
 }

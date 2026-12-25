@@ -132,6 +132,23 @@ List<Setting> playerSettingsRows(
       (v) => update((x) => x.pauseOnBlur = v),
     ),
     switchSetting(
+      getString.playerAutoClose,
+      getString.playerAutoCloseDesc,
+      Icons.bedtime_rounded,
+      s.autoCloseInactive,
+      (v) => update((x) => x.autoCloseInactive = v),
+    ),
+    if (s.autoCloseInactive)
+      sliderSetting(
+        getString.playerAutoCloseTimeout,
+        getString.playerAutoCloseValue(s.autoCloseMinutes),
+        Icons.timer_off_rounded,
+        s.autoCloseMinutes,
+        5,
+        180,
+        (v) => update((x) => x.autoCloseMinutes = v),
+      ),
+    switchSetting(
       getString.playerAutoPlay,
       getString.playerAutoPlayDesc,
       Icons.skip_next_rounded,

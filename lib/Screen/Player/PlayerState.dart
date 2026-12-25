@@ -1,12 +1,16 @@
 import '../../Core/Cast/CastService.dart';
 import '../../Core/Downloads/DownloadEngine.dart';
+import '../../Core/Downloads/DownloadQueue.dart';
+import '../Downloads/DownloadPicker.dart';
 import '../../Utils/Functions/DisplayMode.dart';
+import '../../Utils/Functions/NavigateToScreen.dart';
 
 import 'dart:async';
 import 'dart:io';
 
 import 'package:dartotsu_extension_bridge/Models/Video.dart' as v;
 import 'package:path/path.dart' as p;
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:screen_brightness/screen_brightness.dart';
@@ -296,6 +300,9 @@ class PlayerState extends ScreenState {
     current = this;
     settings = _effective();
     engine = PlayerEngine(settings);
+    GestureBinding.instance.pointerRouter.addGlobalRoute(_noteInput);
+    HardwareKeyboard.instance.addHandler(_noteKey);
+    _armIdleTimer();
     unawaited(SeekPreview.sweep());
     together.attach(this);
     fit.value = resizeFits[settings.resizeMode.clamp(0, 2)];
@@ -531,6 +538,9 @@ class PlayerState extends ScreenState {
     openCount--;
     if (identical(current, this)) current = null;
     _closed = true;
+    _idleTimer?.cancel();
+    GestureBinding.instance.pointerRouter.removeGlobalRoute(_noteInput);
+    HardwareKeyboard.instance.removeHandler(_noteKey);
     _feed?.cancel();
     _feedWatch?.dispose();
     if (cast.active || cast.sharing) unawaited(cast.stop());
@@ -1385,7 +1395,18 @@ class PlayerState extends ScreenState {
     final svc = request.service;
     final med = request.media;
     if (svc != null && med != null) {
-      find<DownloadEngine>().markFinished(svc.id, med.id, item.downloadKey);
+      final downloads = find<DownloadEngine>()
+        ..markFinished(svc.id, med.id, item.downloadKey);
+      final source = request.source;
+      if (source != null) {
+        downloads.downloadAhead(
+          service: svc,
+          media: med,
+          source: source,
+          units: asDownloadUnits([for (final i in items) ?i.unit]),
+          key: item.downloadKey,
+        );
+      }
     }
     unawaited(_trackProgress());
   }
@@ -1417,6 +1438,41 @@ class PlayerState extends ScreenState {
     unawaited(engine.setRate(value));
   }
 
+  Timer? _idleTimer;
+  DateTime _lastInput = DateTime.now();
+
+  Duration get _idleLimit =>
+      Duration(minutes: settings.autoCloseMinutes.clamp(1, 240));
+
+  void _noteInput(PointerEvent _) => _lastInput = DateTime.now();
+
+  bool _noteKey(KeyEvent _) {
+    _lastInput = DateTime.now();
+    return false;
+  }
+
+  void _armIdleTimer() {
+    _idleTimer?.cancel();
+    if (_closed || !settings.autoCloseInactive) return;
+    _lastInput = DateTime.now();
+    _idleTimer = Timer(_idleLimit, _onIdle);
+  }
+
+  void _onIdle() {
+    if (_closed || !settings.autoCloseInactive) return;
+    final left = _idleLimit - DateTime.now().difference(_lastInput);
+    if (cast.active || left > Duration.zero) {
+      _idleTimer = Timer(cast.active ? _idleLimit : left, _onIdle);
+      return;
+    }
+    if (!context.mounted) return;
+    unawaited(engine.pause());
+    snackString(getString.playerAutoClosed);
+    final route = ModalRoute.of(context);
+    if (route != null) Navigator.of(context).popUntil((r) => r == route);
+    popPage(context);
+  }
+
   void updateSettings(void Function(PlayerSettings s) change) {
     final before = settings.toJson();
     change(settings);
@@ -1425,6 +1481,10 @@ class PlayerState extends ScreenState {
       for (final k in {...before.keys, ...after.keys})
         if (before[k] != after[k]) k,
     };
+    if (changed.contains('autoCloseInactive') ||
+        changed.contains('autoCloseMinutes')) {
+      _armIdleTimer();
+    }
     if (changed.any((k) => k.startsWith('subtitle') || k == 'useLibass')) {
       unawaited(engine.applySubtitleStyle());
     }

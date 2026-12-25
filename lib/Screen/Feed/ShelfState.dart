@@ -1,5 +1,7 @@
 import '../../Logger.dart';
+
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 
@@ -25,6 +27,39 @@ class ShelfState extends ScreenState {
   late final Set<String> known;
   final loading = false.live;
   final Live<bool> more;
+  final searching = false.live;
+  final query = ''.live;
+  final searchController = TextEditingController();
+  final _random = Random();
+
+  List<Media> get filteredItems {
+    final needle = query.value.trim().toLowerCase();
+    if (needle.isEmpty) return items.toList();
+    return [
+      for (final m in items)
+        if ([
+          m.name,
+          m.nameRomaji,
+          m.userPreferredName,
+        ].any((n) => n?.toLowerCase().contains(needle) ?? false))
+          m,
+    ];
+  }
+
+  int randomIndex(int length) => _random.nextInt(length);
+
+  void toggleSearch() {
+    searching.value = !searching.value;
+    if (!searching.value) {
+      searchController.clear();
+      query.value = '';
+    }
+  }
+
+  @override
+  void onClose() {
+    searchController.dispose();
+  }
 
   DiscordPresence get presence =>
       DiscordPresence.browsing('Browsing a list', state: title);

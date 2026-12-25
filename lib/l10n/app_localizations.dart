@@ -16273,6 +16273,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{days, plural, =1{Token expires in 1 day} other{Token expires in {days} days}}'**
   String tokenExpiresIn(int days);
+
+  /// No description provided for @search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get search;
+
+  /// No description provided for @exportList.
+  ///
+  /// In en, this message translates to:
+  /// **'Export list'**
+  String get exportList;
+
+  /// No description provided for @exportListDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Save your {service} list to a file (MAL XML, JSON or tar.gz)'**
+  String exportListDesc(String service);
+
+  /// No description provided for @exportListXmlAnime.
+  ///
+  /// In en, this message translates to:
+  /// **'MAL XML, anime (.xml)'**
+  String get exportListXmlAnime;
+
+  /// No description provided for @exportListXmlManga.
+  ///
+  /// In en, this message translates to:
+  /// **'MAL XML, manga (.xml)'**
+  String get exportListXmlManga;
+
+  /// No description provided for @exportListJson.
+  ///
+  /// In en, this message translates to:
+  /// **'JSON (.json)'**
+  String get exportListJson;
+
+  /// No description provided for @exportListArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive with XML and JSON (.tar.gz)'**
+  String get exportListArchive;
+
+  /// No description provided for @exportListUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'{service} does not support list export'**
+  String exportListUnsupported(String service);
+
+  /// No description provided for @exportListLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your {service} list…'**
+  String exportListLoading(String service);
+
+  /// No description provided for @exportListEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No list entries to export'**
+  String get exportListEmpty;
+
+  /// No description provided for @exportListDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Exported 1 entry as {file}} other{Exported {count} entries as {file}}}'**
+  String exportListDone(int count, String file);
+
+  /// No description provided for @exportListFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Export failed: {error}'**
+  String exportListFailed(String error);
+
+  /// No description provided for @downloadAutoDeleteAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-delete after'**
+  String get downloadAutoDeleteAfter;
+
+  /// No description provided for @downloadAutoDeleteAfterDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Which finished chapter or episode to delete, counting back from the one just finished'**
+  String get downloadAutoDeleteAfterDesc;
+
+  /// No description provided for @downloadAutoDeleteNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get downloadAutoDeleteNow;
+
+  /// No description provided for @downloadAutoDeleteSecond.
+  ///
+  /// In en, this message translates to:
+  /// **'2nd'**
+  String get downloadAutoDeleteSecond;
+
+  /// No description provided for @downloadAutoDeleteThird.
+  ///
+  /// In en, this message translates to:
+  /// **'3rd'**
+  String get downloadAutoDeleteThird;
+
+  /// No description provided for @downloadAutoDeleteFourth.
+  ///
+  /// In en, this message translates to:
+  /// **'4th'**
+  String get downloadAutoDeleteFourth;
+
+  /// No description provided for @downloadAhead.
+  ///
+  /// In en, this message translates to:
+  /// **'Download ahead'**
+  String get downloadAhead;
+
+  /// No description provided for @downloadAheadDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'While the next chapter or episode is already downloaded, queue the ones after it'**
+  String get downloadAheadDesc;
+
+  /// No description provided for @playerAutoClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-close when idle'**
+  String get playerAutoClose;
+
+  /// No description provided for @playerAutoCloseDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Close the player after a while without any input'**
+  String get playerAutoCloseDesc;
+
+  /// No description provided for @playerAutoCloseTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Idle timeout'**
+  String get playerAutoCloseTimeout;
+
+  /// No description provided for @playerAutoCloseValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String playerAutoCloseValue(int minutes);
+
+  /// No description provided for @playerAutoClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Player closed after being idle'**
+  String get playerAutoClosed;
+
+  /// No description provided for @readerPageCurl.
+  ///
+  /// In en, this message translates to:
+  /// **'3D page curl'**
+  String get readerPageCurl;
+
+  /// No description provided for @readerPageCurlDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn pages with a curl animation in left-to-right and right-to-left modes'**
+  String get readerPageCurlDesc;
+
+  /// No description provided for @readerPageSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Page turn sound'**
+  String get readerPageSound;
+
+  /// No description provided for @readerPageSoundDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Click and vibrate when the page changes'**
+  String get readerPageSoundDesc;
+
+  /// No description provided for @mediaNews.
+  ///
+  /// In en, this message translates to:
+  /// **'News'**
+  String get mediaNews;
+
+  /// No description provided for @mediaNewsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'News · {title}'**
+  String mediaNewsTitle(String title);
+
+  /// No description provided for @mediaNewsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No news found for this title'**
+  String get mediaNewsEmpty;
+
+  /// No description provided for @shelfRandom.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick at random'**
+  String get shelfRandom;
 }
 
 class _AppLocalizationsDelegate

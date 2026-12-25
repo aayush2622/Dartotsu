@@ -4,6 +4,7 @@ import 'package:dartotsu_extension_bridge/dartotsu_extension_bridge.dart';
 import '../Services/MediaService.dart';
 import '../Services/Model/Media.dart';
 import 'DownloadEngine.dart';
+import 'DownloadPrefs.dart';
 import 'DownloadTask.dart';
 
 class DownloadUnit {
@@ -35,8 +36,8 @@ extension DownloadQueue on DownloadEngine {
     required Media media,
     required Source source,
     required List<DownloadUnit> units,
-    required StreamProfile profile,
-    required v.Video video,
+    required StreamProfile? profile,
+    required v.Video? video,
     required int? height,
     required List<v.Track> subtitles,
     List<v.Track> audios = const [],
@@ -62,7 +63,7 @@ extension DownloadQueue on DownloadEngine {
           episode: Map<String, Object?>.from(unit.raw.toJson()),
           profile: profile,
           createdAt: now + i,
-          video: i == 0 ? video.toJson() : null,
+          video: i == 0 ? video?.toJson() : null,
           height: height,
           folder: folder,
           torrentFile: i == 0 ? torrentFile : null,
@@ -70,6 +71,48 @@ extension DownloadQueue on DownloadEngine {
           audios: i == 0 ? [for (final t in audios) t.toJson()] : null,
         ),
     ]);
+  }
+
+  void downloadAhead({
+    required MediaService service,
+    required Media media,
+    required Source source,
+    required List<DownloadUnit> units,
+    required String key,
+  }) {
+    final count = downloadAheadPref.value;
+    if (count <= 0) return;
+    final list = {for (final u in units) u.key: u}.values.toList();
+    final at = list.indexWhere((u) => u.key == key);
+    if (at < 0 || at + 1 >= list.length) return;
+    final current = taskFor(service.id, media.id, key);
+    if (current == null ||
+        !current.isDone ||
+        !isDownloaded(service.id, media.id, list[at + 1].key)) {
+      return;
+    }
+    final next = notQueued(service, media, list.skip(at + 2).take(count));
+    if (next.isEmpty) return;
+    if (current.kind == DownloadKind.chapter) {
+      queueChapters(
+        service: service,
+        media: media,
+        source: source,
+        units: next,
+      );
+    } else {
+      queueVideos(
+        service: service,
+        media: media,
+        source: source,
+        units: next,
+        profile: current.profile,
+        video: null,
+        height: current.height,
+        subtitles: const [],
+        folder: current.folder,
+      );
+    }
   }
 
   void queueChapters({

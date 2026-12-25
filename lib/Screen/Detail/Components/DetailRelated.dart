@@ -11,6 +11,7 @@ import '../../../Utils/Extensions/ClickCursor.dart';
 import '../../../Utils/Functions/NavigateToScreen.dart';
 import '../../../Widgets/Components/Clickable.dart';
 import '../../WatchOrder/WatchOrderScreen.dart';
+import 'MediaNewsSheet.dart';
 
 List<ScreenWidget> prequelSequelWidgets(DetailHost host, Media m) {
   Media? find(String label) {
@@ -22,7 +23,7 @@ List<ScreenWidget> prequelSequelWidgets(DetailHost host, Media m) {
 
   final prequel = m.prequel ?? find('prequel');
   final sequel = m.sequel ?? find('sequel');
-  if (prequel == null && sequel == null) return const [];
+  if (prequel == null && sequel == null && _isLiveAction(m)) return const [];
   return [
     ScreenWidget.extra(
       DetailRelated(
@@ -35,6 +36,9 @@ List<ScreenWidget> prequelSequelWidgets(DetailHost host, Media m) {
   ];
 }
 
+bool _isLiveAction(Media m) =>
+    const ['movies/', 'tv/', 'shows/'].any(m.id.startsWith);
+
 class DetailRelated extends StatelessWidget {
   final DetailHost host;
   final Media? prequel;
@@ -42,58 +46,72 @@ class DetailRelated extends StatelessWidget {
 
   const DetailRelated(this.host, {this.prequel, this.sequel, super.key});
 
-  bool get _hasWatchOrder {
-    final media = host.media.value;
-    const liveAction = ['movies/', 'tv/', 'shows/'];
-    return media.isAnime && !liveAction.any(media.id.startsWith);
+  Widget _chip(
+    BuildContext context,
+    IconData icon,
+    String label,
+    VoidCallback onPressed,
+  ) {
+    final primary = context.colorScheme.primary;
+    return ActionChip(
+      mouseCursor: kClickCursor,
+      avatar: Icon(icon, size: 18, color: primary),
+      label: Text(label),
+      labelStyle: context.textTheme.labelLarge?.copyWith(
+        color: primary,
+        fontWeight: FontWeight.w700,
+      ),
+      color: WidgetStatePropertyAll(primary.withValues(alpha: 0.18)),
+      side: BorderSide(color: primary.withValues(alpha: 0.6)),
+      onPressed: onPressed,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final hasCards = prequel != null || sequel != null;
+    final media = host.media.value;
+    final liveAction = _isLiveAction(media);
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: Dimens.pagePad),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              if (prequel != null)
-                Expanded(child: _card(context, getString.prequel, prequel!)),
-              if (prequel != null && sequel != null)
-                SizedBox(width: Dimens.gap),
-              if (sequel != null)
-                Expanded(child: _card(context, getString.sequel, sequel!)),
-            ],
-          ),
-          if (_hasWatchOrder) ...[
-            SizedBox(height: Dimens.gapSm),
-            ActionChip(
-              mouseCursor: kClickCursor,
-              avatar: Icon(
-                Icons.account_tree_rounded,
-                size: 18,
-                color: context.colorScheme.primary,
-              ),
-              label: Text(getString.watchOrder),
-              labelStyle: context.textTheme.labelLarge?.copyWith(
-                color: context.colorScheme.primary,
-                fontWeight: FontWeight.w700,
-              ),
-              color: WidgetStatePropertyAll(
-                context.colorScheme.primary.withValues(alpha: 0.18),
-              ),
-              side: BorderSide(
-                color: context.colorScheme.primary.withValues(alpha: 0.6),
-              ),
-              onPressed: () => navigateToPage(
-                context,
-                WatchOrderScreen(
-                  service: host.service,
-                  media: host.media.value,
-                ),
-              ),
+          if (hasCards)
+            Row(
+              children: [
+                if (prequel != null)
+                  Expanded(child: _card(context, getString.prequel, prequel!)),
+                if (prequel != null && sequel != null)
+                  SizedBox(width: Dimens.gap),
+                if (sequel != null)
+                  Expanded(child: _card(context, getString.sequel, sequel!)),
+              ],
             ),
-          ],
+          if (hasCards && !liveAction) SizedBox(height: Dimens.gapSm),
+          if (!liveAction)
+            Wrap(
+              spacing: Dimens.gapSm,
+              runSpacing: Dimens.gapXs,
+              children: [
+                if (media.isAnime)
+                  _chip(
+                    context,
+                    Icons.account_tree_rounded,
+                    getString.watchOrder,
+                    () => navigateToPage(
+                      context,
+                      WatchOrderScreen(service: host.service, media: media),
+                    ),
+                  ),
+                _chip(
+                  context,
+                  Icons.newspaper_rounded,
+                  getString.mediaNews,
+                  () => showMediaNewsSheet(context, host.service, media),
+                ),
+              ],
+            ),
         ],
       ),
     );

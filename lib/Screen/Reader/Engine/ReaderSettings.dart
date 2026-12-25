@@ -103,6 +103,10 @@ class ReaderSettings {
   set keepOn(bool v) => _v['keepOn'] = v;
   bool get animate => _get('animate', true);
   set animate(bool v) => _v['animate'] = v;
+  bool get pageCurl => _get('pageCurl', false);
+  set pageCurl(bool v) => _v['pageCurl'] = v;
+  bool get pageTurnSound => _get('pageTurnSound', false);
+  set pageTurnSound(bool v) => _v['pageTurnSound'] = v;
   int get preload => _get('preload', 3);
   set preload(int v) => _v['preload'] = v;
   bool get autoNext => _get('autoNext', true);

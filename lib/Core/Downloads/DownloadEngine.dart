@@ -436,9 +436,22 @@ class DownloadEngine extends AppController {
 
   void markFinished(String serviceId, String mediaId, String unitKey) {
     if (!downloadAutoDeletePref.value) return;
-    if (isDownloaded(serviceId, mediaId, unitKey)) {
-      _finished.add(DownloadTask.idOf(serviceId, mediaId, unitKey));
+    if (!isDownloaded(serviceId, mediaId, unitKey)) return;
+    final id = DownloadTask.idOf(serviceId, mediaId, unitKey);
+    final nth = downloadAutoDeleteAfterPref.value.clamp(1, 10);
+    if (nth <= 1) {
+      _finished.add(id);
+      return;
     }
+    final key = 'downloadFinished/$serviceId/$mediaId';
+    final history = [
+      ...?loadCustomData<List<String>>(key, location: PrefLocation.CACHE),
+    ]..remove(id);
+    history.add(id);
+    while (history.length >= nth) {
+      _finished.add(history.removeAt(0));
+    }
+    saveCustomData<List<String>>(key, history, location: PrefLocation.CACHE);
   }
 
   void sweepFinished() {

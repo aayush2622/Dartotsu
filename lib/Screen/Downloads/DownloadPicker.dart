@@ -47,7 +47,7 @@ Future<void> downloadUnits(
       .notQueued(
         state.service,
         state.current,
-        _asDownloadUnits(
+        asDownloadUnits(
           state.anime || requested.length < 2
               ? requested
               : withoutDuplicateChapters(requested),
@@ -216,7 +216,7 @@ Future<void> downloadUnits(
     service: state.service,
     media: state.current,
     source: source,
-    units: _asDownloadUnits(units),
+    units: asDownloadUnits(units),
     profile: profile,
     video: video,
     height: height,
@@ -234,13 +234,13 @@ void _downloadChapters(WatchState state, Source source, List<WatchUnit> units) {
     service: state.service,
     media: state.current,
     source: source,
-    units: _asDownloadUnits(units),
+    units: asDownloadUnits(units),
   );
   logger('Download queued: ${units.length}', tag: 'DOWNLOAD');
   snackString(getString.downloadQueued(units.length));
 }
 
-List<DownloadUnit> _asDownloadUnits(List<WatchUnit> units) => [
+List<DownloadUnit> asDownloadUnits(List<WatchUnit> units) => [
   for (final u in units)
     DownloadUnit(key: u.key, number: u.value, title: u.title, raw: u.raw),
 ];

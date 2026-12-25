@@ -12,6 +12,16 @@ const downloadAutoDeletePref = Pref(
   false,
   PrefLocation.OTHER,
 );
+const downloadAutoDeleteAfterPref = Pref(
+  'downloadAutoDeleteAfter',
+  1,
+  PrefLocation.OTHER,
+);
+const downloadAheadPref = Pref(
+  'downloadAhead',
+  0,
+  PrefLocation.OTHER,
+);
 const downloadInfoFilePref = Pref(
   'downloadInfoFile',
   false,

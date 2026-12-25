@@ -8,6 +8,7 @@ import '../../../Model/Setting.dart';
 import '../../../Utils/Functions/NavigateToScreen.dart';
 import '../../../Widgets/Components/AlertDialogBuilder.dart';
 import '../../Login/LoginScreen.dart';
+import '../ExportList.dart';
 import '../SettingsSync/SettingsSyncScreen.dart';
 import '../Sync/SyncScreen.dart';
 import '../Discord/DiscordSettingsScreen.dart';
@@ -52,6 +53,12 @@ List<Setting> accountSettings(BuildContext context) {
       icon: Icons.sync_rounded,
       isActivity: true,
       onClick: () => navigateToPage(context, const SyncScreen()),
+    ),
+    Setting.normal(
+      name: getString.exportList,
+      description: getString.exportListDesc(service.name),
+      icon: Icons.file_download_outlined,
+      onClick: () => showExportListSheet(context),
     ),
     Setting.normal(
       name: getString.settingsSync,

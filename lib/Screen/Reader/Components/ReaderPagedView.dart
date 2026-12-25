@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../Engine/ReaderItems.dart';
 import '../Engine/ReaderSettings.dart';
@@ -22,13 +25,15 @@ class ReaderPagedView extends StatefulWidget {
 class _ReaderPagedViewState extends State<ReaderPagedView> {
   late final PageController _controller;
   final _zoomed = false.live;
+  int _lastPage = 0;
 
   ReaderState get state => widget.state;
 
   @override
   void initState() {
     super.initState();
-    _controller = PageController(initialPage: state.current.value);
+    _lastPage = state.current.value;
+    _controller = PageController(initialPage: _lastPage);
     state.jumper = _jump;
   }
 
@@ -44,13 +49,70 @@ class _ReaderPagedViewState extends State<ReaderPagedView> {
     if (state.settings.animate && (index - state.current.value).abs() <= 1) {
       await _controller.animateToPage(
         index,
-        duration: animDuration(220),
+        duration: animDuration(state.settings.pageCurl ? 380 : 220),
         curve: Curves.easeOutCubic,
       );
     } else {
       _controller.jumpToPage(index);
     }
   }
+
+  void _onPageChanged(int index) {
+    if (index != _lastPage && state.settings.pageTurnSound) {
+      unawaited(HapticFeedback.selectionClick());
+      unawaited(SystemSound.play(SystemSoundType.click));
+    }
+    _lastPage = index;
+    state.onVisible(index);
+  }
+
+  // One tree shape at rest and in motion, or a swipe rebuilds the page and loses its zoom.
+  Widget _curled(int index, Widget child, ReaderSettings settings) =>
+      AnimatedBuilder(
+        animation: _controller,
+        child: child,
+        builder: (context, content) {
+          final page =
+              _controller.hasClients && _controller.position.haveDimensions
+              ? _controller.page ?? index.toDouble()
+              : index.toDouble();
+          var delta = (page - index).clamp(-1.0, 1.0);
+          if (delta.abs() < 0.001) delta = 0;
+          final turn = delta * (settings.reversed ? -1.0 : 1.0);
+          final spine = turn < 0 ? Alignment.centerRight : Alignment.centerLeft;
+          final shade = delta.abs() * 0.45;
+          return Transform(
+            alignment: spine,
+            transform: turn == 0
+                ? Matrix4.identity()
+                : (Matrix4.identity()
+                    ..setEntry(3, 2, 0.0014)
+                    ..rotateY(turn * 1.15)),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                content!,
+                if (delta != 0)
+                  IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: spine,
+                          end: -spine,
+                          colors: [
+                            Colors.black.withValues(alpha: shade),
+                            Colors.black.withValues(alpha: shade * 0.25),
+                            Colors.transparent,
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
+      );
 
   @override
   Widget build(BuildContext context) => Watch(() => _build(context));
@@ -59,6 +121,7 @@ class _ReaderPagedViewState extends State<ReaderPagedView> {
     final settings = state.settings;
     final items = state.items.toList();
     final zoomed = _zoomed.value;
+    final curl = settings.pageCurl && !settings.vertical;
     state.settingsVersion.value;
     return OverscrollNext(
       state: state,
@@ -70,8 +133,11 @@ class _ReaderPagedViewState extends State<ReaderPagedView> {
             ? const NeverScrollableScrollPhysics()
             : const PageScrollPhysics(),
         itemCount: items.length,
-        onPageChanged: state.onVisible,
-        itemBuilder: (context, i) => _page(context, items[i], settings),
+        onPageChanged: _onPageChanged,
+        itemBuilder: (context, i) {
+          final child = _page(context, items[i], settings);
+          return curl ? _curled(i, child, settings) : child;
+        },
       ),
     );
   }

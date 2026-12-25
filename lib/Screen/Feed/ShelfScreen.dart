@@ -51,18 +51,53 @@ class _ShelfScreenState extends BaseScreen<ShelfScreen>
   DiscordPresence? get presence => state.presence;
 
   @override
-  Widget buildContent(BuildContext context) => Scaffold(
-    backgroundColor: Colors.transparent,
-    appBar: AppScreenBar(title: widget.title),
-    body: state.items.isEmpty ? _empty() : _grid(context),
-  );
+  Widget buildContent(BuildContext context) {
+    final visible = state.filteredItems;
+    final searching = state.searching.value;
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      appBar: AppScreenBar(
+        title: searching ? null : widget.title,
+        titleWidget: searching
+            ? TextField(
+                controller: state.searchController,
+                autofocus: true,
+                textInputAction: TextInputAction.search,
+                onChanged: (v) => state.query.value = v,
+                decoration: InputDecoration(
+                  hintText: widget.title,
+                  border: InputBorder.none,
+                  isDense: true,
+                ),
+              )
+            : null,
+        actions: [
+          IconButton(
+            tooltip: searching ? getString.cancel : getString.search,
+            icon: Icon(searching ? Icons.close_rounded : Icons.search_rounded),
+            onPressed: state.toggleSearch,
+          ),
+          if (visible.isNotEmpty)
+            IconButton(
+              tooltip: getString.shelfRandom,
+              icon: const Icon(Icons.casino_rounded),
+              onPressed: () {
+                final i = state.randomIndex(visible.length);
+                widget.itemFor(context, i, visible[i]).onTap?.call();
+              },
+            ),
+        ],
+      ),
+      body: visible.isEmpty ? _empty() : _grid(context, visible),
+    );
+  }
 
   Widget _empty() =>
       EmptyState(icon: Icons.inbox_rounded, title: getString.nothingHereYet);
 
-  Widget _grid(BuildContext context) {
+  Widget _grid(BuildContext context, List<Media> visible) {
     final style = tryFind<CardStyleController>()?.current ?? CardStyle.cozy;
-    final tail = state.more.value ? 8 : 0;
+    final tail = state.query.value.trim().isEmpty && state.more.value ? 8 : 0;
     return NotificationListener<ScrollNotification>(
       onNotification: state.onScroll,
       child: ScrollConfig(
@@ -76,9 +111,9 @@ class _ShelfScreenState extends BaseScreen<ShelfScreen>
               Dimens.gapXl,
             ),
             gridDelegate: style.posterGrid(context),
-            itemCount: state.items.length + (state.loading.value ? tail : 0),
+            itemCount: visible.length + (state.loading.value ? tail : 0),
             itemBuilder: (context, i) {
-              if (i >= state.items.length) {
+              if (i >= visible.length) {
                 return Skeletonizer(
                   child: Align(
                     alignment: Alignment.topCenter,
@@ -86,9 +121,9 @@ class _ShelfScreenState extends BaseScreen<ShelfScreen>
                   ),
                 );
               }
-              final item = widget.itemFor(context, i, state.items[i]);
+              final item = widget.itemFor(context, i, visible[i]);
               return Align(
-                key: ValueKey('shelf:${state.items[i].id}'),
+                key: ValueKey('shelf:${visible[i].id}'),
                 alignment: Alignment.topCenter,
                 child: _card(item),
               );

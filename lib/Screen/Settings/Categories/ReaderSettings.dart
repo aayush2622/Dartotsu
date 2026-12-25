@@ -178,6 +178,20 @@ List<Setting> mangaReaderRows(
         s.animate,
         (v) => update((x) => x.animate = v),
       ),
+      switchSetting(
+        getString.readerPageCurl,
+        getString.readerPageCurlDesc,
+        Icons.auto_stories_rounded,
+        s.pageCurl,
+        (v) => update((x) => x.pageCurl = v),
+      ),
+      switchSetting(
+        getString.readerPageSound,
+        getString.readerPageSoundDesc,
+        Icons.volume_up_rounded,
+        s.pageTurnSound,
+        (v) => update((x) => x.pageTurnSound = v),
+      ),
     ] else ...[
       sliderSetting(
         getString.readerSidePadding,

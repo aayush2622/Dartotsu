@@ -693,19 +693,34 @@ class SimklQueries extends Queries {
       1,
       query.isEmpty ? 60 : 50,
     );
-    final data = await client.get(
-      query.isEmpty ? browse! : '/search/$type',
-      query: {
-        if (query.isNotEmpty) 'q': query,
-        'limit': '$limit',
-        'page': '${results.page ?? 1}',
-      },
-    );
-    final found = (data as List?) ?? const [];
+    final signedIn = client.hasToken;
+    var found = const <dynamic>[];
+    if (signedIn || query.isEmpty) {
+      try {
+        final data = await client.get(
+          query.isEmpty ? browse! : '/search/$type',
+          query: {
+            if (query.isNotEmpty) 'q': query,
+            'limit': '$limit',
+            'page': '${results.page ?? 1}',
+          },
+          auth: signedIn,
+        );
+        found = (data as List?) ?? const [];
+      } catch (e, st) {
+        if (signedIn) rethrow;
+        logError('SimklSearch', e, st);
+      }
+    }
     var items = [
       for (final item in found)
         ?mapSimklItem((item as Map).cast<String, dynamic>(), kind: kind),
     ];
+    if (items.isEmpty && !signedIn && (results.page ?? 1) == 1) {
+      return results
+        ..results = await _publicSearch(kind, query, results)
+        ..hasNextPage = false;
+    }
     if (query.isNotEmpty && (results.seasonYear ?? results.startYear) != null) {
       items = [
         for (final m in items)
@@ -715,6 +730,70 @@ class SimklQueries extends Queries {
     return results
       ..results = items
       ..hasNextPage = found.length >= limit;
+  }
+
+  Future<List<Media>> _publicSearch(
+    SimklKind kind,
+    String query,
+    SearchResults results,
+  ) async {
+    final files = await Future.wait([
+      for (final file in const ['month_500', 'week_500', 'today_500'])
+        client.get(
+          '$simklData/discover/trending/${kind.path}/$file.json',
+          auth: false,
+        ),
+    ]);
+    final needle = query.toLowerCase();
+    final year = results.seasonYear ?? results.startYear;
+    final genres = [
+      for (final g in results.genres ?? const <String>[]) g.toLowerCase(),
+    ];
+    final country = results.countryOfOrigin?.trim().toLowerCase() ?? '';
+
+    bool matches(Media m) {
+      if (year != null && m.startDate?.year != year) return false;
+      if (country.isNotEmpty && m.countryOfOrigin?.toLowerCase() != country) {
+        return false;
+      }
+      if (needle.isNotEmpty &&
+          ![
+            m.name,
+            m.nameRomaji,
+            m.userPreferredName,
+          ].any((n) => n?.toLowerCase().contains(needle) ?? false)) {
+        return false;
+      }
+      if (genres.isEmpty) return true;
+      final own = {for (final g in m.genres) g.toLowerCase()};
+      return genres.every(own.contains);
+    }
+
+    final seen = <String>{};
+    final out = <Media>[];
+    for (final data in files) {
+      for (final raw in (data as List?) ?? const []) {
+        if (raw is! Map) continue;
+        final media = mapSimklItem(raw.cast<String, dynamic>(), kind: kind);
+        if (media != null && seen.add(media.id) && matches(media)) {
+          out.add(media);
+        }
+      }
+    }
+    switch (results.sort) {
+      case 'SCORE_DESC' || 'RANK':
+        out.sort((a, b) => (b.meanScore ?? 0).compareTo(a.meanScore ?? 0));
+      case 'START_DATE_DESC' || 'RELEASE_DATE':
+        out.sort(
+          (a, b) => (b.startDate?.year ?? 0).compareTo(a.startDate?.year ?? 0),
+        );
+      case 'TITLE_ROMAJI' || 'TITLE':
+        out.sort(
+          (a, b) =>
+              a.mainName.toLowerCase().compareTo(b.mainName.toLowerCase()),
+        );
+    }
+    return out;
   }
 }
 

@@ -60,6 +60,10 @@ class PlayerSettings {
   set autoRotate(bool v) => _v['autoRotate'] = v;
   bool get pauseOnBlur => _get('pauseOnBlur', false);
   set pauseOnBlur(bool v) => _v['pauseOnBlur'] = v;
+  bool get autoCloseInactive => _get('autoCloseInactive', false);
+  set autoCloseInactive(bool v) => _v['autoCloseInactive'] = v;
+  int get autoCloseMinutes => _get('autoCloseMinutes', 30);
+  set autoCloseMinutes(int v) => _v['autoCloseMinutes'] = v;
   bool get autoPlay => _get('autoPlay', true);
   set autoPlay(bool v) => _v['autoPlay'] = v;
   bool get resume => _get('resume', true);

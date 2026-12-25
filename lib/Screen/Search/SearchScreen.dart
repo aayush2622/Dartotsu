@@ -448,7 +448,40 @@ class _SearchScreenState extends BaseScreen<SearchScreen>
   });
 
   Widget _body() => Watch(() {
-    if (!state.hasCriteria) return _historyView();
+    if (state.hasCriteria) return _results();
+    if (!state.showsTrending) return _historyView();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _historyChips(),
+        Expanded(child: _results()),
+      ],
+    );
+  });
+
+  Widget _historyChips() => Watch(() {
+    state.historyTick.value;
+    final items = state.history;
+    if (items.isEmpty) return const SizedBox.shrink();
+    return SizedBox(
+      height: 48,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: EdgeInsets.symmetric(horizontal: Dimens.pagePad),
+        itemCount: items.length,
+        separatorBuilder: (_, _) => SizedBox(width: Dimens.gapSm),
+        itemBuilder: (_, i) => Center(
+          child: InputChip(
+            label: Text(items[i]),
+            onPressed: () => state.useTerm(items[i]),
+            onDeleted: () => state.forget(items[i]),
+          ),
+        ),
+      ),
+    );
+  });
+
+  Widget _results() => Watch(() {
     if (state.loading.value && state.items.isEmpty) {
       return _grid(_skeletons(), skeleton: true);
     }
