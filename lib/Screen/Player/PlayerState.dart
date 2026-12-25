@@ -141,6 +141,7 @@ class PlayerState extends ScreenState {
   Timer? _brightnessTimer;
   Timer? _seekForwardTimer;
   Timer? _seekBackwardTimer;
+  Timer? _holdMoveTimer;
   Timer? _osdTimer;
   Timer? _saveTimer;
   Timer? _busyTimer;
@@ -1729,17 +1730,24 @@ class PlayerState extends ScreenState {
 
   void holdMove(double dx) {
     if (!holdActive.value) return;
-    final next = (_speedBeforeHold * (settings.holdSpeed + dx * 0.01)).clamp(
-      0.25,
-      16.0,
+    _holdMoveTimer?.cancel();
+    _holdMoveTimer = Timer(
+      const Duration(milliseconds: 150),
+      () {
+        final next = (_speedBeforeHold * (settings.holdSpeed + dx * 0.01)).clamp(
+          0.25,
+          16.0,
+        );
+        holdSpeedValue.value = double.parse(next.toStringAsFixed(2));
+        unawaited(engine.setRate(holdSpeedValue.value));
+      },
     );
-    holdSpeedValue.value = double.parse(next.toStringAsFixed(2));
-    unawaited(engine.setRate(holdSpeedValue.value));
   }
 
   void holdEnd() {
     if (!holdActive.value) return;
     holdActive.value = false;
+    _holdMoveTimer?.cancel();
     unawaited(engine.setRate(_speedBeforeHold));
   }
 
