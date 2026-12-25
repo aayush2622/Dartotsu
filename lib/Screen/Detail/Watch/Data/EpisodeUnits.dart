@@ -1,6 +1,7 @@
 import 'package:dartotsu_extension_bridge/dartotsu_extension_bridge.dart';
 import 'package:dartotsu_extension_bridge/toolkit.dart';
 
+import 'EpisodeAudio.dart';
 import 'EpisodeMeta.dart';
 
 export 'package:dartotsu_extension_bridge/toolkit.dart'
@@ -27,6 +28,8 @@ class WatchUnit {
   String? thumbnail;
   bool filler;
   bool recap;
+  bool hasSub;
+  bool hasDub;
   DateTime? uploaded;
   DateTime? aired;
   int? runtime;
@@ -43,6 +46,8 @@ class WatchUnit {
     this.thumbnail,
     this.filler = false,
     this.recap = false,
+    this.hasSub = false,
+    this.hasDub = false,
     this.uploaded,
     this.aired,
     this.runtime,
@@ -157,6 +162,9 @@ WatchUnit _unit(DEpisode ep, EpisodeMeta? meta, String fallback, bool anime) {
       : (own?.isNotEmpty ?? false)
       ? own!
       : '';
+  final audio = anime
+      ? parseSubDub(scanlator: ep.scanlator, title: ep.name)
+      : const SubDubInfo();
   return WatchUnit(
     raw: ep,
     number: ep.episodeNumber,
@@ -173,6 +181,8 @@ WatchUnit _unit(DEpisode ep, EpisodeMeta? meta, String fallback, bool anime) {
         : null,
     filler: meta?.filler == true || ep.filler == true,
     recap: meta?.recap == true,
+    hasSub: audio.hasSub,
+    hasDub: audio.hasDub,
     uploaded: parseUploadDate(ep.dateUpload),
     aired: meta?.aired,
     runtime: meta?.runtime,

@@ -171,6 +171,18 @@ class UnitTile extends StatelessWidget {
     final scheme = context.colorScheme;
     return [
       if (downloadId != null) DownloadBadge(id: downloadId!),
+      if (anime && unit.hasSub)
+        _iconBadge(
+          Icons.closed_caption_outlined,
+          scheme.primaryContainer,
+          scheme.onPrimaryContainer,
+        ),
+      if (anime && unit.hasDub)
+        _iconBadge(
+          Icons.mic_none_rounded,
+          scheme.secondaryContainer,
+          scheme.onSecondaryContainer,
+        ),
       if (unit.filler)
         _badge(
           context,
@@ -187,6 +199,18 @@ class UnitTile extends StatelessWidget {
         ),
     ];
   }
+
+  Widget _iconBadge(IconData icon, Color background, Color color) =>
+      DecoratedBox(
+        decoration: BoxDecoration(
+          color: background,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+          child: Icon(icon, size: 14, color: color),
+        ),
+      );
 
   Widget _bar(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: 6),
@@ -325,6 +349,7 @@ class UnitTile extends StatelessWidget {
                       if (meta.isNotEmpty ||
                           unit.filler ||
                           unit.recap ||
+                          (anime && (unit.hasSub || unit.hasDub)) ||
                           downloadId != null)
                         Padding(
                           padding: const EdgeInsets.only(top: 4),

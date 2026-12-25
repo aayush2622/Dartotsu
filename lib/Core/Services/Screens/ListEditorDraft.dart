@@ -1,3 +1,4 @@
+import '../Api/Progress.dart';
 import '../Model/Date.dart';
 import '../Model/Media.dart';
 import '../../State/State.dart';
@@ -59,8 +60,23 @@ class ListEditorDraft {
   }
 
   void applyTo(Media media) {
+    final finishing =
+        progress.value > (media.userProgress ?? 0) &&
+        !const {'DROPPED', 'PAUSED', 'REPEATING'}.contains(status.value) &&
+        reachesEnd(media, progress.value);
+    final nextStatus = finishing ? 'COMPLETED' : status.value;
+    final completing =
+        nextStatus == 'COMPLETED' && media.userStatus != 'COMPLETED';
+    var nextStarted = startedAt.value;
+    var nextCompleted = completedAt.value;
+    if (completing && finishing && nextStarted?.year == null) {
+      nextStarted = currentDate();
+    }
+    if (completing && nextCompleted?.year == null) {
+      nextCompleted = currentDate();
+    }
     media
-      ..userStatus = status.value
+      ..userStatus = nextStatus
       ..userProgress = progress.value
       ..userVolume = volume.value
       ..userScore = score.value
@@ -68,7 +84,7 @@ class ListEditorDraft {
       ..hiddenFromStatusLists = hiddenFromStatusLists.value
       ..userRepeat = repeat.value
       ..notes = notes.value
-      ..userStartedAt = startedAt.value
-      ..userCompletedAt = completedAt.value;
+      ..userStartedAt = nextStarted
+      ..userCompletedAt = nextCompleted;
   }
 }

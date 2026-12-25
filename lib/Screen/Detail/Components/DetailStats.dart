@@ -10,6 +10,7 @@ import '../../../Utils/Extensions/IntExtensions.dart';
 import '../../../Utils/Extensions/Responsive.dart';
 import '../../../Core/State/State.dart';
 import '../../../Core/ThemeManager/LanguageSwitcher.dart';
+import '../Watch/Data/EpisodeAudio.dart';
 import 'MangaForecast.dart';
 
 class DetailStats extends StatelessWidget {
@@ -53,7 +54,11 @@ class DetailStats extends StatelessWidget {
     final items = this.items?.call(m) ?? _items(m);
     final airing = _airingIn(m);
     final forecast = MangaForecasts.of(m, host.service)?.value;
-    if (items.isEmpty && airing == null && forecast == null) {
+    final subDub = m.isAnime ? SubDubStore.of(host.service.id, m.id) : null;
+    if (items.isEmpty &&
+        airing == null &&
+        forecast == null &&
+        (subDub == null || !subDub.hasAny)) {
       return const SizedBox.shrink();
     }
     final scheme = context.colorScheme;
@@ -84,11 +89,47 @@ class DetailStats extends StatelessWidget {
               if (items.isNotEmpty) SizedBox(height: Dimens.gapLg - 2),
               _forecast(context, forecast),
             ],
+            if (subDub != null && subDub.hasAny) ...[
+              if (items.isNotEmpty || airing != null || forecast != null)
+                SizedBox(height: Dimens.gapSm),
+              _subDubRow(context, subDub),
+            ],
           ],
         ),
       ),
     );
   });
+
+  Widget _subDubRow(BuildContext context, SubDubCounts counts) {
+    final scheme = context.colorScheme;
+    final style = context.textTheme.labelLarge?.copyWith(
+      fontWeight: FontWeight.w600,
+      color: scheme.onSurface,
+    );
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        if (counts.sub > 0) ...[
+          Icon(Icons.closed_caption_outlined, size: 18, color: scheme.primary),
+          const SizedBox(width: 4),
+          Text('${counts.sub}', style: style),
+        ],
+        if (counts.sub > 0 && counts.dub > 0)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Text(
+              '|',
+              style: style?.copyWith(color: scheme.onSurfaceVariant),
+            ),
+          ),
+        if (counts.dub > 0) ...[
+          Icon(Icons.mic_none_rounded, size: 18, color: scheme.secondary),
+          const SizedBox(width: 4),
+          Text('${counts.dub}', style: style),
+        ],
+      ],
+    );
+  }
 
   Widget _stat(BuildContext context, String label, String value) {
     final scheme = context.colorScheme;

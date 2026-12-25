@@ -82,6 +82,8 @@ class AnilistDetailView extends DetailScreenView {
           ),
         ),
       ..._tags(m, host),
+      ..._rankings(m),
+      ..._externalLinks(m),
       ...prequelSequelWidgets(host, m),
       ScreenWidget.extra(
         ReviewsShelf(key: ValueKey('reviews-${m.id}'), media: m, view: this),
@@ -179,6 +181,18 @@ class AnilistDetailView extends DetailScreenView {
         ),
       ),
     ];
+  }
+
+  List<ScreenWidget> _rankings(Media m) {
+    if (m is! AnilistMedia || m.rankings.isEmpty) return const [];
+    return [
+      ScreenWidget.data(getString.rankings, ScreenData(chips: m.rankings)),
+    ];
+  }
+
+  List<ScreenWidget> _externalLinks(Media m) {
+    if (m is! AnilistMedia || m.externalLinks.isEmpty) return const [];
+    return linkChips(getString.externalLinks, m.externalLinks);
   }
 }
 

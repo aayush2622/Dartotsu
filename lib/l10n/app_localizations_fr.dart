@@ -9172,4 +9172,61 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get markupImage => 'Image';
+
+  @override
+  String get dubbedReleases => 'Dubbed releases';
+
+  @override
+  String get dubFilterOff => 'Showing all releases';
+
+  @override
+  String get dubFilterOn => 'Showing dubbed releases only';
+
+  @override
+  String get dubLoadFailed => 'Could not load the dub release schedule';
+
+  @override
+  String get repositoryUrlOrShortcode => 'Repository URL or shortcode';
+
+  @override
+  String get repositoryAlreadyAdded => 'Repository already added';
+
+  @override
+  String get readerMangaAutoMode => 'Manga mode (Auto)';
+
+  @override
+  String get readerWebtoonAutoMode => 'Webtoon mode (Auto)';
+
+  @override
+  String get readerWebtoon => 'Webtoon';
+
+  @override
+  String get reconnectNow => 'Reconnect now';
+
+  @override
+  String get rankings => 'Rankings';
+
+  @override
+  String get externalLinks => 'External links';
+
+  @override
+  String dubEpisode(int episode) {
+    return 'Dub Ep $episode';
+  }
+
+  @override
+  String shortcodeNotFound(String code) {
+    return 'No repository found for \"$code\"';
+  }
+
+  @override
+  String tokenExpiresIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Token expires in $days days',
+      one: 'Token expires in 1 day',
+    );
+    return '$_temp0';
+  }
 }

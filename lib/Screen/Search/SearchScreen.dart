@@ -230,6 +230,7 @@ class _SearchScreenState extends BaseScreen<SearchScreen>
     final spec = state.spec;
     final q = state.query.value;
     final chips = q.toChipList();
+    if (spec.sorts.isNotEmpty) chips.removeWhere((c) => c.type == 'SORT');
     return Column(
       children: [
         if (spec.onList || spec.notOnList || spec.adult)
@@ -254,6 +255,41 @@ class _SearchScreenState extends BaseScreen<SearchScreen>
                     state.restart();
                   }),
               ],
+            ),
+          ),
+        if (spec.sorts.isNotEmpty)
+          SizedBox(
+            height: 44,
+            child: _fadeEnd(
+              ScrollConfig(
+                context,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: EdgeInsetsDirectional.only(
+                    start: Dimens.gap,
+                    end: _chipFade,
+                    top: 4,
+                    bottom: 4,
+                  ),
+                  itemCount: spec.sorts.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 6),
+                  itemBuilder: (_, i) {
+                    final entry = spec.sorts.entries.elementAt(i);
+                    final selected = q.sort == entry.key;
+                    return ChoiceChip(
+                      mouseCursor: kClickCursor,
+                      label: Text(entry.value),
+                      selected: selected,
+                      showCheckmark: false,
+                      visualDensity: VisualDensity.compact,
+                      onSelected: (_) {
+                        q.sort = selected ? null : entry.key;
+                        state.restart();
+                      },
+                    );
+                  },
+                ),
+              ),
             ),
           ),
         Row(

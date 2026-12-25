@@ -5,8 +5,10 @@ import '../../../Core/Fonts/AppFonts.dart';
 import '../../../Core/State/State.dart';
 
 const _globalKey = 'readerSettings';
+const _webtoonKey = 'webtoonReaderSettings';
 
 const readerModes = ['auto', 'rtl', 'ltr', 'vertical', 'webtoon', 'continuous'];
+const readerSpecificModes = ['rtl', 'ltr', 'vertical', 'webtoon', 'continuous'];
 const readerTapZones = ['default', 'lshaped', 'kindle', 'edge', 'off'];
 const readerScales = ['fit', 'width', 'height', 'original', 'smart'];
 const readerBackgrounds = ['black', 'gray', 'white', 'theme'];
@@ -24,16 +26,16 @@ final _longStrip = RegExp(
   caseSensitive: false,
 );
 
-String autoReaderMode({
+bool isWebtoonMedia({
   String? format,
   String? country,
   Iterable<String> labels = const [],
 }) {
   final kind = (format ?? '').toUpperCase();
-  if (kind == 'MANHWA' || kind == 'MANHUA') return 'webtoon';
-  if (labels.any(_longStrip.hasMatch)) return 'webtoon';
+  if (kind == 'MANHWA' || kind == 'MANHUA') return true;
+  if (labels.any(_longStrip.hasMatch)) return true;
   final origin = (country ?? '').toUpperCase();
-  return origin == 'KR' || origin == 'CN' ? 'webtoon' : 'rtl';
+  return origin == 'KR' || origin == 'CN';
 }
 
 class ReaderSettings {
@@ -70,8 +72,12 @@ class ReaderSettings {
     return fallback;
   }
 
-  String get mode => _get('mode', 'ltr');
+  String get mode => _get('mode', 'auto');
   set mode(String v) => _v['mode'] = v;
+  String get mangaMode => _get('mangaMode', 'rtl');
+  set mangaMode(String v) => _v['mangaMode'] = v;
+  String get webtoonMode => _get('webtoonMode', 'webtoon');
+  set webtoonMode(String v) => _v['webtoonMode'] = v;
   String get effectiveMode => mode == 'auto' ? autoMode : mode;
   bool get scrolls => isScrollMode(effectiveMode);
   bool get reversed => effectiveMode == 'rtl';
@@ -181,11 +187,20 @@ class ReaderSettings {
 class ReaderPrefs {
   ReaderPrefs._();
 
-  static final global = Live<ReaderSettings>(_load());
+  /// Layout settings webtoons keep for themselves; the rest is shared.
+  static const webtoonKeys = {'mode', 'sidePadding', 'pageGap', 'cropBorders'};
 
-  static ReaderSettings _load() {
+  static final global = Live<ReaderSettings>(_load(_globalKey));
+
+  /// Only the [webtoonKeys] that differ from [global].
+  static final webtoon = Live<ReaderSettings>(_load(_webtoonKey));
+
+  static ReaderSettings get webtoonBase =>
+      global.value.merged(webtoon.value.toJson());
+
+  static ReaderSettings _load(String key) {
     final raw = PrefManager.getCustomVal<Map>(
-      _globalKey,
+      key,
       location: PrefLocation.READER,
     );
     return raw == null
@@ -193,21 +208,51 @@ class ReaderPrefs {
         : ReaderSettings(Map<String, Object?>.from(raw));
   }
 
-  static void update(void Function(ReaderSettings s) change) {
-    final next = global.value.copy();
-    change(next);
-    global.value = next;
+  static void _save(
+    Live<ReaderSettings> store,
+    String key,
+    ReaderSettings next,
+  ) {
+    store.value = next;
     PrefManager.setCustomVal<Map>(
-      _globalKey,
+      key,
       next.toJson(),
       location: PrefLocation.READER,
     );
   }
 
-  static void reload() => global.value = _load();
+  static void update(void Function(ReaderSettings s) change) {
+    final next = global.value.copy();
+    change(next);
+    _save(global, _globalKey, next);
+  }
+
+  static void updateWebtoon(void Function(ReaderSettings s) change) {
+    final before = webtoonBase;
+    final next = before.copy();
+    change(next);
+    final shared = next.diff(before);
+    final own = {
+      for (final key in webtoonKeys)
+        if (shared.containsKey(key)) key: shared.remove(key),
+    };
+    if (shared.isNotEmpty) {
+      _save(global, _globalKey, global.value.merged(shared));
+    }
+    if (own.isNotEmpty) {
+      _save(webtoon, _webtoonKey, webtoon.value.merged(own));
+    }
+  }
+
+  static void reload() {
+    global.value = _load(_globalKey);
+    webtoon.value = _load(_webtoonKey);
+  }
 
   static void reset() {
     global.value = ReaderSettings();
+    webtoon.value = ReaderSettings();
     PrefManager.removeCustomVal(_globalKey, location: PrefLocation.READER);
+    PrefManager.removeCustomVal(_webtoonKey, location: PrefLocation.READER);
   }
 }

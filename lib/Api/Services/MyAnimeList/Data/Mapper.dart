@@ -169,6 +169,7 @@ Media mapMalMedia(Map<String, dynamic> node, {required bool anime}) {
   final mean = (node['mean'] as num?)?.toDouble();
   final media = Media(
     id: malMediaId(anime, id),
+    malId: id is num ? id.toInt() : null,
     name: english != null && english.isNotEmpty ? english : title,
     nameRomaji: title,
     cover: (picture?['large'] ?? picture?['medium']) as String?,
@@ -313,6 +314,7 @@ Media mapTenraiMedia(Map<String, dynamic> n, {required bool anime}) {
   ];
   return Media(
     id: malMediaId(anime, id),
+    malId: id is num ? id.toInt() : null,
     name: english != null && english.isNotEmpty
         ? english
         : n['title'] as String?,

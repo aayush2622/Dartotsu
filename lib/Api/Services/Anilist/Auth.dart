@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import '../../../Core/Services/Api/BrowserAuth.dart';
 
@@ -58,6 +59,30 @@ class AnilistAuth extends AppController
 
   @override
   bool get isLoggedIn => token.value.isNotEmpty;
+
+  /// Decodes the AniList JWT token and returns the number of days until expiry.
+  /// Returns null when the token is missing or cannot be decoded, and <= 0 when
+  /// the token is already expired.
+  int? get tokenExpiryDays {
+    final t = token.value;
+    if (t.isEmpty) return null;
+    try {
+      final parts = t.split('.');
+      if (parts.length != 3) return null;
+      final normalized = base64Url.normalize(parts[1]);
+      final payload = jsonDecode(utf8.decode(base64Url.decode(normalized)));
+      if (payload is! Map<String, dynamic>) return null;
+      final exp = payload['exp'];
+      final expSeconds = exp is num ? exp.toInt() : null;
+      if (expSeconds == null) return null;
+      final nowSeconds = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+      final remaining = expSeconds - nowSeconds;
+      if (remaining <= 0) return remaining ~/ 86400;
+      return (remaining + 86399) ~/ 86400;
+    } catch (_) {
+      return null;
+    }
+  }
 
   @override
   void onInit() {

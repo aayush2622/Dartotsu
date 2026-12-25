@@ -14,6 +14,7 @@ import '../../Utils/Functions/SnackBar.dart';
 import '../../Utils/Nav/DpadNav.dart';
 import '../../Widgets/Components/AlertDialogBuilder.dart';
 import '../../Widgets/Components/ScreenState.dart';
+import 'CsRepoUrl.dart';
 import 'ExtensionListState.dart';
 
 class ExtensionBrowserState extends ScreenState {
@@ -137,17 +138,33 @@ class ExtensionBrowserState extends ScreenState {
 
   void addRepository(ItemType type) {
     final controller = TextEditingController();
+    final shortcodes = manager[type].id.startsWith('cloudstream');
     AlertDialogBuilder(context)
       ..setTitle(getString.addRepository)
       ..setCustomView(
         TextField(
           controller: controller,
-          decoration: InputDecoration(hintText: getString.repositoryUrl),
+          decoration: InputDecoration(
+            hintText: shortcodes
+                ? getString.repositoryUrlOrShortcode
+                : getString.repositoryUrl,
+          ),
         ),
       )
       ..setPositiveButton(getString.ok, () async {
         try {
-          await manager[type].addRepo(controller.text, type).drain<void>();
+          final input = controller.text.trim();
+          final resolved = shortcodes ? await CsRepoUrl.resolve(input) : input;
+          if (resolved == null) {
+            snackString(getString.shortcodeNotFound(input));
+            return;
+          }
+          final existing = manager[type].state(type).repos.value;
+          if (existing.any((r) => r.url.trim() == resolved)) {
+            snackString(getString.repositoryAlreadyAdded);
+            return;
+          }
+          await manager[type].addRepo(resolved, type).drain<void>();
         } catch (e) {
           snackString(getString.failedToAddRepository(e.toString()));
         }

@@ -7,6 +7,8 @@ class AnilistMedia extends Media {
   Map<String, bool> inCustomListsOf;
   int? userFavOrder;
   bool stale;
+  List<String> rankings;
+  List<(String, String)> externalLinks;
 
   AnilistMedia({
     required super.id,
@@ -14,6 +16,8 @@ class AnilistMedia extends Media {
     Map<String, bool>? inCustomListsOf,
     this.userFavOrder,
     this.stale = false,
+    this.rankings = const [],
+    this.externalLinks = const [],
     super.anime,
     super.manga,
     super.name,

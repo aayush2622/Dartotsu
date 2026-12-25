@@ -130,7 +130,24 @@ class NetworkManager extends AppController implements BridgeNetwork {
 
   RhttpClient get streamClient => _streamClient ??= _build(timeout: null);
 
+  RhttpClient? _redirectClient;
+
+  /// Where [url] redirects to, without following it; null when it doesn't.
+  Future<String?> redirectTarget(String url) async {
+    final client = _redirectClient ??= _build(
+      timeout: const Duration(seconds: 15),
+      followRedirects: false,
+    );
+    final res = await client.get(url);
+    if (res.statusCode < 300 || res.statusCode >= 400) return null;
+    for (final (name, value) in res.headers) {
+      if (name.toLowerCase() == 'location') return value;
+    }
+    return null;
+  }
+
   RhttpClient _initClient() {
+    _redirectClient = null;
     _streamClient = null;
     _httpClient = null;
     _downloadClient = null;
@@ -142,8 +159,11 @@ class NetworkManager extends AppController implements BridgeNetwork {
     }
   }
 
-  RhttpClient _build({required Duration? timeout}) {
-    final settings = ClientSettings(
+  RhttpClient _build({
+    required Duration? timeout,
+    bool followRedirects = true,
+  }) {
+    var settings = ClientSettings(
       userAgent: userAgent,
       throwOnStatusCode: false,
       tlsSettings: TlsSettings(
@@ -183,6 +203,11 @@ class NetworkManager extends AppController implements BridgeNetwork {
       ),
       proxySettings: proxyUrl == null ? null : _buildProxySettings(proxyUrl!),
     );
+    if (!followRedirects) {
+      settings = settings.copyWith(
+        redirectSettings: const RedirectSettings.none(),
+      );
+    }
     return RhttpClient.createSync(
       interceptors: [OfflineGate(), LogInterceptor(), cookieManager],
       settings: settings,

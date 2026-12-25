@@ -5,7 +5,9 @@ import '../../Core/Services/MediaServiceController.dart';
 import '../../Core/SourceAlerts/SubCalendar.dart';
 import '../../Core/State/State.dart';
 import '../../Core/ThemeManager/LanguageSwitcher.dart';
+import '../../Utils/Functions/SnackBar.dart';
 import '../../Widgets/Components/ScreenState.dart';
+import 'DubFeed.dart';
 
 enum CalendarFilter { all, anime, manga }
 
@@ -19,6 +21,9 @@ class CalendarState extends ScreenState {
   final failed = false.live;
   final day = 0.live;
   final filter = CalendarFilter.all.live;
+  final dubOnly = false.live;
+  final dubLoading = false.live;
+  final dubFeed = Live<DubFeed?>(null);
 
   static DateTime dayOf(DateTime t) => DateTime(t.year, t.month, t.day);
 
@@ -37,11 +42,42 @@ class CalendarState extends ScreenState {
   bool get hasBothKinds =>
       entries.any((e) => e.chapter) && entries.any((e) => !e.chapter);
 
-  bool _shown(CalendarEntry e) => switch (filter.value) {
-    CalendarFilter.all => true,
-    CalendarFilter.manga => e.chapter,
-    CalendarFilter.anime => !e.chapter,
-  };
+  bool _shown(CalendarEntry e) {
+    final kindOk = switch (filter.value) {
+      CalendarFilter.all => true,
+      CalendarFilter.manga => e.chapter,
+      CalendarFilter.anime => !e.chapter,
+    };
+    if (!kindOk) return false;
+    if (!dubOnly.value) return true;
+    if (e.chapter) return false;
+    return dubEpisode(e) != null;
+  }
+
+  bool get canFilterDub =>
+      entries.any((e) => !e.chapter && DubFeed.canMatch(e.media));
+
+  Future<void> toggleDub() async {
+    if (dubOnly.value) {
+      dubOnly.value = false;
+      snackString(getString.dubFilterOff);
+      return;
+    }
+    dubLoading.value = true;
+    final loaded = await DubFeed.load();
+    if (!mounted) return;
+    dubLoading.value = false;
+    if (loaded == null) {
+      snackString(getString.dubLoadFailed);
+      return;
+    }
+    dubFeed.value = loaded;
+    dubOnly.value = true;
+    snackString(getString.dubFilterOn);
+  }
+
+  int? dubEpisode(CalendarEntry e) =>
+      e.chapter ? null : dubFeed.value?.latestEpisode(e.media);
 
   List<CalendarEntry> get selectedEntries {
     final selected = _day(day.value);

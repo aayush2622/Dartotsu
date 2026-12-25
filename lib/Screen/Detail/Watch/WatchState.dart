@@ -24,6 +24,7 @@ import '../../../Core/Services/MediaService.dart';
 import '../../../Core/Services/Model/Media.dart';
 import '../../../Core/State/State.dart';
 import '../../../Core/ThemeManager/LanguageSwitcher.dart';
+import 'Data/EpisodeAudio.dart';
 import 'Data/EpisodeMeta.dart';
 import 'Data/EpisodeMetaService.dart';
 import 'Data/EpisodeUnits.dart';
@@ -480,7 +481,9 @@ class WatchState extends ScreenState {
       current
         ..userProgress = fresh.userProgress
         ..userStatus = fresh.userStatus
-        ..userScore = fresh.userScore;
+        ..userScore = fresh.userScore
+        ..userStartedAt = fresh.userStartedAt ?? current.userStartedAt
+        ..userCompletedAt = fresh.userCompletedAt ?? current.userCompletedAt;
       media.refresh();
       ResumeStore.noteProgress(service, current, fresh.userProgress);
     } catch (e) {
@@ -612,6 +615,9 @@ class WatchState extends ScreenState {
             for (final u in shown)
               if (!u.filler) u,
           ];
+    if (anime) {
+      SubDubStore.set(service.id, current.id, countSubDub(episodes));
+    }
     if (!_chunkPinned) _pickChunk();
     if (chunk.value >= chunks.length) chunk.value = 0;
   }

@@ -160,25 +160,35 @@ class ReaderState extends ScreenState {
     );
   }
 
-  ReaderSettings _effective() {
-    final base = ReaderPrefs.global.value;
-    final overrides = record.reader;
-    final settings = overrides.isEmpty ? base.copy() : base.merged(overrides);
-    return settings..autoMode = _autoMode;
-  }
-
-  String? _detected;
+  var _tallPages = false;
   var _tall = 0;
   var _regular = 0;
   final _probed = <String>{};
 
-  String get _autoMode =>
-      _detected ??
-      autoReaderMode(
+  bool get _isWebtoon =>
+      _tallPages ||
+      isWebtoonMedia(
         format: request.media.format,
         country: request.media.countryOfOrigin,
         labels: [...request.media.genres, ...request.media.tags],
       );
+
+  ReaderSettings get _baseSettings =>
+      _isWebtoon ? ReaderPrefs.webtoonBase : ReaderPrefs.global.value;
+
+  void _updateBaseSettings(void Function(ReaderSettings s) change) => _isWebtoon
+      ? ReaderPrefs.updateWebtoon(change)
+      : ReaderPrefs.update(change);
+
+  String _autoMode(ReaderSettings s) =>
+      _isWebtoon ? s.webtoonMode : s.mangaMode;
+
+  ReaderSettings _effective() {
+    final base = _baseSettings;
+    final overrides = record.reader;
+    final settings = overrides.isEmpty ? base.copy() : base.merged(overrides);
+    return settings..autoMode = _autoMode(settings);
+  }
 
   void _probe(String url, double aspect) {
     if (_closed || !_probed.add(url)) return;
@@ -189,8 +199,8 @@ class ReaderState extends ScreenState {
     }
     if (_tall < 2 || _tall < _regular) return;
     ReaderImageLoader.aspectProbe = null;
-    _detected = 'webtoon';
-    settings.autoMode = 'webtoon';
+    _tallPages = true;
+    settings = _effective();
     settingsVersion.value++;
     _rebuild();
     generation.value++;
@@ -202,7 +212,7 @@ class ReaderState extends ScreenState {
     _first = request.pages;
     perTitle.value = record.reader.isNotEmpty;
     _applySystem();
-    if (settings.mode == 'auto' && !settings.scrolls) {
+    if (settings.mode == 'auto' && !settings.scrolls && !_isWebtoon) {
       ReaderImageLoader.aspectProbe = _probe;
     }
     unawaited(_open(request.index).then((_) => _extend()));
@@ -662,19 +672,20 @@ class ReaderState extends ScreenState {
   }
 
   void updateSettings(void Function(ReaderSettings s) change) {
-    final before = settings.mode;
+    final before = (settings.mode, settings.effectiveMode);
     change(settings);
     if (perTitle.value) {
-      record.reader = settings.diff(ReaderPrefs.global.value);
+      record.reader = settings.diff(_baseSettings);
       MediaRecords.save(request.service, request.media);
     } else {
-      ReaderPrefs.update(change);
+      _updateBaseSettings(change);
     }
+    settings.autoMode = _autoMode(settings);
     _applySystem();
     settingsVersion.value++;
     if (settings.scrolls) spreads.value = false;
     _rebuild();
-    if (settings.mode != before) generation.value++;
+    if ((settings.mode, settings.effectiveMode) != before) generation.value++;
     if (autoScrolling.value && !autoPaused.value) {
       setAutoScroll(true, hide: false);
     }
@@ -683,11 +694,11 @@ class ReaderState extends ScreenState {
   void setPerTitle(bool value) {
     perTitle.value = value;
     if (value) {
-      record.reader = settings.diff(ReaderPrefs.global.value);
+      record.reader = settings.diff(_baseSettings);
       if (record.reader.isEmpty) record.reader = {'mode': settings.mode};
     } else {
       record.reader = {};
-      settings = ReaderPrefs.global.value.copy()..autoMode = _autoMode;
+      settings = _effective();
     }
     MediaRecords.save(request.service, request.media);
     _applySystem();
