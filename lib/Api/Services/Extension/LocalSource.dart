@@ -9,6 +9,7 @@ import 'package:path/path.dart' as p;
 import '../../../Core/Downloads/DownloadScanner.dart';
 import '../../../Core/Downloads/PdfPages.dart';
 import '../../../Core/Local/LocalLibrary.dart';
+import '../../../Core/Preferences/PrefManager.dart';
 import '../../../Core/ThemeManager/LanguageSwitcher.dart';
 
 const localSourcePrefix = 'local:';
@@ -200,8 +201,12 @@ class LocalSource extends Source implements SourceMethods {
   Future<List<SourcePreference>> getPreference() async => [];
 
   @override
-  Future<bool> setPreference(SourcePreference pref, dynamic value) async =>
-      false;
+  Future<bool> setPreference(SourcePreference pref, dynamic value) async {
+
+    final key = "extension/${id}/${pref.key}";
+    final raw = pref.encode != null ? pref.encode!(value) : value;
+    PrefManager.setCustomVal(key, raw, location: PrefLocation.OTHER);
+    return true;
 
   @override
   Future<bool> openNativeSettings() async => false;
