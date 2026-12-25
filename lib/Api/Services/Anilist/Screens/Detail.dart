@@ -185,12 +185,14 @@ class AnilistDetailView extends DetailScreenView {
 
   List<ScreenWidget> _rankings(Media m) {
     if (m is! AnilistMedia || m.rankings.isEmpty) return const [];
-    return [ScreenWidget.data('Rankings', ScreenData(chips: m.rankings))];
+    return [
+      ScreenWidget.data(getString.rankings, ScreenData(chips: m.rankings)),
+    ];
   }
 
   List<ScreenWidget> _externalLinks(Media m) {
     if (m is! AnilistMedia || m.externalLinks.isEmpty) return const [];
-    return linkChips('External Links', m.externalLinks);
+    return linkChips(getString.externalLinks, m.externalLinks);
   }
 }
 

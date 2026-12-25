@@ -315,11 +315,9 @@ class ProfileHeaderDelegate extends SliverPersistentHeaderDelegate {
     if (days == null) return const SizedBox.shrink();
     final scheme = context.colorScheme;
     final expired = days <= 0;
-    final label = switch (days) {
-      <= 0 => 'Reconnect Now',
-      1 => 'Token expires in 1 day',
-      _ => 'Token expires in $days days',
-    };
+    final label = expired
+        ? getString.reconnectNow
+        : getString.tokenExpiresIn(days);
     return Padding(
       padding: const EdgeInsets.only(top: 4),
       child: Clickable(

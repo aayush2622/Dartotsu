@@ -171,18 +171,13 @@ void mapAnilistDetail(Media media, Map<String, dynamic> json) {
   if (media is AnilistMedia) {
     final rawRankings = (json['rankings'] as List? ?? const [])
         .whereType<Map<String, dynamic>>();
-    media.rankings = [
-      for (final r in rawRankings) _formatRanking(r),
-    ].where((s) => s.isNotEmpty).toList();
+    media.rankings = [for (final r in rawRankings) _formatRanking(r)]
+        .where((s) => s.isNotEmpty)
+        .toList();
 
     final rawLinks = (json['externalLinks'] as List? ?? const [])
         .whereType<Map<String, dynamic>>();
-    media.externalLinks = [
-      for (final l in rawLinks)
-        if ((l['site'] as String?)?.isNotEmpty == true &&
-            (l['url'] as String?)?.isNotEmpty == true)
-          (l['site'] as String, l['url'] as String),
-    ];
+    media.externalLinks = _externalLinks(rawLinks);
   }
 
   media.characters = _characters(json['characters']);
@@ -245,6 +240,25 @@ void mapAnilistDetail(Media media, Map<String, dynamic> json) {
   }
 
   media.users = _users(json['page'] ?? json['Page']);
+}
+
+List<(String, String)> _externalLinks(Iterable<Map<String, dynamic>> links) {
+  final named = <String, String>{};
+  for (final l in links) {
+    final site = l['site'] as String?;
+    final url = l['url'] as String?;
+    if (site == null || site.isEmpty || url == null || url.isEmpty) continue;
+    final language = l['language'] as String?;
+    final base = language == null || language.isEmpty
+        ? site
+        : '$site ($language)';
+    var name = base;
+    for (var n = 2; named.containsKey(name) && named[name] != url; n++) {
+      name = '$base $n';
+    }
+    named[name] = url;
+  }
+  return [for (final e in named.entries) (e.key, e.value)];
 }
 
 String _formatRanking(Map<String, dynamic> rank) {

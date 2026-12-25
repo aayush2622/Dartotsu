@@ -51,31 +51,33 @@ class CalendarState extends ScreenState {
     if (!kindOk) return false;
     if (!dubOnly.value) return true;
     if (e.chapter) return false;
-    return dubFeed.value?.matches(e.media) ?? false;
+    return dubEpisode(e) != null;
   }
+
+  bool get canFilterDub =>
+      entries.any((e) => !e.chapter && DubFeed.canMatch(e.media));
 
   Future<void> toggleDub() async {
     if (dubOnly.value) {
       dubOnly.value = false;
-      snackString('Dub calendar filter off');
+      snackString(getString.dubFilterOff);
       return;
     }
-    if (dubFeed.value == null) {
-      dubLoading.value = true;
-      final loaded = await DubFeed.load();
-      dubLoading.value = false;
-      if (loaded == null) {
-        snackString('Could not load dub release schedule');
-        return;
-      }
-      dubFeed.value = loaded;
+    dubLoading.value = true;
+    final loaded = await DubFeed.load();
+    if (!mounted) return;
+    dubLoading.value = false;
+    if (loaded == null) {
+      snackString(getString.dubLoadFailed);
+      return;
     }
+    dubFeed.value = loaded;
     dubOnly.value = true;
-    snackString('Showing dubbed releases only');
+    snackString(getString.dubFilterOn);
   }
 
-  DubEpisodeInfo? dubInfo(CalendarEntry e) =>
-      e.chapter ? null : dubFeed.value?.infoFor(e.media);
+  int? dubEpisode(CalendarEntry e) =>
+      e.chapter ? null : dubFeed.value?.latestEpisode(e.media);
 
   List<CalendarEntry> get selectedEntries {
     final selected = _day(day.value);

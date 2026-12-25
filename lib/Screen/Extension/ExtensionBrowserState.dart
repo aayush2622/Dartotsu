@@ -138,24 +138,30 @@ class ExtensionBrowserState extends ScreenState {
 
   void addRepository(ItemType type) {
     final controller = TextEditingController();
+    final shortcodes = manager[type].id.startsWith('cloudstream');
     AlertDialogBuilder(context)
       ..setTitle(getString.addRepository)
       ..setCustomView(
         TextField(
           controller: controller,
-          decoration: const InputDecoration(
-            hintText: 'Repository URL or shortcode',
+          decoration: InputDecoration(
+            hintText: shortcodes
+                ? getString.repositoryUrlOrShortcode
+                : getString.repositoryUrl,
           ),
         ),
       )
       ..setPositiveButton(getString.ok, () async {
         try {
-          final resolved = await CsRepoUrl.resolve(controller.text);
+          final input = controller.text.trim();
+          final resolved = shortcodes ? await CsRepoUrl.resolve(input) : input;
+          if (resolved == null) {
+            snackString(getString.shortcodeNotFound(input));
+            return;
+          }
           final existing = manager[type].state(type).repos.value;
-          if (existing.any(
-            (r) => r.url.trim().toLowerCase() == resolved.toLowerCase(),
-          )) {
-            snackString('Repository already added');
+          if (existing.any((r) => r.url.trim() == resolved)) {
+            snackString(getString.repositoryAlreadyAdded);
             return;
           }
           await manager[type].addRepo(resolved, type).drain<void>();

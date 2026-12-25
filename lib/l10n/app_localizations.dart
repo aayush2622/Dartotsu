@@ -16183,6 +16183,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Image'**
   String get markupImage;
+
+  /// No description provided for @dubbedReleases.
+  ///
+  /// In en, this message translates to:
+  /// **'Dubbed releases'**
+  String get dubbedReleases;
+
+  /// No description provided for @dubFilterOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing all releases'**
+  String get dubFilterOff;
+
+  /// No description provided for @dubFilterOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing dubbed releases only'**
+  String get dubFilterOn;
+
+  /// No description provided for @dubLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the dub release schedule'**
+  String get dubLoadFailed;
+
+  /// No description provided for @repositoryUrlOrShortcode.
+  ///
+  /// In en, this message translates to:
+  /// **'Repository URL or shortcode'**
+  String get repositoryUrlOrShortcode;
+
+  /// No description provided for @repositoryAlreadyAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Repository already added'**
+  String get repositoryAlreadyAdded;
+
+  /// No description provided for @readerMangaAutoMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Manga mode (Auto)'**
+  String get readerMangaAutoMode;
+
+  /// No description provided for @readerWebtoonAutoMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Webtoon mode (Auto)'**
+  String get readerWebtoonAutoMode;
+
+  /// No description provided for @readerWebtoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Webtoon'**
+  String get readerWebtoon;
+
+  /// No description provided for @reconnectNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnect now'**
+  String get reconnectNow;
+
+  /// No description provided for @rankings.
+  ///
+  /// In en, this message translates to:
+  /// **'Rankings'**
+  String get rankings;
+
+  /// No description provided for @externalLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'External links'**
+  String get externalLinks;
+
+  /// No description provided for @dubEpisode.
+  ///
+  /// In en, this message translates to:
+  /// **'Dub Ep {episode}'**
+  String dubEpisode(int episode);
+
+  /// No description provided for @shortcodeNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No repository found for \"{code}\"'**
+  String shortcodeNotFound(String code);
+
+  /// No description provided for @tokenExpiresIn.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{Token expires in 1 day} other{Token expires in {days} days}}'**
+  String tokenExpiresIn(int days);
 }
 
 class _AppLocalizationsDelegate

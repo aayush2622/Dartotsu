@@ -51,8 +51,9 @@ class _CalendarScreenState extends BaseScreen<CalendarScreen>
           Watch(() {
             final on = state.dubOnly.value;
             final busy = state.dubLoading.value;
+            if (!on && !state.canFilterDub) return const SizedBox.shrink();
             return IconButton(
-              tooltip: 'Dubbed releases',
+              tooltip: getString.dubbedReleases,
               onPressed: busy ? null : () => state.toggleDub(),
               icon: busy
                   ? const SizedBox(
@@ -228,10 +229,8 @@ class _CalendarScreenState extends BaseScreen<CalendarScreen>
                                     ? getString.calendarChapter(e.episode!)
                                     : getString.calendarEpisode(e.episode!),
                               if (state.dubOnly.value)
-                                if (state.dubInfo(e)?.aired case final d?)
-                                  'Dub Ep $d'
-                                else
-                                  'Dub',
+                                if (state.dubEpisode(e) case final d?)
+                                  getString.dubEpisode(d),
                               ?e.source,
                             ].join(' · '),
                             style: context.textTheme.bodySmall?.copyWith(

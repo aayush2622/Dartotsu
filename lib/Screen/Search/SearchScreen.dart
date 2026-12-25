@@ -230,6 +230,7 @@ class _SearchScreenState extends BaseScreen<SearchScreen>
     final spec = state.spec;
     final q = state.query.value;
     final chips = q.toChipList();
+    if (spec.sorts.isNotEmpty) chips.removeWhere((c) => c.type == 'SORT');
     return Column(
       children: [
         if (spec.onList || spec.notOnList || spec.adult)

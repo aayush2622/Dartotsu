@@ -60,17 +60,19 @@ class ListEditorDraft {
   }
 
   void applyTo(Media media) {
-    var nextStatus = status.value;
+    final finishing =
+        progress.value > (media.userProgress ?? 0) &&
+        !const {'DROPPED', 'PAUSED', 'REPEATING'}.contains(status.value) &&
+        reachesEnd(media, progress.value);
+    final nextStatus = finishing ? 'COMPLETED' : status.value;
+    final completing =
+        nextStatus == 'COMPLETED' && media.userStatus != 'COMPLETED';
     var nextStarted = startedAt.value;
     var nextCompleted = completedAt.value;
-    if (nextStatus != 'DROPPED' &&
-        nextStatus != 'PAUSED' &&
-        nextStatus != 'REPEATING' &&
-        reachesEnd(media, progress.value)) {
-      nextStatus = 'COMPLETED';
-      if (nextStarted?.year == null) nextStarted = currentDate();
-      if (nextCompleted?.year == null) nextCompleted = currentDate();
-    } else if (nextStatus == 'COMPLETED' && nextCompleted?.year == null) {
+    if (completing && finishing && nextStarted?.year == null) {
+      nextStarted = currentDate();
+    }
+    if (completing && nextCompleted?.year == null) {
       nextCompleted = currentDate();
     }
     media

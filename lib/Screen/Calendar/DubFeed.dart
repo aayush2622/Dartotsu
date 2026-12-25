@@ -1,114 +1,82 @@
 import 'dart:convert';
-import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 
 import '../../Api/Services/Anilist/Data/Media.dart';
+import '../../Core/NetworkManager/NetworkManager.dart';
 import '../../Core/Services/Model/Media.dart';
+import '../../Core/State/State.dart';
 import '../../Logger.dart';
 
-/// Cached lookup for upcoming/recent English dub releases from the same
-/// AniSchedule feed Dantotsu uses.
+/// Latest dubbed episode per title, from the AniSchedule feed Dantotsu uses.
 class DubFeed {
   static const _feedUrl =
       'https://raw.githubusercontent.com/RockinChaos/AniSchedule/master/readable/dub-episode-feed-readable.json';
+  static const _ttl = Duration(hours: 6);
 
-  final Set<int> anilistIds;
-  final Set<int> malIds;
-  final Map<int, DubEpisodeInfo> byAnilistId;
-  final Map<int, DubEpisodeInfo> byMalId;
+  final Map<int, int> byAnilistId;
+  final Map<int, int> byMalId;
 
-  const DubFeed({
-    required this.anilistIds,
-    required this.malIds,
-    required this.byAnilistId,
-    required this.byMalId,
-  });
+  const DubFeed({required this.byAnilistId, required this.byMalId});
 
   static DubFeed? _cached;
+  static DateTime? _loadedAt;
   static Future<DubFeed?>? _inFlight;
 
-  bool matches(Media media) {
-    final mal = media is AnilistMedia ? media.idMal : media.malId;
-    if (mal != null && malIds.contains(mal)) return true;
-    final id = int.tryParse(media.id);
-    if (id != null && anilistIds.contains(id)) return true;
-    return false;
-  }
+  static bool canMatch(Media media) =>
+      media is AnilistMedia || media.malId != null;
 
-  DubEpisodeInfo? infoFor(Media media) {
+  /// The newest dubbed episode of [media], null when it has no dub.
+  int? latestEpisode(Media media) {
     final mal = media is AnilistMedia ? media.idMal : media.malId;
-    if (mal != null && byMalId.containsKey(mal)) return byMalId[mal];
-    final id = int.tryParse(media.id);
-    if (id != null && byAnilistId.containsKey(id)) return byAnilistId[id];
-    return null;
+    final byMal = mal == null ? null : byMalId[mal];
+    if (byMal != null || media is! AnilistMedia) return byMal;
+    return byAnilistId[int.tryParse(media.id)];
   }
 
   static Future<DubFeed?> load() {
-    if (_cached != null) return Future.value(_cached);
+    final at = _loadedAt;
+    if (at != null && DateTime.now().difference(at) < _ttl) {
+      return Future.value(_cached);
+    }
     return _inFlight ??= _fetch().whenComplete(() => _inFlight = null);
   }
 
   static Future<DubFeed?> _fetch() async {
-    final client = HttpClient()..connectionTimeout = const Duration(seconds: 12);
     try {
-      final req = await client.getUrl(Uri.parse(_feedUrl));
-      final res = await req.close();
-      if (res.statusCode < 200 || res.statusCode >= 300) return null;
-      final body = await utf8.decoder.bind(res).join();
-      final decoded = jsonDecode(body);
-      if (decoded is! List) return null;
-
-      final anilistIds = <int>{};
-      final malIds = <int>{};
-      final byAnilistId = <int, DubEpisodeInfo>{};
-      final byMalId = <int, DubEpisodeInfo>{};
-
-      for (final raw in decoded) {
-        if (raw is! Map<String, dynamic>) continue;
-        final id = (raw['id'] as num?)?.toInt();
-        final idMal = (raw['idMal'] as num?)?.toInt();
-        final ep = raw['episode'] as Map<String, dynamic>?;
-        final info = ep == null
-            ? null
-            : DubEpisodeInfo(
-                aired: (ep['aired'] as num?)?.toInt(),
-                airedAt: _parseTime(ep['airedAt'] as String?),
-                addedAt: _parseTime(ep['addedAt'] as String?),
-              );
-        if (id != null) {
-          anilistIds.add(id);
-          if (info != null) byAnilistId[id] = info;
-        }
-        if (idMal != null) {
-          malIds.add(idMal);
-          if (info != null) byMalId[idMal] = info;
-        }
-      }
-
-      if (anilistIds.isEmpty && malIds.isEmpty) return null;
-      return _cached = DubFeed(
-        anilistIds: anilistIds,
-        malIds: malIds,
-        byAnilistId: byAnilistId,
-        byMalId: byMalId,
-      );
+      final res = await find<NetworkManager>().get(_feedUrl, decodeJson: false);
+      if (!res.isOk) return _cached;
+      final feed = await compute(parseDubFeed, res.data.toString());
+      if (feed == null) return _cached;
+      _loadedAt = DateTime.now();
+      return _cached = feed;
     } catch (e, st) {
       logError('DubFeed', e, st);
-      return null;
-    } finally {
-      client.close(force: true);
+      return _cached;
     }
-  }
-
-  static DateTime? _parseTime(String? raw) {
-    if (raw == null || raw.isEmpty) return null;
-    return DateTime.tryParse(raw)?.toLocal();
   }
 }
 
-class DubEpisodeInfo {
-  final int? aired;
-  final DateTime? airedAt;
-  final DateTime? addedAt;
+/// The feed has one entry per dubbed episode, so each title keeps its highest.
+DubFeed? parseDubFeed(String body) {
+  final decoded = jsonDecode(body);
+  if (decoded is! List) return null;
+  final byAnilistId = <int, int>{};
+  final byMalId = <int, int>{};
+  void keep(Map<int, int> map, Object? id, int episode) {
+    if (id is! num) return;
+    final key = id.toInt();
+    final old = map[key];
+    if (old == null || episode > old) map[key] = episode;
+  }
 
-  const DubEpisodeInfo({this.aired, this.airedAt, this.addedAt});
+  for (final entry in decoded) {
+    if (entry is! Map<String, dynamic>) continue;
+    final aired = (entry['episode'] as Map<String, dynamic>?)?['aired'];
+    if (aired is! num) continue;
+    keep(byAnilistId, entry['id'], aired.toInt());
+    keep(byMalId, entry['idMal'], aired.toInt());
+  }
+  if (byAnilistId.isEmpty && byMalId.isEmpty) return null;
+  return DubFeed(byAnilistId: byAnilistId, byMalId: byMalId);
 }

@@ -131,7 +131,7 @@ List<Setting> mangaReaderRows(
     ),
     choiceSetting<String>(
       context,
-      name: 'Manga mode (Auto)',
+      name: getString.readerMangaAutoMode,
       icon: Icons.menu_book_rounded,
       value: s.mangaMode,
       values: readerSpecificModes,
@@ -140,7 +140,7 @@ List<Setting> mangaReaderRows(
     ),
     choiceSetting<String>(
       context,
-      name: 'Webtoon mode (Auto)',
+      name: getString.readerWebtoonAutoMode,
       icon: Icons.view_day_rounded,
       value: s.webtoonMode,
       values: readerSpecificModes,
@@ -582,14 +582,14 @@ List<Setting> _readerReset(BuildContext context) => [
 ];
 
 List<Setting> mangaReaderSettings(BuildContext context) {
-  final w = ReaderPrefs.webtoon.value;
+  final w = ReaderPrefs.webtoonBase;
   return [
     ...mangaReaderRows(
       context,
       settings: ReaderPrefs.global.value,
       update: _updateReader,
     ),
-    Setting.header('Webtoon'),
+    Setting.header(getString.readerWebtoon),
     choiceSetting<String>(
       context,
       name: getString.readerMode,

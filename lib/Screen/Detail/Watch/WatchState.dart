@@ -616,13 +616,7 @@ class WatchState extends ScreenState {
               if (!u.filler) u,
           ];
     if (anime) {
-      var sub = 0;
-      var dub = 0;
-      for (final u in shown) {
-        if (u.hasSub) sub++;
-        if (u.hasDub) dub++;
-      }
-      SubDubStore.set(service.id, current.id, SubDubCounts(sub: sub, dub: dub));
+      SubDubStore.set(service.id, current.id, countSubDub(episodes));
     }
     if (!_chunkPinned) _pickChunk();
     if (chunk.value >= chunks.length) chunk.value = 0;

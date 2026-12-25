@@ -4773,5 +4773,41 @@
     "markupItalic": "Italic",
     "markupSpoiler": "Spoiler",
     "markupLink": "Link",
-    "markupImage": "Image"
+    "markupImage": "Image",
+  "dubbedReleases": "Dubbed releases",
+  "dubFilterOff": "Showing all releases",
+  "dubFilterOn": "Showing dubbed releases only",
+  "dubLoadFailed": "Could not load the dub release schedule",
+  "repositoryUrlOrShortcode": "Repository URL or shortcode",
+  "repositoryAlreadyAdded": "Repository already added",
+  "readerMangaAutoMode": "Manga mode (Auto)",
+  "readerWebtoonAutoMode": "Webtoon mode (Auto)",
+  "readerWebtoon": "Webtoon",
+  "reconnectNow": "Reconnect now",
+  "rankings": "Rankings",
+  "externalLinks": "External links",
+  "dubEpisode": "Dub Ep {episode}",
+  "@dubEpisode": {
+    "placeholders": {
+      "episode": {
+        "type": "int"
+      }
+    }
+  },
+  "shortcodeNotFound": "No repository found for \"{code}\"",
+  "@shortcodeNotFound": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "tokenExpiresIn": "{days, plural, =1{Token expires in 1 day} other{Token expires in {days} days}}",
+  "@tokenExpiresIn": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  }
 }

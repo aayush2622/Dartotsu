@@ -79,6 +79,7 @@ class DI {
     PrefManager.customReloaders.addAll({
       'PLAYER/playerSettings': PlayerPrefs.reload,
       'READER/readerSettings': ReaderPrefs.reload,
+      'READER/webtoonReaderSettings': ReaderPrefs.reload,
     });
     PrefManager.restoreHooks.addAll([
       MediaRecords.reload,

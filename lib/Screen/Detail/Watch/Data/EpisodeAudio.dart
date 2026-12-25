@@ -1,3 +1,6 @@
+import 'package:dartotsu_extension_bridge/dartotsu_extension_bridge.dart';
+import 'package:dartotsu_extension_bridge/toolkit.dart';
+
 import '../../../../Core/State/State.dart';
 
 /// Parsed audio availability for a single episode (Sub / Dub).
@@ -18,6 +21,27 @@ class SubDubCounts {
   const SubDubCounts({this.sub = 0, this.dub = 0});
 
   bool get hasAny => sub > 0 || dub > 0;
+
+  @override
+  bool operator ==(Object other) =>
+      other is SubDubCounts && other.sub == sub && other.dub == dub;
+
+  @override
+  int get hashCode => Object.hash(sub, dub);
+}
+
+/// Counts distinct episodes, so one listed by several groups counts once.
+SubDubCounts countSubDub(Iterable<DEpisode> episodes) {
+  final sub = <String>{};
+  final dub = <String>{};
+  for (final e in episodes) {
+    final info = parseSubDub(scanlator: e.scanlator, title: e.name);
+    if (!info.hasAny) continue;
+    final key = '${seasonOf(e)}/${e.episodeNumber}';
+    if (info.hasSub) sub.add(key);
+    if (info.hasDub) dub.add(key);
+  }
+  return SubDubCounts(sub: sub.length, dub: dub.length);
 }
 
 final _subRegex = RegExp(r'\bsub(?:bed|s)?\b', caseSensitive: false);
@@ -70,6 +94,7 @@ class SubDubStore {
 
   static void set(String serviceId, String mediaId, SubDubCounts counts) {
     final k = _key(serviceId, mediaId);
+    if (_counts[k] == counts) return;
     if (!counts.hasAny) {
       _counts.remove(k);
     } else {
