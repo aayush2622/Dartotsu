@@ -180,7 +180,9 @@ class PlayerEngine {
   );
 
   PlayerEngine(this.settings) {
-    audioDelay.value = _clampDelay(settings.defaultAudioDelay);
+    audioDelay.value = settings.keepAudioDelay
+        ? _clampDelay(settings.defaultAudioDelay)
+        : 0;
     final software = softwareRender;
     logger(
       'Video output: ${software ? 'software' : 'hardware'} rendering',
@@ -209,6 +211,7 @@ class PlayerEngine {
       ),
     );
     _listen();
+    _syncDelayFromSettings();
   }
 
   NativePlayer? get native =>
@@ -299,6 +302,25 @@ class PlayerEngine {
         _syncActive(activeAudio, t.audio.id, 'aid');
       }),
     ]);
+  }
+
+  /// Keeps the running engine's audio delay in sync with PlayerSettings,
+  /// e.g. when the user changes it from the player settings sheet.
+  void _syncDelayFromSettings() {
+    _subs.add(PlayerSettings.global.listen((s) {
+      if (!s.keepAudioDelay) {
+        if (audioDelay.value != 0) {
+          audioDelay.value = 0;
+          unawaited(_applyAudioDelay());
+        }
+        return;
+      }
+      final d = _clampDelay(s.defaultAudioDelay);
+      if (audioDelay.value != d) {
+        audioDelay.value = d;
+        unawaited(_applyAudioDelay());
+      }
+    }));
   }
 
   void _syncActive(Live<String?> live, String id, String property) {
@@ -766,6 +788,8 @@ class PlayerEngine {
       logger('mpv user-agent failed: $e', tag: 'MPV');
     }
     if (_closing) return;
+    if (!settings.keepAudioDelay) audioDelay.value = 0;
+    await _applyAudioDelay();
     _last = (url: target, headers: sent, start: start, play: autoplay);
     _proxied = false;
     final host = _remoteHost(target);
@@ -781,7 +805,6 @@ class PlayerEngine {
       await silence();
       return;
     }
-    await _applyAudioDelay();
     _watchChapters();
   }
 
@@ -809,8 +832,9 @@ class PlayerEngine {
       'User-Agent': previewHeaders['User-Agent'] ?? _defaultAgent,
     });
     if (_closing) return;
+    if (!settings.keepAudioDelay) audioDelay.value = 0;
+    await _applyAudioDelay();
     await player.open(Media(local, start: at ?? last.start), play: last.play);
-    if (!_closing) await _applyAudioDelay();
   }
 
   bool _retryViaProxy(String message, {bool resume = false}) {

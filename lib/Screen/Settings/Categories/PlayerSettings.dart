@@ -103,6 +103,13 @@ List<Setting> playerSettingsRows(
       },
     ),
     switchSetting(
+      'Keep audio delay across episodes',
+      'When on, the adjusted audio delay is kept for the next episode instead of resetting to 0',
+      Icons.av_timer_rounded,
+      s.keepAudioDelay,
+      (v) => update((x) => x.keepAudioDelay = v),
+    ),
+    switchSetting(
       getString.playerStickyStage,
       getString.playerStickyStageDesc,
       Icons.vertical_align_top_rounded,

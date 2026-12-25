@@ -52,6 +52,8 @@ class PlayerSettings {
   set seekDuration(int v) => _v['seekDuration'] = v;
   double get defaultAudioDelay => _get('defaultAudioDelay', 0.0);
   set defaultAudioDelay(double v) => _v['defaultAudioDelay'] = v;
+  bool get keepAudioDelay => _get('keepAudioDelay', false);
+  set keepAudioDelay(bool v) => _v['keepAudioDelay'] = v;
   double get holdSpeed => _get('holdSpeed', 2.0);
   set holdSpeed(double v) => _v['holdSpeed'] = v;
   bool get swapGestures => _get('swapGestures', false);
