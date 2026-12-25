@@ -62,6 +62,7 @@ Future<String> saveImageFile(File source, {required String name}) async {
       logger('Save to Downloads failed: ${e.message}', tag: 'IMAGE');
     }
   }
+  await StorageManager.requestPermission();
   final dir = await StorageManager.getDirectory(
     subPath: 'images',
     useCustomPath: true,

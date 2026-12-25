@@ -57,6 +57,7 @@ class ErrorState extends ScreenState {
   }
 
   Future<void> shareLogFile() async {
+    await StorageManager.requestPermission();
     final dir = await StorageManager.getDirectory(
       useSystemPath: false,
       useCustomPath: true,

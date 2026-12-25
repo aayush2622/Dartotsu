@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import '../../Core/Preferences/PrefManager.dart';
 import '../../Core/State/State.dart';
 import '../../Core/ThemeManager/LocaleController.dart';
 import '../../Core/ThemeManager/ThemeController.dart';
@@ -42,6 +43,9 @@ class OnboardingState extends ScreenState {
   Future<void> grant(Permission p) async {
     final status = await p.request();
     granted[p] = status.isGranted;
+    if (p == Permission.storage || p == Permission.manageExternalStorage) {
+      PrefName.storagePermissionDeclined.value = !status.isGranted;
+    }
     if (status.isPermanentlyDenied) await openAppSettings();
   }
 

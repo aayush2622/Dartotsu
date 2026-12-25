@@ -65,6 +65,11 @@ class PrefName {
   static const service = Pref('service', 'anilist', PrefLocation.COMMON);
   static const appLocale = Pref('appLocale', 'en', PrefLocation.COMMON);
   static const customPath = Pref('customPath', '', PrefLocation.COMMON);
+  static const storagePermissionDeclined = Pref(
+    'storagePermissionDeclined',
+    false,
+    PrefLocation.OTHER,
+  );
   static const windowState = Pref('windowState', '', PrefLocation.COMMON);
   static final closeAction = enumPref(
     'closeAction',
