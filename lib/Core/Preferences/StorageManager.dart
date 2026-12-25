@@ -37,11 +37,20 @@ class StorageManager {
       }
 
       if (Platform.isAndroid) {
-        // Never prompt from a lookup: getDirectory runs for logging, caches and
-        // startup data. User-triggered saves call requestPermission() first.
+        // Lookups (logging, caches, startup) never prompt: useSystemPath=true
+        // stays in app storage. User-triggered saves call requestPermission()
+        // first; if they pass useSystemPath=false, prompt here as a fallback.
         final hasPermission = !useSystemPath && await hasStoragePermission();
 
         if (!hasPermission) {
+          if (!useSystemPath && !PrefName.storagePermissionDeclined.value) {
+            final granted = await requestPermission();
+            if (!granted) {
+              // Keep user saves reachable after a decline.
+              final base = withAppRoot(appDir.path);
+              return await ensureDir(path.join(base, subPath ?? ''));
+            }
+          }
           // Keep user saves reachable after a decline. App-specific external
           // storage is visible to file managers and ADB; private documents are not.
           final external = useSystemPath ? null : await getExternalStorageDirectory();
