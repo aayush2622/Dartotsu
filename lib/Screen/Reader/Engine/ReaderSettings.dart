@@ -5,8 +5,10 @@ import '../../../Core/Fonts/AppFonts.dart';
 import '../../../Core/State/State.dart';
 
 const _globalKey = 'readerSettings';
+const _webtoonKey = 'webtoonReaderSettings';
 
 const readerModes = ['auto', 'rtl', 'ltr', 'vertical', 'webtoon', 'continuous'];
+const readerSpecificModes = ['rtl', 'ltr', 'vertical', 'webtoon', 'continuous'];
 const readerTapZones = ['default', 'lshaped', 'kindle', 'edge', 'off'];
 const readerScales = ['fit', 'width', 'height', 'original', 'smart'];
 const readerBackgrounds = ['black', 'gray', 'white', 'theme'];
@@ -24,17 +26,28 @@ final _longStrip = RegExp(
   caseSensitive: false,
 );
 
-String autoReaderMode({
+bool isWebtoonMedia({
   String? format,
   String? country,
   Iterable<String> labels = const [],
 }) {
   final kind = (format ?? '').toUpperCase();
-  if (kind == 'MANHWA' || kind == 'MANHUA') return 'webtoon';
-  if (labels.any(_longStrip.hasMatch)) return 'webtoon';
+  if (kind == 'MANHWA' || kind == 'MANHUA') return true;
+  if (labels.any(_longStrip.hasMatch)) return true;
   final origin = (country ?? '').toUpperCase();
-  return origin == 'KR' || origin == 'CN' ? 'webtoon' : 'rtl';
+  return origin == 'KR' || origin == 'CN';
 }
+
+String autoReaderMode({
+  String? format,
+  String? country,
+  Iterable<String> labels = const [],
+  String mangaDefault = 'rtl',
+  String webtoonDefault = 'webtoon',
+}) =>
+    isWebtoonMedia(format: format, country: country, labels: labels)
+        ? webtoonDefault
+        : mangaDefault;
 
 class ReaderSettings {
   final Map<String, Object?> _v;
@@ -70,8 +83,12 @@ class ReaderSettings {
     return fallback;
   }
 
-  String get mode => _get('mode', 'ltr');
+  String get mode => _get('mode', 'auto');
   set mode(String v) => _v['mode'] = v;
+  String get mangaMode => _get('mangaMode', 'rtl');
+  set mangaMode(String v) => _v['mangaMode'] = v;
+  String get webtoonMode => _get('webtoonMode', 'webtoon');
+  set webtoonMode(String v) => _v['webtoonMode'] = v;
   String get effectiveMode => mode == 'auto' ? autoMode : mode;
   bool get scrolls => isScrollMode(effectiveMode);
   bool get reversed => effectiveMode == 'rtl';
@@ -181,16 +198,22 @@ class ReaderSettings {
 class ReaderPrefs {
   ReaderPrefs._();
 
-  static final global = Live<ReaderSettings>(_load());
+  static final global = Live<ReaderSettings>(_load(_globalKey));
+  static final webtoon = Live<ReaderSettings>(
+    _load(_webtoonKey, defaults: const {'mode': 'webtoon'}),
+  );
 
-  static ReaderSettings _load() {
+  static ReaderSettings _load(
+    String key, {
+    Map<String, Object?> defaults = const {},
+  }) {
     final raw = PrefManager.getCustomVal<Map>(
-      _globalKey,
+      key,
       location: PrefLocation.READER,
     );
     return raw == null
-        ? ReaderSettings()
-        : ReaderSettings(Map<String, Object?>.from(raw));
+        ? ReaderSettings(defaults)
+        : ReaderSettings({...defaults, ...Map<String, Object?>.from(raw)});
   }
 
   static void update(void Function(ReaderSettings s) change) {
@@ -204,10 +227,26 @@ class ReaderPrefs {
     );
   }
 
-  static void reload() => global.value = _load();
+  static void updateWebtoon(void Function(ReaderSettings s) change) {
+    final next = webtoon.value.copy();
+    change(next);
+    webtoon.value = next;
+    PrefManager.setCustomVal<Map>(
+      _webtoonKey,
+      next.toJson(),
+      location: PrefLocation.READER,
+    );
+  }
+
+  static void reload() {
+    global.value = _load(_globalKey);
+    webtoon.value = _load(_webtoonKey, defaults: const {'mode': 'webtoon'});
+  }
 
   static void reset() {
     global.value = ReaderSettings();
+    webtoon.value = ReaderSettings(const {'mode': 'webtoon'});
     PrefManager.removeCustomVal(_globalKey, location: PrefLocation.READER);
+    PrefManager.removeCustomVal(_webtoonKey, location: PrefLocation.READER);
   }
 }

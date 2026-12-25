@@ -45,7 +45,31 @@ class _CalendarScreenState extends BaseScreen<CalendarScreen>
     final days = state.days;
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppScreenBar(title: getString.calendarTitle),
+      appBar: AppScreenBar(
+        title: getString.calendarTitle,
+        actions: [
+          Watch(() {
+            final on = state.dubOnly.value;
+            final busy = state.dubLoading.value;
+            return IconButton(
+              tooltip: 'Dubbed releases',
+              onPressed: busy ? null : () => state.toggleDub(),
+              icon: busy
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Icon(
+                      on ? Icons.mic_rounded : Icons.mic_none_rounded,
+                      color: on
+                          ? context.colorScheme.primary
+                          : context.colorScheme.onSurfaceVariant,
+                    ),
+            );
+          }),
+        ],
+      ),
       body: Column(
         children: [
           Watch(() {
@@ -194,13 +218,20 @@ class _CalendarScreenState extends BaseScreen<CalendarScreen>
                           overflow: TextOverflow.ellipsis,
                         ),
                         const SizedBox(height: 4),
-                        if (e.episode != null || e.source != null)
+                        if (e.episode != null ||
+                            e.source != null ||
+                            state.dubOnly.value)
                           Text(
                             [
                               if (e.episode != null)
                                 e.chapter
                                     ? getString.calendarChapter(e.episode!)
                                     : getString.calendarEpisode(e.episode!),
+                              if (state.dubOnly.value)
+                                if (state.dubInfo(e)?.aired case final d?)
+                                  'Dub Ep $d'
+                                else
+                                  'Dub',
                               ?e.source,
                             ].join(' · '),
                             style: context.textTheme.bodySmall?.copyWith(

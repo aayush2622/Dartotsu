@@ -129,6 +129,24 @@ List<Setting> mangaReaderRows(
       label: readerModeLabel,
       onPick: (v) => update((x) => x.mode = v),
     ),
+    choiceSetting<String>(
+      context,
+      name: 'Manga mode (Auto)',
+      icon: Icons.menu_book_rounded,
+      value: s.mangaMode,
+      values: readerSpecificModes,
+      label: readerModeLabel,
+      onPick: (v) => update((x) => x.mangaMode = v),
+    ),
+    choiceSetting<String>(
+      context,
+      name: 'Webtoon mode (Auto)',
+      icon: Icons.view_day_rounded,
+      value: s.webtoonMode,
+      values: readerSpecificModes,
+      label: readerModeLabel,
+      onPick: (v) => update((x) => x.webtoonMode = v),
+    ),
     if (!s.scrolls) ...[
       choiceSetting<String>(
         context,
@@ -563,14 +581,52 @@ List<Setting> _readerReset(BuildContext context) => [
   ),
 ];
 
-List<Setting> mangaReaderSettings(BuildContext context) => [
-  ...mangaReaderRows(
-    context,
-    settings: ReaderPrefs.global.value,
-    update: _updateReader,
-  ),
-  ..._readerReset(context),
-];
+List<Setting> mangaReaderSettings(BuildContext context) {
+  final w = ReaderPrefs.webtoon.value;
+  return [
+    ...mangaReaderRows(
+      context,
+      settings: ReaderPrefs.global.value,
+      update: _updateReader,
+    ),
+    Setting.header('Webtoon'),
+    choiceSetting<String>(
+      context,
+      name: getString.readerMode,
+      icon: Icons.view_day_rounded,
+      value: w.mode,
+      values: readerModes,
+      label: readerModeLabel,
+      onPick: (v) => ReaderPrefs.updateWebtoon((x) => x.mode = v),
+    ),
+    sliderSetting(
+      getString.readerSidePadding,
+      getString.readerSidePaddingDesc,
+      Icons.width_normal_rounded,
+      w.sidePadding,
+      0,
+      30,
+      (v) => ReaderPrefs.updateWebtoon((x) => x.sidePadding = v),
+    ),
+    sliderSetting(
+      getString.readerPageGap,
+      getString.readerPageGapDesc,
+      Icons.vertical_distribute_rounded,
+      w.pageGap,
+      0,
+      32,
+      (v) => ReaderPrefs.updateWebtoon((x) => x.pageGap = v),
+    ),
+    switchSetting(
+      getString.readerCropBorders,
+      getString.readerCropBordersDesc,
+      Icons.crop_rounded,
+      w.cropBorders,
+      (v) => ReaderPrefs.updateWebtoon((x) => x.cropBorders = v),
+    ),
+    ..._readerReset(context),
+  ];
+}
 
 List<Setting> novelReaderSettings(BuildContext context) => [
   ...novelReaderRows(

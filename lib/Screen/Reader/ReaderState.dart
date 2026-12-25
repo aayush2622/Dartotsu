@@ -160,8 +160,22 @@ class ReaderState extends ScreenState {
     );
   }
 
+  bool get _isWebtoon =>
+      _detected == 'webtoon' ||
+      isWebtoonMedia(
+        format: request.media.format,
+        country: request.media.countryOfOrigin,
+        labels: [...request.media.genres, ...request.media.tags],
+      );
+
+  ReaderSettings get _baseSettings =>
+      _isWebtoon ? ReaderPrefs.webtoon.value : ReaderPrefs.global.value;
+
+  void _updateBaseSettings(void Function(ReaderSettings s) change) =>
+      _isWebtoon ? ReaderPrefs.updateWebtoon(change) : ReaderPrefs.update(change);
+
   ReaderSettings _effective() {
-    final base = ReaderPrefs.global.value;
+    final base = _baseSettings;
     final overrides = record.reader;
     final settings = overrides.isEmpty ? base.copy() : base.merged(overrides);
     return settings..autoMode = _autoMode;
@@ -178,6 +192,8 @@ class ReaderState extends ScreenState {
         format: request.media.format,
         country: request.media.countryOfOrigin,
         labels: [...request.media.genres, ...request.media.tags],
+        mangaDefault: ReaderPrefs.global.value.mangaMode,
+        webtoonDefault: ReaderPrefs.webtoon.value.webtoonMode,
       );
 
   void _probe(String url, double aspect) {
@@ -665,10 +681,10 @@ class ReaderState extends ScreenState {
     final before = settings.mode;
     change(settings);
     if (perTitle.value) {
-      record.reader = settings.diff(ReaderPrefs.global.value);
+      record.reader = settings.diff(_baseSettings);
       MediaRecords.save(request.service, request.media);
     } else {
-      ReaderPrefs.update(change);
+      _updateBaseSettings(change);
     }
     _applySystem();
     settingsVersion.value++;
@@ -683,11 +699,11 @@ class ReaderState extends ScreenState {
   void setPerTitle(bool value) {
     perTitle.value = value;
     if (value) {
-      record.reader = settings.diff(ReaderPrefs.global.value);
+      record.reader = settings.diff(_baseSettings);
       if (record.reader.isEmpty) record.reader = {'mode': settings.mode};
     } else {
       record.reader = {};
-      settings = ReaderPrefs.global.value.copy()..autoMode = _autoMode;
+      settings = _baseSettings.copy()..autoMode = _autoMode;
     }
     MediaRecords.save(request.service, request.media);
     _applySystem();

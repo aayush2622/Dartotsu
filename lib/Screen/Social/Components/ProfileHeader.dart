@@ -8,6 +8,8 @@ import 'package:flutter/material.dart';
 
 import '../../../Utils/Extensions/ClickCursor.dart';
 
+import '../../../Api/Services/Anilist/AnilistService.dart';
+import '../../../Api/Services/Anilist/Auth.dart';
 import '../../../Core/Services/MediaService.dart';
 import '../../../Utils/Extensions/ContextExtensions.dart';
 import '../../../Utils/Extensions/Responsive.dart';
@@ -184,6 +186,8 @@ class ProfileHeaderDelegate extends SliverPersistentHeaderDelegate {
                                           ),
                                     ),
                                   ),
+                                  if (isSelf && service.id == anilistServiceId)
+                                    _tokenExpiry(context),
                                   if (u != null && u.isFollower && !isSelf)
                                     Padding(
                                       padding: const EdgeInsets.only(top: 4),
@@ -305,6 +309,31 @@ class ProfileHeaderDelegate extends SliverPersistentHeaderDelegate {
         name: '$name avatar',
         title: getString.imageTitleAvatar,
       );
+
+  Widget _tokenExpiry(BuildContext context) {
+    final days = anilistAuth.tokenExpiryDays;
+    if (days == null) return const SizedBox.shrink();
+    final scheme = context.colorScheme;
+    final expired = days <= 0;
+    final label = switch (days) {
+      <= 0 => 'Reconnect Now',
+      1 => 'Token expires in 1 day',
+      _ => 'Token expires in $days days',
+    };
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Clickable(
+        onTap: () => unawaited(anilistAuth.login()),
+        child: Text(
+          label,
+          style: context.textTheme.labelSmall?.copyWith(
+            color: expired ? scheme.error : scheme.primary,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    );
+  }
 
   Widget _followButton(SocialUser? u) {
     return Watch(() {

@@ -31,7 +31,7 @@ const anilistMediaFragment = '''
   genres
   coverImage { large extraLarge }
   title { english romaji userPreferred native }
-  mediaListEntry { id progress private score(format: POINT_100) status repeat }
+  mediaListEntry { id progress private score(format: POINT_100) status repeat startedAt { year month day } completedAt { year month day } }
 ''';
 
 AnilistMedia mapAnilistMedia(Map<String, dynamic> json, {String? relation}) {
@@ -143,6 +143,7 @@ const anilistAuthorRoles = ['Original Creator', 'Story & Art', 'Story', 'Art'];
 
 void mapAnilistDetail(Media media, Map<String, dynamic> json) {
   media.source = json['source'] as String? ?? media.source;
+  media.status = json['status'] as String? ?? media.status;
   media.countryOfOrigin =
       json['countryOfOrigin'] as String? ?? media.countryOfOrigin;
   media.format = json['format'] as String? ?? media.format;
@@ -166,6 +167,23 @@ void mapAnilistDetail(Media media, Map<String, dynamic> json) {
       .where((t) => t['isMediaSpoiler'] != true)
       .map((t) => '${t['name']} : ${t['rank']}%')
       .toList();
+
+  if (media is AnilistMedia) {
+    final rawRankings = (json['rankings'] as List? ?? const [])
+        .whereType<Map<String, dynamic>>();
+    media.rankings = [
+      for (final r in rawRankings) _formatRanking(r),
+    ].where((s) => s.isNotEmpty).toList();
+
+    final rawLinks = (json['externalLinks'] as List? ?? const [])
+        .whereType<Map<String, dynamic>>();
+    media.externalLinks = [
+      for (final l in rawLinks)
+        if ((l['site'] as String?)?.isNotEmpty == true &&
+            (l['url'] as String?)?.isNotEmpty == true)
+          (l['site'] as String, l['url'] as String),
+    ];
+  }
 
   media.characters = _characters(json['characters']);
   media.staff = _staff(json['staffPreview'] ?? json['staff']);
@@ -227,6 +245,38 @@ void mapAnilistDetail(Media media, Map<String, dynamic> json) {
   }
 
   media.users = _users(json['page'] ?? json['Page']);
+}
+
+String _formatRanking(Map<String, dynamic> rank) {
+  final number = (rank['rank'] as num?)?.toInt();
+  if (number == null) return '';
+  final rawContext = (rank['context'] as String?)?.trim();
+  final baseContext = (rawContext != null && rawContext.isNotEmpty)
+      ? rawContext
+      : switch (rank['type'] as String?) {
+          'POPULAR' => 'most popular',
+          'RATED' => 'highest rated',
+          _ => '',
+        };
+  final formatted = baseContext
+      .split(' ')
+      .where((w) => w.isNotEmpty)
+      .map((w) => w[0].toUpperCase() + w.substring(1).toLowerCase())
+      .join(' ');
+  final lower = formatted.toLowerCase();
+  final period = switch ((
+    rank['allTime'] == true,
+    rank['season'] as String?,
+    (rank['year'] as num?)?.toInt(),
+  )) {
+    (true, _, _) when !lower.contains('all time') => 'All Time',
+    (_, final s?, final y?) when s.isNotEmpty && !lower.contains('$y') =>
+      '${s[0].toUpperCase()}${s.substring(1).toLowerCase()} $y',
+    (_, _, final y?) when !lower.contains('$y') => '$y',
+    _ => '',
+  };
+  final label = period.isNotEmpty ? '$formatted $period' : formatted;
+  return label.isEmpty ? '#$number' : '#$number $label';
 }
 
 List<Character> _characters(Object? raw) {

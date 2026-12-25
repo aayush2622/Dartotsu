@@ -14,6 +14,7 @@ import '../../Utils/Functions/SnackBar.dart';
 import '../../Utils/Nav/DpadNav.dart';
 import '../../Widgets/Components/AlertDialogBuilder.dart';
 import '../../Widgets/Components/ScreenState.dart';
+import 'CsRepoUrl.dart';
 import 'ExtensionListState.dart';
 
 class ExtensionBrowserState extends ScreenState {
@@ -142,12 +143,22 @@ class ExtensionBrowserState extends ScreenState {
       ..setCustomView(
         TextField(
           controller: controller,
-          decoration: InputDecoration(hintText: getString.repositoryUrl),
+          decoration: const InputDecoration(
+            hintText: 'Repository URL or shortcode',
+          ),
         ),
       )
       ..setPositiveButton(getString.ok, () async {
         try {
-          await manager[type].addRepo(controller.text, type).drain<void>();
+          final resolved = await CsRepoUrl.resolve(controller.text);
+          final existing = manager[type].state(type).repos.value;
+          if (existing.any(
+            (r) => r.url.trim().toLowerCase() == resolved.toLowerCase(),
+          )) {
+            snackString('Repository already added');
+            return;
+          }
+          await manager[type].addRepo(resolved, type).drain<void>();
         } catch (e) {
           snackString(getString.failedToAddRepository(e.toString()));
         }
