@@ -262,10 +262,62 @@ class _ReaderScreenState extends State<ReaderScreen>
   }
 
   void _key(KeyEvent event) {
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) return;
+    final key = event.logicalKey;
+    final shift = HardwareKeyboard.instance.isShiftPressed;
+    final scrolls = state.settings.scrolls;
+    final reversed = state.settings.reversed;
+
+    // Vim & desktop keyboard shortcuts for scrolling/paging manga.
+    if (key == LogicalKeyboardKey.keyJ) {
+      if (scrolls) {
+        state.nudger?.call(220);
+      } else {
+        _move(1);
+      }
+      return;
+    }
+    if (key == LogicalKeyboardKey.keyK) {
+      if (scrolls) {
+        state.nudger?.call(-220);
+      } else {
+        _move(-1);
+      }
+      return;
+    }
+    if (key == LogicalKeyboardKey.keyL) {
+      _move(reversed ? -1 : 1);
+      return;
+    }
+    if (key == LogicalKeyboardKey.keyH) {
+      _move(reversed ? 1 : -1);
+      return;
+    }
+    if (key == LogicalKeyboardKey.keyG) {
+      final target = shift ? state.items.length - 1 : 0;
+      if (target >= 0) unawaited(state.jumper?.call(target));
+      return;
+    }
+    if (key == LogicalKeyboardKey.bracketRight) {
+      state.openNextChapter();
+      return;
+    }
+    if (key == LogicalKeyboardKey.bracketLeft) {
+      state.openPreviousChapter();
+      return;
+    }
+    if (key == LogicalKeyboardKey.space) {
+      if (scrolls) {
+        state.nudger?.call(shift ? -480 : 480);
+      } else {
+        _move(shift ? -1 : 1);
+      }
+      return;
+    }
+
     if (event is! KeyDownEvent) return;
     final action = KeyBindings.match(BindingGroup.reader, event);
     if (action == null) return;
-    final reversed = state.settings.reversed;
     switch (action.id) {
       case 'readerRight':
         _move(reversed ? -1 : 1);

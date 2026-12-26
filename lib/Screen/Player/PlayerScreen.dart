@@ -81,6 +81,8 @@ class _PlayerPageState extends State<PlayerPage>
   Size? _stageSize;
   Offset _holdStart = Offset.zero;
   bool _edgeDrag = false;
+  bool _centerDrag = false;
+  double _centerDragDelta = 0;
   Offset? _lastTapDown;
 
   @override
@@ -863,9 +865,19 @@ class _PlayerPageState extends State<PlayerPage>
       onLongPressEnd: (_) => state.holdEnd(),
       onVerticalDragStart: (d) {
         _edgeDrag = isMobilePlatform && d.localPosition.dy < 56;
+        final x = d.localPosition.dx;
+        _centerDrag = !state.locked.value &&
+            !_edgeDrag &&
+            x >= width * 0.25 &&
+            x <= width * 0.75;
+        _centerDragDelta = 0;
       },
       onVerticalDragUpdate: (d) {
         if (state.locked.value || _edgeDrag) return;
+        if (_centerDrag) {
+          _centerDragDelta += d.delta.dy;
+          return;
+        }
         final delta = -d.delta.dy / 300;
         final x = d.localPosition.dx;
         final swap = state.settings.swapGestures;
@@ -881,6 +893,16 @@ class _PlayerPageState extends State<PlayerPage>
           } else if (supportsBrightness) {
             state.changeBrightness(delta);
           }
+        }
+      },
+      onVerticalDragEnd: (_) {
+        if (!_centerDrag) return;
+        _centerDrag = false;
+        if (state.locked.value) return;
+        if (_centerDragDelta < -60 && !state.fullscreen.value) {
+          state.toggleFullscreen();
+        } else if (_centerDragDelta > 60 && state.fullscreen.value) {
+          state.toggleFullscreen();
         }
       },
       child: const SizedBox.expand(),

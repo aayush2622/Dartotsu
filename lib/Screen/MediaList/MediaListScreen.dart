@@ -269,6 +269,11 @@ class _MediaListScreenState extends BaseScreen<MediaListScreen>
                     state.genreOptions,
                     state.genres,
                   ),
+                  group(
+                    getString.tags,
+                    state.tagOptions,
+                    state.tags,
+                  ),
                 ],
               ),
             ),

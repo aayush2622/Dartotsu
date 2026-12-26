@@ -1488,7 +1488,7 @@ class PlayerState extends ScreenState {
     if (changed.any((k) => k.startsWith('subtitle') || k == 'useLibass')) {
       unawaited(engine.applySubtitleStyle());
     }
-    if (changed.any((k) => k.startsWith('audio'))) {
+    if (changed.any((k) => k.startsWith('audio') || k == 'volumeBoost')) {
       unawaited(engine.applyAudioOutput());
     }
     final rec = record;

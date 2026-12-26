@@ -74,6 +74,7 @@ class MediaListState extends ScreenState {
   final formats = <String>{}.live;
   final statuses = <String>{}.live;
   final genres = <String>{}.live;
+  final tags = <String>{}.live;
   late final kind = Live<String?>(initialKind);
 
   late final searchController = TextEditingController();
@@ -85,7 +86,8 @@ class MediaListState extends ScreenState {
   bool get filtered =>
       formats.value.isNotEmpty ||
       statuses.value.isNotEmpty ||
-      genres.value.isNotEmpty;
+      genres.value.isNotEmpty ||
+      tags.value.isNotEmpty;
 
   List<ListKind> get kinds => service.listKinds;
 
@@ -104,8 +106,15 @@ class MediaListState extends ScreenState {
 
   List<String> get statusOptions => _distinct(_all.map((m) => m.status));
 
+  static List<String> _tagNames(Media m) => [
+    for (final t in m.tags) t.split(' : ').first.trim(),
+  ].where((t) => t.isNotEmpty).toList();
+
   List<String> get genreOptions =>
       _distinct(_all.expand((m) => m.genres)).toList();
+
+  List<String> get tagOptions =>
+      _distinct(_all.expand(_tagNames)).toList();
 
   static List<String> _distinct(Iterable<String?> values) => ({
     for (final v in values)
@@ -120,6 +129,7 @@ class MediaListState extends ScreenState {
     final f = formats.value;
     final st = statuses.value;
     final g = genres.value;
+    final t = tags.value;
     final order = sort.value;
     final flip = reversed.value;
     final inKind = _inKind;
@@ -132,7 +142,8 @@ class MediaListState extends ScreenState {
                   (text.isEmpty || _matches(m, text)) &&
                   (f.isEmpty || f.contains(m.format)) &&
                   (st.isEmpty || st.contains(m.status)) &&
-                  (g.isEmpty || g.every(m.genres.contains)))
+                  (g.isEmpty || g.every(m.genres.contains)) &&
+                  (t.isEmpty || t.every(_tagNames(m).contains)))
                 m,
           ],
           order,
@@ -192,6 +203,7 @@ class MediaListState extends ScreenState {
     formats.value = {};
     statuses.value = {};
     genres.value = {};
+    tags.value = {};
     kind.value = null;
   }
 

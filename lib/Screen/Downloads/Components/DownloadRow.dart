@@ -10,6 +10,8 @@ import '../../../Core/ThemeManager/LanguageSwitcher.dart';
 import '../../../Utils/Extensions/ContextExtensions.dart';
 import '../../../Utils/Extensions/Responsive.dart';
 import '../../../Utils/Function.dart';
+import '../../../Utils/Functions/CopyToClip.dart';
+import '../../../Widgets/Components/AlertDialogBuilder.dart';
 import '../../../Widgets/Components/CachedNetworkImage.dart';
 import '../../../Widgets/Components/Clickable.dart';
 import '../DownloadConfirm.dart';
@@ -168,16 +170,46 @@ class DownloadRow extends StatelessWidget {
                         ),
                       Padding(
                         padding: EdgeInsets.only(top: Dimens.gapXs),
-                        child: Text(
-                          detail,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: context.textTheme.labelSmall?.copyWith(
-                            color: state == DownloadState.failed
-                                ? scheme.error
-                                : scheme.onSurfaceVariant,
-                          ),
-                        ),
+                        child: state == DownloadState.failed && detail.isNotEmpty
+                            ? GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTap: () => AlertDialogBuilder(context)
+                                    .setTitle(getString.downloadFailed)
+                                    .setCustomView(
+                                      SingleChildScrollView(
+                                        child: SelectableText(
+                                          detail,
+                                          style: context.textTheme.bodySmall,
+                                        ),
+                                      ),
+                                    )
+                                    .setNegativeButton(
+                                      getString.copy,
+                                      () => copyToClipboard(detail),
+                                    )
+                                    .setPositiveButton(getString.ok, null)
+                                    .show(),
+                                child: Text(
+                                  detail,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: context.textTheme.labelSmall?.copyWith(
+                                    color: scheme.error,
+                                    decoration: TextDecoration.underline,
+                                    decorationColor: scheme.error,
+                                  ),
+                                ),
+                              )
+                            : Text(
+                                detail,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: context.textTheme.labelSmall?.copyWith(
+                                  color: state == DownloadState.failed
+                                      ? scheme.error
+                                      : scheme.onSurfaceVariant,
+                                ),
+                              ),
                       ),
                       if (task.fallback)
                         Padding(

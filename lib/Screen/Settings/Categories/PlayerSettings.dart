@@ -173,6 +173,15 @@ List<Setting> playerSettingsRows(
       (v) => update((x) => x.autoPlayDelay = v),
     ),
     sliderSetting(
+      'Volume boost',
+      s.volumeBoost == 100 ? 'Normal (100%)' : '${s.volumeBoost}%',
+      Icons.volume_up_rounded,
+      s.volumeBoost,
+      100,
+      300,
+      (v) => update((x) => x.volumeBoost = v),
+    ),
+    sliderSetting(
       getString.playerWatchedAt,
       '${s.watchedAt}%',
       Icons.check_circle_outline_rounded,
