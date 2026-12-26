@@ -134,27 +134,40 @@ class LinkedRPC extends AppController implements BaseDiscordRPC {
   }
 
   @override
-  Future<void> clear() => _serial(_clear);
+  Future<bool> clear() => _serial(_clear);
 
-  Future<void> _clear() async {
+  Future<bool> _clear() async {
     _heartbeat?.cancel();
     _heartbeat = null;
     final session = _session;
     _last = null;
-    _session = null;
-    if (session == null || !DiscordLink.saved) return;
+    if (session == null) return true;
+    if (!DiscordLink.saved) {
+      _session = null;
+      _remember(null);
+      return true;
+    }
     try {
       final token = await link.accessToken();
-      if (token == null) return;
+      if (token == null) {
+        discordLog('linked clear: no access token', level: LogLevel.error);
+        return false;
+      }
       final res = await network.post(
         'https://discord.com/api/v10/users/@me/headless-sessions/delete',
         headers: {'Authorization': 'Bearer $token'},
         data: {'token': session},
       );
-      discordLog('linked clear: HTTP ${res.statusCode}');
-      if (res.statusCode >= 200 && res.statusCode < 300) _remember(null);
+      final ok = res.statusCode >= 200 && res.statusCode < 300;
+      discordLog('linked clear: HTTP ${res.statusCode} ok=$ok');
+      if (ok) {
+        _session = null;
+        _remember(null);
+      }
+      return ok;
     } catch (e) {
       discordLog('linked clear failed: $e', level: LogLevel.error);
+      return false;
     }
   }
 

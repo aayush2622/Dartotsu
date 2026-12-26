@@ -55,7 +55,7 @@ class DiscordRpcRouter extends AppController implements BaseDiscordRPC {
   }
 
   @override
-  Future<void> clear() async => _current?.clear();
+  Future<bool> clear() async => await _current?.clear() ?? true;
 
   Future<void> sweep() => Future.wait([
     if (DiscordLink.saved) _linked.sweep(),

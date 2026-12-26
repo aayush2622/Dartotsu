@@ -41,13 +41,11 @@ class GatewayRPC extends AppController implements BaseDiscordRPC {
   }
 
   @override
-  Future<void> clear() async {
+  Future<bool> clear() async {
     _last = null;
-    if (_wantsConnection) {
-      await _push();
-    } else {
-      await gateway.close();
-    }
+    if (_wantsConnection) return _push();
+    await gateway.close();
+    return true;
   }
 
   Future<bool> _push() async {

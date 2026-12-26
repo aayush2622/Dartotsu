@@ -119,16 +119,15 @@ class MobileRPC extends AppController implements BaseDiscordRPC {
   }
 
   @override
-  Future<void> clear() async {
+  Future<bool> clear() async {
     final session = _sessionToken;
     if (session == null || !tokenManager.hasAuthToken) {
       discordLog(
         'clear skipped: session=${session != null} '
         'token saved=${tokenManager.hasAuthToken}',
       );
-      return;
+      return true;
     }
-    _sessionToken = null;
     try {
       final token = await tokenManager.getToken();
       discordLog('clear: POST users/@me/headless-sessions/delete');
@@ -137,11 +136,16 @@ class MobileRPC extends AppController implements BaseDiscordRPC {
         headers: {'Authorization': 'Bearer $token'},
         data: {'token': session},
       );
-      if (res.statusCode >= 200 && res.statusCode < 300) _remember(null);
-      discordLog('clear: HTTP ${res.statusCode} body=${discordSafe(res.data)}');
+      final ok = res.statusCode >= 200 && res.statusCode < 300;
+      if (ok) _remember(null);
+      discordLog(
+        'clear: HTTP ${res.statusCode} ok=$ok body=${discordSafe(res.data)}',
+      );
+      return ok;
     } catch (e) {
       discordLog('clear failed: $e', level: LogLevel.error);
       logger('Discord RPC clear failed: $e', logLevel: LogLevel.error);
+      return false;
     }
   }
 
