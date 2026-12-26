@@ -387,12 +387,35 @@ class MangaBakaQueries extends Queries {
       for (final m in await library())
         if (statuses.contains(m.userStatus) && !(hide && m.isAdult)) m,
     ];
-    SectionJob job(String title, Set<String> statuses) => () async {
-      final items = await pick(statuses);
+    bool isNovel(Media m) => m.format?.toUpperCase() == 'NOVEL';
+    SectionJob job(
+      String title,
+      Set<String> statuses, {
+      bool? novel,
+    }) => () async {
+      final items = [
+        for (final m in await pick(statuses))
+          if (novel == null || isNovel(m) == novel) m,
+      ];
       return titledSection(title, items);
     };
     final jobs = <(String, SectionJob)>[
-      ('Continue Reading', job('Continue Reading', {'CURRENT', 'REPEATING'})),
+      (
+        'Continue Reading · Manga',
+        job(
+          'Continue Reading · Manga',
+          {'CURRENT', 'REPEATING'},
+          novel: false,
+        ),
+      ),
+      (
+        'Continue Reading · Novels',
+        job(
+          'Continue Reading · Novels',
+          {'CURRENT', 'REPEATING'},
+          novel: true,
+        ),
+      ),
       (
         'Recommended',
         () async {
@@ -400,7 +423,8 @@ class MangaBakaQueries extends Queries {
           return titledSection('Recommended', items);
         },
       ),
-      ('Planned Manga', job('Planned Manga', {'PLANNING'})),
+      ('Planned · Manga', job('Planned · Manga', {'PLANNING'}, novel: false)),
+      ('Planned · Novels', job('Planned · Novels', {'PLANNING'}, novel: true)),
       ('On Hold', job('On Hold', {'PAUSED'})),
       ('Dropped', job('Dropped', {'DROPPED'})),
       if (hide)

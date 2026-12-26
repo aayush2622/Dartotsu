@@ -4,9 +4,11 @@ import '../../../Core/Services/MediaService.dart';
 import 'Queries.dart';
 
 const kMangaBakaHomeSections = <String, bool>{
-  'Continue Reading': true,
+  'Continue Reading · Manga': true,
+  'Continue Reading · Novels': true,
   'Recommended': true,
-  'Planned Manga': true,
+  'Planned · Manga': true,
+  'Planned · Novels': true,
   'On Hold': true,
   'Dropped': true,
   kHiddenMediaTitle: false,

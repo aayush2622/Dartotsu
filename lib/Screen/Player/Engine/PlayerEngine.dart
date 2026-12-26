@@ -404,6 +404,10 @@ class PlayerEngine {
     if (settings.audioDevice != 'auto' || !initial) {
       await set('audio-device', settings.audioDevice);
     }
+    await set('volume-max', '300');
+    if (settings.volumeBoost != 100 || !initial) {
+      await set('volume', '${settings.volumeBoost.clamp(0, 300)}');
+    }
     if (settings.audioChannels != 'auto' || !initial) {
       await set('audio-channels', settings.audioChannels);
     }

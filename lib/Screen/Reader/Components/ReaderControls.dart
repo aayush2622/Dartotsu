@@ -10,6 +10,7 @@ import '../../../Utils/Functions/NavigateToScreen.dart';
 import '../../Settings/Layout/BarLayout.dart';
 import '../ReaderState.dart';
 import 'BookmarksSheet.dart';
+import 'ChapterCommentsSheet.dart';
 import 'ReaderSheets.dart';
 
 class ReaderControls extends StatelessWidget {
@@ -272,6 +273,17 @@ class ReaderControls extends StatelessWidget {
                     ),
                   ],
                 ),
+              ),
+              _icon(
+                Icons.comment_outlined,
+                () => showChapterCommentsSheet(
+                  context,
+                  service: state.request.service,
+                  media: state.request.media,
+                  chapterNumber: state.unit.value.floor(),
+                  chapterTitle: state.chapterTitle,
+                ),
+                tooltip: 'Chapter comments',
               ),
               ..._bar(context, layout.zone(topEndZone)),
               _overflow(context, layout.hidden),
