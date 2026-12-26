@@ -42,6 +42,8 @@ class TrayController extends AppController {
   bool _building = false;
   int _idle = 0;
 
+  final concealed = false.live;
+
   bool get ready => _tray != null;
 
   CloseAction get mode => PrefName.closeAction.value;
@@ -296,6 +298,7 @@ class TrayController extends AppController {
 
   void _conceal() {
     _hidden = true;
+    concealed.value = true;
     _idle = 0;
     appWindow?.hide();
     _refresh();
@@ -344,6 +347,7 @@ class TrayController extends AppController {
 
   void _reveal() {
     _hidden = false;
+    concealed.value = false;
     _watch?.cancel();
     _watch = null;
     appWindow
