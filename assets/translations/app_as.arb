@@ -212,7 +212,7 @@
     "dcState": "তলৰ শাৰী",
     "dcTemplateHint": "খালী অবিকল্পিত ব্যৱহাৰ কৰে",
     "dcVariables": "এটা মান সন্নিবিষ্ট কৰিবলৈ টেপ কৰক",
-    "dcImagesSection": "চিত্ৰ",
+    "dcImagesSection": "চিত্ৰসমূহ",
     "dcLargeImage": "ডাঙৰ ছবি",
     "dcLargeAuto": "অটো",
     "dcLargeCover": "কভাৰ",
@@ -432,7 +432,7 @@
             }
         }
     },
-    "stackSpoilers": "স্পয়লাৰ",
+    "stackSpoilers": "স্পয়লাৰসমূহ",
     "stackEmptyEntries": "এই ষ্টেকটো খালী",
     "stackSave": "ষ্টেক সংৰক্ষণ কৰক",
     "stackUnsave": "সংৰক্ষণৰ পৰা আঁতৰাই পেলাওক",
@@ -1111,7 +1111,7 @@
     "openings": "অপেনিং",
     "endings": "এণ্ডিং",
     "background": "বেকগ্ৰাউণ্ড",
-    "links": "লিংক",
+    "links": "লিংকসমূহ",
     "rank": "ৰেংক",
     "members": "সদস্য",
     "favorites": "প্ৰিয়",
@@ -3189,9 +3189,9 @@
     "removePlayerTitle": "খেলুৱৈক আঁতৰাই পেলাব?",
     "removePlayerMessage": "প্লেয়াৰটো পুনৰ ডাউনলোড নোহোৱালৈকে ভিডিঅ’বোৰ চলিব নোৱাৰিব।",
     "trailerFailed": "ইয়াত ট্ৰেইলাৰটো বজাব পৰা নগ’ল, ব্ৰাউজাৰত খুলিলে",
-    "downloadCustom": "Custom amount…",
-    "traktClientIdDesc": "Sign in with your own Trakt app instead of the built-in one",
-    "watchSelectedCount": "{count} selected",
+    "downloadCustom": "নিজৰ পছন্দৰ পৰিমাণ…",
+    "traktClientIdDesc": "বিল্ট-ইন এপটোৰ পৰিৱৰ্তে নিজৰ Trakt এপ ব্যৱহাৰ কৰি ছাইন ইন কৰক",
+    "watchSelectedCount": "{count} টা নিৰ্বাচিত",
     "@watchSelectedCount": {
         "placeholders": {
             "count": {
@@ -3199,10 +3199,10 @@
             }
         }
     },
-    "traktClientId": "Trakt Client ID",
-    "watchNoneDownloaded": "None of the selected items are downloaded",
-    "traktCreateAppDesc": "Opens your apps on trakt.tv",
-    "traktRedirectHelp": "On trakt.tv/oauth/applications create an app and add these Redirect URIs, one per line:\n\n{uris}\n\nThen paste its Client ID here, save and sign in again.",
+    "traktClientId": "Trakt ক্লায়েণ্ট ID",
+    "watchNoneDownloaded": "নিৰ্বাচিত কোনো বস্তু ডাউনলোড কৰা হোৱা নাই",
+    "traktCreateAppDesc": "trakt.tv-ত আপোনাৰ এপসমূহ খোলে",
+    "traktRedirectHelp": "trakt.tv/oauth/applications-ত এটা এপ সৃষ্টি কৰি তলৰ Redirect URI-সমূহ প্ৰতিটো পৃথক শাৰীত যোগ কৰক:\n\n{uris}\n\nতাৰ পিছত ইয়াৰ Client ID ইয়াত পেষ্ট কৰি ছেভ কৰক আৰু পুনৰ ছাইন ইন কৰক।",
     "@traktRedirectHelp": {
         "placeholders": {
             "uris": {
@@ -3210,7 +3210,7 @@
             }
         }
     },
-    "watchSelectAll": "Select all",
+    "watchSelectAll": "সকলো বাছা",
     "splitSection": "{section} · {kind}",
     "@splitSection": {
         "placeholders": {
@@ -3222,9 +3222,9 @@
             }
         }
     },
-    "watchSelect": "Select",
-    "traktCreateApp": "Create a Trakt app",
-    "downloadCustomPrompt": "How many from here? (1–{max})",
+    "watchSelect": "নিৰ্বাচন কৰক",
+    "traktCreateApp": "Trakt এপ সৃষ্টি কৰক",
+    "downloadCustomPrompt": "ইয়াৰ পৰা কিমানটা? (1–{max})",
     "@downloadCustomPrompt": {
         "placeholders": {
             "max": {
@@ -3232,25 +3232,25 @@
             }
         }
     },
-    "playerAutoRotate": "Rotate to fullscreen",
-    "playerAutoRotateDesc": "Turning the phone sideways opens the fullscreen player. Off keeps the player page upright",
-    "novelAlign": "Text alignment",
-    "novelAlignDesc": "Left, center, justify, or right",
-    "novelAlignLeft": "Left",
-    "novelAlignCenter": "Center",
-    "novelAlignJustify": "Justify",
-    "novelAlignRight": "Right",
-    "forumNewSection": "Newly created threads",
-    "forumViewAll": "View all",
-    "forumLocked": "This thread is locked",
-    "forumNoComments": "No comments yet",
-    "forumTitleHint": "Thread title",
-    "forumBodyHint": "Write something. Markdown works.",
-    "forumTitleShort": "Title needs at least 6 characters",
-    "forumTooLong": "That's too long to post",
-    "forumBodyEmpty": "Write something first",
-    "forumPickCategory": "Pick at least one category",
-    "forumReplyTo": "Reply to {name}",
+    "playerAutoRotate": "ঘূৰাই পূৰ্ণপৰ্দা কৰক",
+    "playerAutoRotateDesc": "ফোনটো পথালিকৈ ঘূৰালে পূৰ্ণপৰ্দাৰ প্লেয়াৰ খোল খায়। বন্ধ কৰিলে প্লেয়াৰ পৃষ্ঠাখন থিয় অৱস্থাত থাকে",
+    "novelAlign": "লিখনীৰ প্ৰান্তিককৰণ",
+    "novelAlignDesc": "বাওঁফালে, মাজত, সমানকৈ, বা সোঁফালে",
+    "novelAlignLeft": "বাওঁফাল",
+    "novelAlignCenter": "মাজত",
+    "novelAlignJustify": "সমান",
+    "novelAlignRight": "সোঁফাল",
+    "forumNewSection": "নতুনকৈ সৃষ্টি কৰা আলোচনাসমূহ",
+    "forumViewAll": "সকলো চাওক",
+    "forumLocked": "এই আলোচনাটো লক কৰা হৈছে",
+    "forumNoComments": "এতিয়ালৈকে কোনো মন্তব্য নাই",
+    "forumTitleHint": "আলোচনাৰ শিৰোনাম",
+    "forumBodyHint": "কিবা এটা লিখক। Markdown ব্যৱহাৰ কৰিব পাৰিব।",
+    "forumTitleShort": "শিৰোনামত কমেও ৬টা আখৰ থাকিব লাগিব",
+    "forumTooLong": "পোষ্ট কৰিবলৈ এইটো বৰ দীঘল",
+    "forumBodyEmpty": "প্ৰথমে কিবা এটা লিখক",
+    "forumPickCategory": "কমেও এটা শ্ৰেণী বাছনি কৰক",
+    "forumReplyTo": "{name}-ক উত্তৰ দিয়ক",
     "@forumReplyTo": {
         "placeholders": {
             "name": {
@@ -3258,27 +3258,27 @@
             }
         }
     },
-    "forumDeleteThread": "Delete this thread?",
-    "forumDeleteComment": "Delete this comment?",
-    "forumDeleted": "Deleted",
-    "forumLike": "Like",
-    "forumSubscribe": "Subscribe",
-    "forumUnsubscribe": "Unsubscribe",
-    "forum": "Forum",
-    "forumCreate": "Create thread",
-    "forumSearch": "Search forum",
-    "forumSearchFeed": "Search",
-    "forumFeed": "Feed",
-    "forumOverview": "Overview",
-    "forumRecent": "Recent activity",
-    "forumNew": "New threads",
-    "forumSubscribed": "Subscribed",
-    "forumCategories": "Categories",
-    "forumEmpty": "No threads yet",
-    "forumSignIn": "Sign in to use the forum",
-    "forumCouldntLoad": "Couldn't load the forum",
-    "forumByPrefix": "By",
-    "forumReplied": "replied {time}",
+    "forumDeleteThread": "এই আলোচনাটো মচি পেলাবনে?",
+    "forumDeleteComment": "এই মন্তব্যটো মচি পেলাবনে?",
+    "forumDeleted": "মচি পেলোৱা হ’ল",
+    "forumLike": "ভাল লাগিল",
+    "forumSubscribe": "চাবস্ক্ৰাইব",
+    "forumUnsubscribe": "চাবস্ক্ৰিপচন বাতিল কৰক",
+    "forum": "মঞ্চ",
+    "forumCreate": "নতুন আলোচনা সৃষ্টি কৰক",
+    "forumSearch": "মঞ্চত সন্ধান কৰক",
+    "forumSearchFeed": "সন্ধান কৰক",
+    "forumFeed": "ফীড",
+    "forumOverview": "সামগ্ৰিক বিৱৰণ",
+    "forumRecent": "শেহতীয়া কাৰ্যকলাপ",
+    "forumNew": "নতুন আলোচনাসমূহ",
+    "forumSubscribed": "চাবস্ক্ৰাইব কৰা হৈছে",
+    "forumCategories": "শ্ৰেণীসমূহ",
+    "forumEmpty": "এতিয়ালৈকে কোনো আলোচনা নাই",
+    "forumSignIn": "মঞ্চ ব্যৱহাৰ কৰিবলৈ ছাইন ইন কৰক",
+    "forumCouldntLoad": "মঞ্চ লোড কৰিব পৰা নগ’ল",
+    "forumByPrefix": "দ্বাৰা",
+    "forumReplied": "উত্তৰ দিছিল {time}",
     "@forumReplied": {
         "placeholders": {
             "time": {
@@ -3286,9 +3286,9 @@
             }
         }
     },
-    "forumRecentSection": "Recently active threads",
-    "forumReleaseSection": "Release discussion threads",
-    "traktSetupHelp": "Trakt needs your own app to sign in. Create one on trakt.tv and add these Redirect URIs, one per line:\n\n{uris}\n\nThen paste its Client ID below.",
+    "forumRecentSection": "শেহতীয়াকৈ সক্ৰিয় আলোচনাসমূহ",
+    "forumReleaseSection": "মুক্তি সম্পৰ্কীয় আলোচনাসমূহ",
+    "traktSetupHelp": "Trakt-ত ছাইন ইন কৰিবলৈ আপোনাৰ নিজৰ এপৰ প্ৰয়োজন। trakt.tv-ত এটা এপ সৃষ্টি কৰি তলৰ Redirect URI-সমূহ প্ৰতিটো পৃথক শাৰীত যোগ কৰক:\n\n{uris}\n\nতাৰ পিছত ইয়াৰ Client ID তলত পেষ্ট কৰক।",
     "@traktSetupHelp": {
         "placeholders": {
             "uris": {
@@ -3296,11 +3296,134 @@
             }
         }
     },
-    "traktSetupTitle": "Set up Trakt",
-    "traktClientIdMissing": "Enter your Trakt Client ID to sign in",
-    "markupBold": "Bold",
-    "markupItalic": "Italic",
-    "markupSpoiler": "Spoiler",
-    "markupLink": "Link",
-    "markupImage": "Image"
+    "traktSetupTitle": "Trakt ছেট আপ কৰক",
+    "traktClientIdMissing": "ছাইন ইন কৰিবলৈ আপোনাৰ Trakt Client ID লিখক",
+    "markupBold": "গাঢ়",
+    "markupItalic": "হেলনীয়া",
+    "markupSpoiler": "স্পয়লাৰ",
+    "markupLink": "লিংক",
+    "markupImage": "চিত্ৰ",
+    "downloadAutoDeleteNow": "এতিয়া",
+    "downloadAutoDeleteAfterDesc": "শেহতীয়াকৈ সম্পূৰ্ণ কৰা অধ্যায় বা খণ্ডটোৰ পৰা গণনা কৰি, কিমান পিছৰ সম্পূৰ্ণ কৰা অধ্যায় বা খণ্ড মচি পেলাব",
+    "dubEpisode": "ডাবিং খণ্ড {episode}",
+    "@dubEpisode": {
+        "placeholders": {
+            "episode": {
+                "type": "int"
+            }
+        }
+    },
+    "exportListFailed": "এক্সপৰ্ট বিফল: {error}",
+    "@exportListFailed": {
+        "placeholders": {
+            "error": {
+                "type": "String"
+            }
+        }
+    },
+    "dubbedReleases": "ডাবিং কৰা মুক্তিসমূহ",
+    "readerWebtoonAutoMode": "ৱেবটুন মোড (স্বয়ংক্ৰিয়)",
+    "readerPageSound": "পৃষ্ঠা লুটিওৱাৰ শব্দ",
+    "immersiveModeDesc": "গোটেই এপটোত ছিষ্টেম বাৰসমূহ লুকুৱাই ৰাখক। সেইবোৰ দেখুৱাবলৈ স্ক্ৰীণৰ যিকোনো এটা কাষৰ পৰা ছোৱাইপ কৰক",
+    "playerAutoCloseDesc": "কোনো ইনপুট নিদিয়াকৈ কিছু সময় থাকিলে প্লেয়াৰটো বন্ধ কৰক",
+    "mediaNewsTitle": "বাতৰি · {title}",
+    "@mediaNewsTitle": {
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "downloadAutoDeleteThird": "৩ তৃতীয়",
+    "immersiveMode": "নিমজ্জিত মোড",
+    "exportListLoading": "আপোনাৰ {service} তালিকা লোড কৰা হৈছে…",
+    "@exportListLoading": {
+        "placeholders": {
+            "service": {
+                "type": "String"
+            }
+        }
+    },
+    "downloadAutoDeleteFourth": "৪ চতুৰ্থ",
+    "exportListUnsupported": "{service} -এ তালিকা এক্সপ’ৰ্ট সমৰ্থন নকৰে",
+    "@exportListUnsupported": {
+        "placeholders": {
+            "service": {
+                "type": "String"
+            }
+        }
+    },
+    "shelfRandom": "যাদৃচ্ছিকভাৱে বাছনি কৰক",
+    "playerAutoClose": "নিষ্ক্ৰিয় হৈ থাকিলে স্বয়ংক্ৰিয়ভাৱে বন্ধ কৰক",
+    "mediaNews": "বাতৰি",
+    "downloadAhead": "আগলৈ ডাউনলোড কৰক",
+    "rankings": "স্থানসমূহ",
+    "mediaNewsEmpty": "এই শিৰোনামৰ বাবে কোনো বাতৰি পোৱা নগ’ল",
+    "dubFilterOff": "সকলো মুক্তি দেখুওৱা হৈছে",
+    "playerAutoClosed": "নিষ্ক্ৰিয় হৈ থকাৰ বাবে প্লেয়াৰ বন্ধ কৰা হ’ল",
+    "externalLinks": "বাহ্যিক লিংকসমূহ",
+    "shortcodeNotFound": "\"{code}\"-ৰ বাবে কোনো ৰিপ’জিটৰী পোৱা নগ’ল",
+    "@shortcodeNotFound": {
+        "placeholders": {
+            "code": {
+                "type": "String"
+            }
+        }
+    },
+    "readerWebtoon": "ৱেবটুন",
+    "exportListXmlManga": "MAL XML, manga (.xml)",
+    "playerAutoCloseValue": "{minutes} মিনিট",
+    "@playerAutoCloseValue": {
+        "placeholders": {
+            "minutes": {
+                "type": "int"
+            }
+        }
+    },
+    "downloadAheadDesc": "পৰৱৰ্তী অধ্যায় বা খণ্ডটো ইতিমধ্যে ডাউনলোড হৈ থকাৰ সময়ত, তাৰ পিছৰকেইটা কিউত ৰাখক",
+    "downloadAutoDeleteSecond": "২ দ্বিতীয়",
+    "readerPageCurlDesc": "বাওঁফালৰ পৰা সোঁফাললৈ আৰু সোঁফালৰ পৰা বাওঁফাললৈ পৃষ্ঠা লুটিওৱাৰ এনিমেচন ব্যৱহাৰ কৰি পৃষ্ঠা সলনি কৰক",
+    "dubLoadFailed": "ডাবিং মুক্তিৰ সময়সূচী লোড কৰিব পৰা নগ’ল",
+    "readerMangaAutoMode": "মাংগা মোড (স্বয়ংক্ৰিয়)",
+    "repositoryUrlOrShortcode": "ৰিপ’জিটৰীৰ URL বা চমু ক’ড",
+    "exportListJson": "JSON (.json)",
+    "repositoryAlreadyAdded": "ৰিপ’জিটৰী ইতিমধ্যে যোগ কৰা হৈছে",
+    "reconnectNow": "এতিয়াই পুনৰ সংযোগ কৰক",
+    "search": "সন্ধান",
+    "exportList": "তালিকা এক্সপ’ৰ্ট কৰক",
+    "exportListXmlAnime": "MAL XML, anime (.xml)",
+    "dubFilterOn": "কেৱল ডাবিং কৰা মুক্তিসমূহ দেখুওৱা হৈছে",
+    "exportListArchive": "XML আৰু JSON (.tar.gz) সৈতে আৰ্কাইভ কৰক",
+    "tokenExpiresIn": "{days, plural, =1{টোকেনৰ ম্যাদ ১ দিনত উকলিব} other{টোকেনৰ ম্যাদ {days} দিনত উকলিব}}",
+    "@tokenExpiresIn": {
+        "placeholders": {
+            "days": {
+                "type": "int"
+            }
+        }
+    },
+    "exportListDone": "{count, plural, =1{১টা এণ্ট্ৰি {file} হিচাপে এক্সপ’ৰ্ট কৰা হ’ল} other{{count}টা এণ্ট্ৰি {file} হিচাপে এক্সপ’ৰ্ট কৰা হ’ল}}",
+    "@exportListDone": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            },
+            "file": {
+                "type": "String"
+            }
+        }
+    },
+    "exportListDesc": "আপোনাৰ {service} তালিকাখন এটা ফাইলত সংৰক্ষণ কৰক (MAL XML, JSON বা tar.gz)",
+    "@exportListDesc": {
+        "placeholders": {
+            "service": {
+                "type": "String"
+            }
+        }
+    },
+    "exportListEmpty": "এক্সপ’ৰ্ট কৰিবলৈ তালিকাত কোনো এণ্ট্ৰি নাই",
+    "downloadAutoDeleteAfter": "স্বয়ংক্ৰিয়ভাৱে মচি পেলোৱাৰ সময়",
+    "playerAutoCloseTimeout": "নিষ্ক্ৰিয়তাৰ সময়সীমা",
+    "readerPageCurl": "3D পৃষ্ঠা লুটিওৱা প্ৰভাৱ",
+    "readerPageSoundDesc": "পৃষ্ঠা সলনি হ’লে ক্লিক শব্দ আৰু কম্পন হ’ব"
 }

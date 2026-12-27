@@ -559,6 +559,12 @@ class SocialScreenView {
     int page = 1,
   }) async => const ForumPage([]);
 
+  Future<ForumPage> mediaThreads(
+    String mediaId, {
+    int page = 1,
+    int perPage = 20,
+  }) async => const ForumPage([]);
+
   Future<ForumOverview> forumOverview() async => const ForumOverview();
 
   Future<({ForumThread? thread, ForumCommentPage comments})> forumThread(
@@ -571,6 +577,7 @@ class SocialScreenView {
     required String title,
     required String body,
     required List<int> categories,
+    List<int> mediaCategories = const [],
   }) async => null;
 
   Future<bool> deleteForumThread(String id) async => false;
