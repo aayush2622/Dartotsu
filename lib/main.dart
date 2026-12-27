@@ -263,8 +263,8 @@ Future<void> _postInit(List<String> args) async {
   find<SourceAlerts>().start();
   unawaited(find<AppUpdater>().checkForUpdate());
   find<SyncController>().startAuto();
-  find<DiscordPresenceController>().start();
   find<TrayController>().start();
+  find<DiscordPresenceController>().start();
   find<GamepadNav>().start();
 }
 

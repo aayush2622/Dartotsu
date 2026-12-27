@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 
+import '../../../Core/State/State.dart';
 import '../../../Logger.dart';
 import 'PipWindow.dart';
 import '../PlayerState.dart';
@@ -18,6 +19,8 @@ class PlayerPip {
   static Object? _owner;
   static bool _available = false;
   static PipConfig? _sent;
+
+  static final active = false.live;
 
   static bool get supported =>
       Platform.isAndroid ? _available : PipWindow.supported;
@@ -45,7 +48,8 @@ class PlayerPip {
   static Future<void> _handle(MethodCall call) async {
     switch (call.method) {
       case 'state':
-        _onChanged?.call(call.arguments == true);
+        active.value = call.arguments == true;
+        _onChanged?.call(active.value);
       case 'action':
         final id = call.arguments;
         if (id is String) _onAction?.call(id);
@@ -61,6 +65,7 @@ class PlayerPip {
     _onAction = null;
     _onDismissed = null;
     _sent = null;
+    active.value = false;
     if (Platform.isAndroid) {
       _channel.setMethodCallHandler(null);
     } else {

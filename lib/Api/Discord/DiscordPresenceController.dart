@@ -8,6 +8,8 @@ import '../../Core/Preferences/Incognito.dart';
 import '../../Core/Preferences/PrefManager.dart';
 import '../../Utils/Functions/AppWindow.dart';
 import '../../Core/Desktop/TrayController.dart';
+import '../../Screen/Player/Engine/Pip.dart';
+import '../../Screen/Player/Engine/PipWindow.dart';
 import 'BaseDiscordRPC.dart';
 import 'DiscordPresence.dart';
 import 'DiscordRpcRouter.dart';
@@ -25,15 +27,30 @@ class DiscordPresenceController extends AppController
     with WidgetsBindingObserver {
   final _stack = <Object, _Entry>{};
   Timer? _debounce;
+  Future<void> _queue = Future.value();
   DiscordPresence? _shown;
-  bool _appHidden = false;
+  bool _dirty = false;
+  AppLifecycleState? _lifecycle;
   bool _held = false;
   DateTime? _pausedAt;
   bool _started = false;
   bool _exiting = false;
   ListenerId? _windowListener;
+  final _watchers = <Disposer>[];
 
   BaseDiscordRPC get _rpc => find<BaseDiscordRPC>();
+
+  bool get _hidden {
+    if (_exiting || _lifecycle == AppLifecycleState.detached) return true;
+    if (PipWindow.active) return false;
+    if (findBuilt<TrayController>()?.concealed.value ?? false) return true;
+    return switch (_lifecycle) {
+      AppLifecycleState.paused || AppLifecycleState.hidden => true,
+      AppLifecycleState.inactive =>
+        Platform.isAndroid && !PlayerPip.active.value,
+      _ => false,
+    };
+  }
 
   void start() {
     if (_started) return;
@@ -41,6 +58,14 @@ class DiscordPresenceController extends AppController
     WidgetsBinding.instance.addObserver(this);
     if (Platform.isLinux || Platform.isWindows || Platform.isMacOS) {
       _windowListener = appWindow?.addListener(_onWindow);
+    }
+    final tray = tryFind<TrayController>();
+    for (final Live live in [
+      if (tray != null) tray.concealed,
+      PlayerPip.active,
+      PipWindow.controller,
+    ]) {
+      _watchers.add(onChange(live, (_) => _visibilityChanged()));
     }
     unawaited(find<DiscordRpcRouter>().sweep());
     for (final pref in <Live>[
@@ -108,7 +133,7 @@ class DiscordPresenceController extends AppController
   }
 
   void _settlePause() {
-    if (_held || _appHidden) return;
+    if (_held || _hidden) return;
     final since = _pausedAt;
     _pausedAt = null;
     if (since == null) return;
@@ -118,19 +143,49 @@ class DiscordPresenceController extends AppController
     }
   }
 
-  Future<void> _onWindow(WindowEvent event) async {
-    if (event is! WindowCloseRequestedEvent || _exiting) return;
-    if (findBuilt<TrayController>()?.willHide ?? false) return;
-    _exiting = true;
+  Future<void> _enqueue(Future<void> Function() job) {
+    final next = _queue.then((_) async {
+      try {
+        await job();
+      } catch (e, st) {
+        logError('DISCORD', e, st);
+      }
+    });
+    _queue = next;
+    return next;
+  }
+
+  Future<void> _shutdownPresence() async {
     _debounce?.cancel();
-    final request = event.request;
-    final held = request.isCancelable && request.cancel();
+    await _queue.timeout(const Duration(seconds: 2), onTimeout: () {});
     try {
       await find<DiscordRpcRouter>().shutdown().timeout(
         const Duration(seconds: 3),
       );
     } catch (e, st) {
       logError('DISCORD', e, st);
+    }
+  }
+
+  void _visibilityChanged() {
+    if (_hidden) {
+      _pausedAt ??= DateTime.now();
+      _debounce?.cancel();
+      unawaited(_enqueue(_sync));
+    } else {
+      _settlePause();
+      _schedule();
+    }
+  }
+
+  Future<void> _onWindow(WindowEvent event) async {
+    if (event is! WindowCloseRequestedEvent || _exiting) return;
+    if (findBuilt<TrayController>()?.willHide ?? false) return;
+    _exiting = true;
+    final request = event.request;
+    final held = request.isCancelable && request.cancel();
+    try {
+      await _shutdownPresence();
     } finally {
       if (held) appWindow?.close();
     }
@@ -138,22 +193,14 @@ class DiscordPresenceController extends AppController
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    final wasHidden = _hidden;
+    _lifecycle = state;
     if (state == AppLifecycleState.detached) {
-      _debounce?.cancel();
-      unawaited(find<DiscordRpcRouter>().shutdown());
-    }
-    final hidden =
-        state == AppLifecycleState.paused ||
-        state == AppLifecycleState.hidden ||
-        state == AppLifecycleState.detached;
-    if (hidden == _appHidden) return;
-    _appHidden = hidden;
-    if (hidden) {
       _pausedAt ??= DateTime.now();
-    } else {
-      _settlePause();
+      unawaited(_shutdownPresence());
+      return;
     }
-    _schedule();
+    if (_hidden != wasHidden) _visibilityChanged();
   }
 
   DiscordPresence? get current {
@@ -164,7 +211,7 @@ class DiscordPresenceController extends AppController
 
   DiscordPresence? _desired() {
     if (!PrefName.discordRpc.value || isIncognito) return null;
-    if (_appHidden || _held || _stack.isEmpty) return null;
+    if (_hidden || _held || _stack.isEmpty) return null;
     final style = PresenceStyle.fromPrefs();
     final shown = current;
     if (shown == null || !style.shows(shown.kind)) return null;
@@ -179,14 +226,14 @@ class DiscordPresenceController extends AppController
   void _schedule() {
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 600), () {
-      unawaited(_sync());
+      unawaited(_enqueue(_sync));
     });
   }
 
   void _retry() {
     _debounce?.cancel();
     _debounce = Timer(const Duration(seconds: 30), () {
-      unawaited(_sync());
+      unawaited(_enqueue(_sync));
     });
   }
 
@@ -196,13 +243,18 @@ class DiscordPresenceController extends AppController
       if (want == null) {
         logger(
           'sync: nothing to show (enabled=${PrefName.discordRpc.value} '
-          'incognito=$isIncognito hidden=$_appHidden held=$_held '
-          'entries=${_stack.length}) shown=${_shown != null}',
+          'incognito=$isIncognito hidden=$_hidden held=$_held '
+          'entries=${_stack.length}) shown=${_shown != null} dirty=$_dirty',
           tag: 'DISCORD',
         );
-        if (_shown == null) return;
+        if (!_dirty) return;
         _shown = null;
-        await _rpc.clear();
+        if (await _rpc.clear()) {
+          _dirty = false;
+        } else if (_desired() == null) {
+          logger('sync: clear failed, retrying in 30s', tag: 'DISCORD');
+          _retry();
+        }
         return;
       }
       if (want == _shown) {
@@ -213,6 +265,7 @@ class DiscordPresenceController extends AppController
         'sync: showing ${want.name} | ${want.details} | ${want.state}',
         tag: 'DISCORD',
       );
+      _dirty = true;
       _shown = want;
       if (!await _rpc.show(want)) {
         logger('sync: show failed, retrying in 30s', tag: 'DISCORD');
@@ -221,12 +274,16 @@ class DiscordPresenceController extends AppController
       }
     } catch (e) {
       logger('Discord presence sync failed: $e', logLevel: LogLevel.error);
+      if (want == null) _retry();
     }
   }
 
   @override
   void onClose() {
     _debounce?.cancel();
+    for (final watcher in _watchers) {
+      watcher.dispose();
+    }
     if (_started) {
       WidgetsBinding.instance.removeObserver(this);
       final listener = _windowListener;

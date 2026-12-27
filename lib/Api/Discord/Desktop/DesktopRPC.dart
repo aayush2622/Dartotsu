@@ -111,12 +111,14 @@ class DesktopRPC extends AppController implements BaseDiscordRPC {
   }
 
   @override
-  Future<void> clear() async {
-    if (_disposed || !_connected) return;
+  Future<bool> clear() async {
+    if (_disposed || !_connected) return true;
     try {
       await _rpc?.clearPresence();
+      return true;
     } catch (e) {
       logger('Discord RPC clear failed: $e', logLevel: LogLevel.error);
+      return false;
     }
   }
 
