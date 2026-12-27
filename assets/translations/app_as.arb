@@ -3189,9 +3189,9 @@
     "removePlayerTitle": "খেলুৱৈক আঁতৰাই পেলাব?",
     "removePlayerMessage": "প্লেয়াৰটো পুনৰ ডাউনলোড নোহোৱালৈকে ভিডিঅ’বোৰ চলিব নোৱাৰিব।",
     "trailerFailed": "ইয়াত ট্ৰেইলাৰটো বজাব পৰা নগ’ল, ব্ৰাউজাৰত খুলিলে",
-    "downloadCustom": "Custom amount…",
-    "traktClientIdDesc": "Sign in with your own Trakt app instead of the built-in one",
-    "watchSelectedCount": "{count} selected",
+    "downloadCustom": "নিজৰ পছন্দৰ পৰিমাণ…",
+    "traktClientIdDesc": "বিল্ট-ইন এপটোৰ পৰিৱৰ্তে নিজৰ Trakt এপ ব্যৱহাৰ কৰি ছাইন ইন কৰক",
+    "watchSelectedCount": "{count} টা নিৰ্বাচিত",
     "@watchSelectedCount": {
         "placeholders": {
             "count": {
@@ -3199,10 +3199,10 @@
             }
         }
     },
-    "traktClientId": "Trakt Client ID",
-    "watchNoneDownloaded": "None of the selected items are downloaded",
-    "traktCreateAppDesc": "Opens your apps on trakt.tv",
-    "traktRedirectHelp": "On trakt.tv/oauth/applications create an app and add these Redirect URIs, one per line:\n\n{uris}\n\nThen paste its Client ID here, save and sign in again.",
+    "traktClientId": "Trakt ক্লায়েণ্ট ID",
+    "watchNoneDownloaded": "নিৰ্বাচিত কোনো বস্তু ডাউনলোড কৰা হোৱা নাই",
+    "traktCreateAppDesc": "trakt.tv-ত আপোনাৰ এপসমূহ খোলে",
+    "traktRedirectHelp": "trakt.tv/oauth/applications-ত এটা এপ সৃষ্টি কৰি তলৰ Redirect URI-সমূহ প্ৰতিটো পৃথক শাৰীত যোগ কৰক:\n\n{uris}\n\nতাৰ পিছত ইয়াৰ Client ID ইয়াত পেষ্ট কৰি ছেভ কৰক আৰু পুনৰ ছাইন ইন কৰক।",
     "@traktRedirectHelp": {
         "placeholders": {
             "uris": {
@@ -3210,7 +3210,7 @@
             }
         }
     },
-    "watchSelectAll": "Select all",
+    "watchSelectAll": "সকলো বাছা",
     "splitSection": "{section} · {kind}",
     "@splitSection": {
         "placeholders": {
@@ -3222,9 +3222,9 @@
             }
         }
     },
-    "watchSelect": "Select",
-    "traktCreateApp": "Create a Trakt app",
-    "downloadCustomPrompt": "How many from here? (1–{max})",
+    "watchSelect": "নিৰ্বাচন কৰক",
+    "traktCreateApp": "Trakt এপ সৃষ্টি কৰক",
+    "downloadCustomPrompt": "ইয়াৰ পৰা কিমানটা? (1–{max})",
     "@downloadCustomPrompt": {
         "placeholders": {
             "max": {
@@ -3232,24 +3232,24 @@
             }
         }
     },
-    "playerAutoRotate": "Rotate to fullscreen",
-    "playerAutoRotateDesc": "Turning the phone sideways opens the fullscreen player. Off keeps the player page upright",
-    "novelAlign": "Text alignment",
-    "novelAlignDesc": "Left, center, justify, or right",
-    "novelAlignLeft": "Left",
-    "novelAlignCenter": "Center",
-    "novelAlignJustify": "Justify",
-    "novelAlignRight": "Right",
-    "forumNewSection": "Newly created threads",
-    "forumViewAll": "View all",
-    "forumLocked": "This thread is locked",
-    "forumNoComments": "No comments yet",
-    "forumTitleHint": "Thread title",
-    "forumBodyHint": "Write something. Markdown works.",
-    "forumTitleShort": "Title needs at least 6 characters",
-    "forumTooLong": "That's too long to post",
-    "forumBodyEmpty": "Write something first",
-    "forumPickCategory": "Pick at least one category",
+    "playerAutoRotate": "ঘূৰাই পূৰ্ণপৰ্দা কৰক",
+    "playerAutoRotateDesc": "ফোনটো পথালিকৈ ঘূৰালে পূৰ্ণপৰ্দাৰ প্লেয়াৰ খোল খায়। বন্ধ কৰিলে প্লেয়াৰ পৃষ্ঠাখন থিয় অৱস্থাত থাকে",
+    "novelAlign": "লিখনীৰ প্ৰান্তিককৰণ",
+    "novelAlignDesc": "বাওঁফালে, মাজত, সমানকৈ, বা সোঁফালে",
+    "novelAlignLeft": "বাওঁফাল",
+    "novelAlignCenter": "মাজত",
+    "novelAlignJustify": "সমান",
+    "novelAlignRight": "সোঁফাল",
+    "forumNewSection": "নতুনকৈ সৃষ্টি কৰা আলোচনাসমূহ",
+    "forumViewAll": "সকলো চাওক",
+    "forumLocked": "এই আলোচনাটো লক কৰা হৈছে",
+    "forumNoComments": "এতিয়ালৈকে কোনো মন্তব্য নাই",
+    "forumTitleHint": "আলোচনাৰ শিৰোনাম",
+    "forumBodyHint": "কিবা এটা লিখক। Markdown ব্যৱহাৰ কৰিব পাৰিব।",
+    "forumTitleShort": "শিৰোনামত কমেও ৬টা আখৰ থাকিব লাগিব",
+    "forumTooLong": "পোষ্ট কৰিবলৈ এইটো বৰ দীঘল",
+    "forumBodyEmpty": "প্ৰথমে কিবা এটা লিখক",
+    "forumPickCategory": "কমেও এটা শ্ৰেণী বাছনি কৰক",
     "forumReplyTo": "Reply to {name}",
     "@forumReplyTo": {
         "placeholders": {
@@ -3264,21 +3264,21 @@
     "forumLike": "Like",
     "forumSubscribe": "Subscribe",
     "forumUnsubscribe": "Unsubscribe",
-    "forum": "Forum",
-    "forumCreate": "Create thread",
-    "forumSearch": "Search forum",
-    "forumSearchFeed": "Search",
-    "forumFeed": "Feed",
-    "forumOverview": "Overview",
-    "forumRecent": "Recent activity",
-    "forumNew": "New threads",
-    "forumSubscribed": "Subscribed",
-    "forumCategories": "Categories",
-    "forumEmpty": "No threads yet",
-    "forumSignIn": "Sign in to use the forum",
-    "forumCouldntLoad": "Couldn't load the forum",
-    "forumByPrefix": "By",
-    "forumReplied": "replied {time}",
+    "forum": "মঞ্চ",
+    "forumCreate": "নতুন আলোচনা সৃষ্টি কৰক",
+    "forumSearch": "মঞ্চত সন্ধান কৰক",
+    "forumSearchFeed": "সন্ধান কৰক",
+    "forumFeed": "ফীড",
+    "forumOverview": "সামগ্ৰিক বিৱৰণ",
+    "forumRecent": "শেহতীয়া কাৰ্যকলাপ",
+    "forumNew": "নতুন আলোচনাসমূহ",
+    "forumSubscribed": "চাবস্ক্ৰাইব কৰা হৈছে",
+    "forumCategories": "শ্ৰেণীসমূহ",
+    "forumEmpty": "এতিয়ালৈকে কোনো আলোচনা নাই",
+    "forumSignIn": "মঞ্চ ব্যৱহাৰ কৰিবলৈ ছাইন ইন কৰক",
+    "forumCouldntLoad": "মঞ্চ লোড কৰিব পৰা নগ’ল",
+    "forumByPrefix": "দ্বাৰা",
+    "forumReplied": "উত্তৰ দিছিল {time}",
     "@forumReplied": {
         "placeholders": {
             "time": {
@@ -3286,9 +3286,9 @@
             }
         }
     },
-    "forumRecentSection": "Recently active threads",
-    "forumReleaseSection": "Release discussion threads",
-    "traktSetupHelp": "Trakt needs your own app to sign in. Create one on trakt.tv and add these Redirect URIs, one per line:\n\n{uris}\n\nThen paste its Client ID below.",
+    "forumRecentSection": "শেহতীয়াকৈ সক্ৰিয় আলোচনাসমূহ",
+    "forumReleaseSection": "মুক্তি সম্পৰ্কীয় আলোচনাসমূহ",
+    "traktSetupHelp": "Trakt-ত ছাইন ইন কৰিবলৈ আপোনাৰ নিজৰ এপৰ প্ৰয়োজন। trakt.tv-ত এটা এপ সৃষ্টি কৰি তলৰ Redirect URI-সমূহ প্ৰতিটো পৃথক শাৰীত যোগ কৰক:\n\n{uris}\n\nতাৰ পিছত ইয়াৰ Client ID তলত পেষ্ট কৰক।",
     "@traktSetupHelp": {
         "placeholders": {
             "uris": {
@@ -3296,8 +3296,8 @@
             }
         }
     },
-    "traktSetupTitle": "Set up Trakt",
-    "traktClientIdMissing": "Enter your Trakt Client ID to sign in",
+    "traktSetupTitle": "Trakt ছেট আপ কৰক",
+    "traktClientIdMissing": "ছাইন ইন কৰিবলৈ আপোনাৰ Trakt Client ID লিখক",
     "markupBold": "Bold",
     "markupItalic": "Italic",
     "markupSpoiler": "Spoiler",
@@ -3324,7 +3324,7 @@
     "dubbedReleases": "Dubbed releases",
     "readerWebtoonAutoMode": "Webtoon mode (Auto)",
     "readerPageSound": "Page turn sound",
-    "immersiveModeDesc": "Hide the system bars across the app. Swipe from an edge to show them",
+    "immersiveModeDesc": "গোটেই এপটোত ছিষ্টেম বাৰসমূহ লুকুৱাই ৰাখক। সেইবোৰ দেখুৱাবলৈ স্ক্ৰীণৰ যিকোনো এটা কাষৰ পৰা ছোৱাইপ কৰক",
     "playerAutoCloseDesc": "Close the player after a while without any input",
     "mediaNewsTitle": "News · {title}",
     "@mediaNewsTitle": {
@@ -3335,7 +3335,7 @@
         }
     },
     "downloadAutoDeleteThird": "3rd",
-    "immersiveMode": "Immersive mode",
+    "immersiveMode": "নিমজ্জিত মোড",
     "exportListLoading": "Loading your {service} list…",
     "@exportListLoading": {
         "placeholders": {
