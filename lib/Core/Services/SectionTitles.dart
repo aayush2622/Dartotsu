@@ -10,11 +10,15 @@ String sectionLabel(String title) => title.startsWith(localSectionPrefix)
 
 const kAnimeSuffix = ' · Anime';
 const kShowsSuffix = ' · Movies & Series';
+const kMangaSuffix = ' · Manga';
+const kNovelsSuffix = ' · Novels';
 
 String _sectionLabel(String title) {
   for (final (suffix, kind) in [
     (kAnimeSuffix, () => getString.anime),
     (kShowsSuffix, () => getString.moviesAndSeries),
+    (kMangaSuffix, () => getString.manga),
+    (kNovelsSuffix, () => getString.novels),
   ]) {
     if (title.endsWith(suffix)) {
       return getString.splitSection(

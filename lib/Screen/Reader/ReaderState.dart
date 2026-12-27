@@ -741,6 +741,20 @@ class ReaderState extends ScreenState {
     }
   }
 
+  void smallStep(int direction) {
+    if (controlsVisible.value) return;
+    if (settings.scrolls) {
+      nudger?.call(220.0 * direction);
+    } else {
+      step(direction);
+    }
+  }
+
+  void goToEdge({required bool last}) {
+    if (pageCount == 0) return;
+    unawaited(go(flatIndexOf(chapter, last ? pageCount - 1 : 0)));
+  }
+
   void toggleAutoScroll() => setAutoScroll(!autoScrolling.value);
 
   void toggleAutoPause() {

@@ -501,6 +501,7 @@ class SimklQueries extends Queries {
     final mine = library[media.id];
     if (mine != null) {
       media.takeListEntry(mine);
+      media.anime?.nextAiringEpisode ??= mine.anime?.nextAiringEpisode;
       if (_adoptTotal(library, media)) _persistTotals(library);
     }
     return media;

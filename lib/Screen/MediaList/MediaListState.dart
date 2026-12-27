@@ -74,6 +74,9 @@ class MediaListState extends ScreenState {
   final formats = <String>{}.live;
   final statuses = <String>{}.live;
   final genres = <String>{}.live;
+  final tags = <String>{}.live;
+  final allTags = false.live;
+  static const _tagLimit = 24;
   late final kind = Live<String?>(initialKind);
 
   late final searchController = TextEditingController();
@@ -85,7 +88,8 @@ class MediaListState extends ScreenState {
   bool get filtered =>
       formats.value.isNotEmpty ||
       statuses.value.isNotEmpty ||
-      genres.value.isNotEmpty;
+      genres.value.isNotEmpty ||
+      tags.value.isNotEmpty;
 
   List<ListKind> get kinds => service.listKinds;
 
@@ -104,8 +108,38 @@ class MediaListState extends ScreenState {
 
   List<String> get statusOptions => _distinct(_all.map((m) => m.status));
 
+  static List<String> _tagNames(Media m) => [
+    for (final t in m.tags)
+      if (t.split(' : ').first.trim() case final name when name.isNotEmpty)
+        name,
+  ];
+
   List<String> get genreOptions =>
       _distinct(_all.expand((m) => m.genres)).toList();
+
+  List<String> get _rankedTags {
+    final count = <String, int>{};
+    for (final m in _all) {
+      for (final t in _tagNames(m)) {
+        count[t] = (count[t] ?? 0) + 1;
+      }
+    }
+    return count.keys.toList()..sort((a, b) {
+      final by = count[b]!.compareTo(count[a]!);
+      return by != 0 ? by : a.compareTo(b);
+    });
+  }
+
+  bool get moreTags => _rankedTags.length > _tagLimit;
+
+  List<String> get tagOptions {
+    final ranked = _rankedTags;
+    if (allTags.value) return ranked;
+    return [
+      ...ranked.take(_tagLimit),
+      ...ranked.skip(_tagLimit).where(tags.value.contains),
+    ];
+  }
 
   static List<String> _distinct(Iterable<String?> values) => ({
     for (final v in values)
@@ -120,6 +154,7 @@ class MediaListState extends ScreenState {
     final f = formats.value;
     final st = statuses.value;
     final g = genres.value;
+    final t = tags.value;
     final order = sort.value;
     final flip = reversed.value;
     final inKind = _inKind;
@@ -132,7 +167,8 @@ class MediaListState extends ScreenState {
                   (text.isEmpty || _matches(m, text)) &&
                   (f.isEmpty || f.contains(m.format)) &&
                   (st.isEmpty || st.contains(m.status)) &&
-                  (g.isEmpty || g.every(m.genres.contains)))
+                  (g.isEmpty || g.every(m.genres.contains)) &&
+                  (t.isEmpty || t.every(_tagNames(m).contains)))
                 m,
           ],
           order,
@@ -192,6 +228,7 @@ class MediaListState extends ScreenState {
     formats.value = {};
     statuses.value = {};
     genres.value = {};
+    tags.value = {};
     kind.value = null;
   }
 

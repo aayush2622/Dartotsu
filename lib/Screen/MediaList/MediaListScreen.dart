@@ -213,8 +213,9 @@ class _MediaListScreenState extends BaseScreen<MediaListScreen>
         Widget group(
           String label,
           List<String> options,
-          Live<Set<String>> sel,
-        ) {
+          Live<Set<String>> sel, {
+          Widget? footer,
+        }) {
           if (options.isEmpty) return const SizedBox.shrink();
           return Padding(
             padding: const EdgeInsets.only(bottom: 16),
@@ -240,6 +241,7 @@ class _MediaListScreenState extends BaseScreen<MediaListScreen>
                       ),
                   ],
                 ),
+                ?footer,
               ],
             ),
           );
@@ -268,6 +270,22 @@ class _MediaListScreenState extends BaseScreen<MediaListScreen>
                     getString.listFilterGenres,
                     state.genreOptions,
                     state.genres,
+                  ),
+                  group(
+                    getString.tags,
+                    state.tagOptions,
+                    state.tags,
+                    footer: state.moreTags
+                        ? TextButton(
+                            onPressed: () =>
+                                state.allTags.value = !state.allTags.value,
+                            child: Text(
+                              state.allTags.value
+                                  ? getString.showLess
+                                  : getString.showAll,
+                            ),
+                          )
+                        : null,
                   ),
                 ],
               ),

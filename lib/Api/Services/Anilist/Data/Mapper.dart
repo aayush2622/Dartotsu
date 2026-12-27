@@ -34,6 +34,11 @@ const anilistMediaFragment = '''
   mediaListEntry { id progress private score(format: POINT_100) status repeat startedAt { year month day } completedAt { year month day } }
 ''';
 
+List<String> _tags(Object? raw) => [
+  for (final t in (raw as List? ?? const []).cast<Map<String, dynamic>>())
+    if (t['isMediaSpoiler'] != true) '${t['name']} : ${t['rank']}%',
+];
+
 AnilistMedia mapAnilistMedia(Map<String, dynamic> json, {String? relation}) {
   final title = json['title'] as Map<String, dynamic>? ?? const {};
   final cover = json['coverImage'] as Map<String, dynamic>? ?? const {};
@@ -85,6 +90,7 @@ AnilistMedia mapAnilistMedia(Map<String, dynamic> json, {String? relation}) {
     shareLink: 'https://anilist.co/${isAnime ? 'anime' : 'manga'}/$id',
   );
   _applyEntry(media, entry);
+  if (json['tags'] != null) media.tags = _tags(json['tags']);
   return media;
 }
 
@@ -162,11 +168,7 @@ void mapAnilistDetail(Media media, Map<String, dynamic> json) {
       ? 'https://www.youtube.com/watch?v=${trailer['id']}'
       : null;
 
-  media.tags = (json['tags'] as List? ?? const [])
-      .cast<Map<String, dynamic>>()
-      .where((t) => t['isMediaSpoiler'] != true)
-      .map((t) => '${t['name']} : ${t['rank']}%')
-      .toList();
+  media.tags = _tags(json['tags']);
 
   if (media is AnilistMedia) {
     final rawRankings = (json['rankings'] as List? ?? const [])

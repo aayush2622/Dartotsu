@@ -262,9 +262,9 @@ class _ReaderScreenState extends State<ReaderScreen>
   }
 
   void _key(KeyEvent event) {
-    if (event is! KeyDownEvent) return;
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) return;
     final action = KeyBindings.match(BindingGroup.reader, event);
-    if (action == null) return;
+    if (action == null || (event is KeyRepeatEvent && !action.repeat)) return;
     final reversed = state.settings.reversed;
     switch (action.id) {
       case 'readerRight':
@@ -281,6 +281,14 @@ class _ReaderScreenState extends State<ReaderScreen>
         state.openNextChapter();
       case 'readerPreviousChapter':
         state.openPreviousChapter();
+      case 'readerScrollDown':
+        state.smallStep(1);
+      case 'readerScrollUp':
+        state.smallStep(-1);
+      case 'readerFirstPage':
+        state.goToEdge(last: false);
+      case 'readerLastPage':
+        state.goToEdge(last: true);
     }
   }
 }

@@ -277,6 +277,12 @@ List<LayoutAction> get readerLayoutActions => [
     () => getString.readerSettingsTitle,
     topEndZone,
   ),
+  LayoutAction(
+    'comments',
+    Icons.comment_outlined,
+    () => getString.comments,
+    topEndZone,
+  ),
 ];
 
 List<LayoutAction> get novelLayoutActions => [

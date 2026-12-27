@@ -98,10 +98,15 @@ class SimklDetailView extends DetailScreenView {
 
   List<(String, String)> _rows(Media m, SimklExtras? extras) {
     final total = m.anime?.totalEpisodes;
+    final next = m.anime?.nextAiringEpisode;
     final studio = m.anime?.studio?.name;
     final season = m.anime?.season;
     return [
-      if (total != null) (getString.episodes, '$total'),
+      if (total != null)
+        (
+          getString.episodes,
+          next != null && next > 1 ? '${next - 1} | $total' : '$total',
+        ),
       if (m.format != null) (getString.format, m.format!.titleCase),
       if (m.status != null) (getString.status, m.status!.titleCase),
       if (extras?.director?.isNotEmpty ?? false)

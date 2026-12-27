@@ -16477,6 +16477,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pick at random'**
   String get shelfRandom;
+
+  /// No description provided for @copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copy;
+
+  /// No description provided for @downloadErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Download error'**
+  String get downloadErrorTitle;
+
+  /// No description provided for @volumeBoost.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume boost'**
+  String get volumeBoost;
+
+  /// No description provided for @shortcutReaderScrollDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Scroll down'**
+  String get shortcutReaderScrollDown;
+
+  /// No description provided for @shortcutReaderScrollUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Scroll up'**
+  String get shortcutReaderScrollUp;
+
+  /// No description provided for @shortcutReaderFirstPage.
+  ///
+  /// In en, this message translates to:
+  /// **'First page'**
+  String get shortcutReaderFirstPage;
+
+  /// No description provided for @shortcutReaderLastPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Last page'**
+  String get shortcutReaderLastPage;
 }
 
 class _AppLocalizationsDelegate

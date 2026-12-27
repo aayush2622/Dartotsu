@@ -349,11 +349,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get amoledBlackDesc => 'أسطح سوداء تمامًا في الوضع الداكن';
 
   @override
-  String get immersiveMode => 'Immersive mode';
+  String get immersiveMode => 'وضع الانغماس';
 
   @override
   String get immersiveModeDesc =>
-      'Hide the system bars across the app. Swipe from an edge to show them';
+      'أخفِ أشرطة النظام في جميع أنحاء التطبيق. اسحب من إحدى الحواف لإظهارها.';
 
   @override
   String get glassMode => 'وضع الزجاج';
@@ -1769,7 +1769,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get listFilterStatus => 'الحالة';
 
   @override
-  String get listFilterGenres => 'التصنيفات';
+  String get listFilterGenres => 'الأنواع';
 
   @override
   String get listFilterClear => 'مسح الفلاتر';
@@ -1988,16 +1988,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get traktClientIdDesc =>
-      'Sign in with your own Trakt app instead of the built-in one';
+      'سجّل الدخول باستخدام تطبيق Trakt الخاص بك بدلاً من التطبيق المدمج.';
 
   @override
-  String get traktCreateApp => 'Create a Trakt app';
+  String get traktCreateApp => 'أنشئ تطبيق Trakt';
 
   @override
-  String get traktCreateAppDesc => 'Opens your apps on trakt.tv';
+  String get traktCreateAppDesc => 'يفتح تطبيقاتك على موقع trakt.tv';
 
   @override
-  String get traktSetupTitle => 'Set up Trakt';
+  String get traktSetupTitle => 'إعداد Trakt';
 
   @override
   String traktSetupHelp(String uris) {
@@ -9068,49 +9068,50 @@ class AppLocalizationsAr extends AppLocalizations {
   String get markupImage => 'Image';
 
   @override
-  String get dubbedReleases => 'Dubbed releases';
+  String get dubbedReleases => 'الاصدارات المدبلجة';
 
   @override
-  String get dubFilterOff => 'Showing all releases';
+  String get dubFilterOff => 'اظهار جميع الاصدارات';
 
   @override
-  String get dubFilterOn => 'Showing dubbed releases only';
+  String get dubFilterOn => 'اظهار الاصدارات المدبلجة فقط';
 
   @override
-  String get dubLoadFailed => 'Could not load the dub release schedule';
+  String get dubLoadFailed => 'تعذر تحميل جدول الاصدارات المدبلجة';
 
   @override
-  String get repositoryUrlOrShortcode => 'Repository URL or shortcode';
+  String get repositoryUrlOrShortcode =>
+      'رابط المستودع (repo) أو الرمز المختصر';
 
   @override
-  String get repositoryAlreadyAdded => 'Repository already added';
+  String get repositoryAlreadyAdded => 'المستودع موجود بالفعل';
 
   @override
-  String get readerMangaAutoMode => 'Manga mode (Auto)';
+  String get readerMangaAutoMode => 'وضع المانجا (تلقائي)';
 
   @override
-  String get readerWebtoonAutoMode => 'Webtoon mode (Auto)';
+  String get readerWebtoonAutoMode => 'وضع الويب تون (تلقائي)';
 
   @override
-  String get readerWebtoon => 'Webtoon';
+  String get readerWebtoon => 'ويب تون';
 
   @override
-  String get reconnectNow => 'Reconnect now';
+  String get reconnectNow => 'أعد الاتصال الآن';
 
   @override
-  String get rankings => 'Rankings';
+  String get rankings => 'التصنيفات';
 
   @override
-  String get externalLinks => 'External links';
+  String get externalLinks => 'الروابط الخارجية';
 
   @override
   String dubEpisode(int episode) {
-    return 'Dub Ep $episode';
+    return 'الحلقة $episode مدبلجة';
   }
 
   @override
   String shortcodeNotFound(String code) {
-    return 'No repository found for \"$code\"';
+    return 'لا يوجد مستودع لـ \"$code\"';
   }
 
   @override
@@ -9246,4 +9247,25 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get shelfRandom => 'Pick at random';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get downloadErrorTitle => 'Download error';
+
+  @override
+  String get volumeBoost => 'Volume boost';
+
+  @override
+  String get shortcutReaderScrollDown => 'Scroll down';
+
+  @override
+  String get shortcutReaderScrollUp => 'Scroll up';
+
+  @override
+  String get shortcutReaderFirstPage => 'First page';
+
+  @override
+  String get shortcutReaderLastPage => 'Last page';
 }

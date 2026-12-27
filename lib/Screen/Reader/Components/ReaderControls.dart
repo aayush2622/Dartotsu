@@ -6,10 +6,12 @@ import '../../../Core/State/State.dart';
 import '../../../Core/ThemeManager/LanguageSwitcher.dart';
 import '../../../Utils/Animation/WidgetAnimations.dart';
 import '../../../Utils/Extensions/ContextExtensions.dart';
+import '../../../Core/Preferences/PrefManager.dart';
 import '../../../Utils/Functions/NavigateToScreen.dart';
 import '../../Settings/Layout/BarLayout.dart';
 import '../ReaderState.dart';
 import 'BookmarksSheet.dart';
+import 'ChapterCommentsSheet.dart';
 import 'ReaderSheets.dart';
 
 class ReaderControls extends StatelessWidget {
@@ -189,6 +191,21 @@ class ReaderControls extends StatelessWidget {
             request: state.request,
             current: state.chapter,
             onPick: state.openChapter,
+          ),
+        );
+      case 'comments':
+        if (!PrefName.commentsEnabled.rx.value || state.request.file != null) {
+          return null;
+        }
+        return (
+          icon: Icons.comment_outlined,
+          label: getString.comments,
+          onTap: () => showChapterComments(
+            context,
+            service: state.request.service,
+            media: state.request.media,
+            chapter: state.unit.value.floor(),
+            title: state.chapterTitle,
           ),
         );
       case 'settings':
