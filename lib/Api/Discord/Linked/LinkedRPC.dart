@@ -136,7 +136,7 @@ class LinkedRPC extends AppController implements BaseDiscordRPC {
   @override
   Future<bool> clear() => _serial(_clear);
 
-  Future<bool> _clear() async {
+  Future<bool> _clear({bool retry = true}) async {
     _heartbeat?.cancel();
     _heartbeat = null;
     final session = _session;
@@ -158,13 +158,14 @@ class LinkedRPC extends AppController implements BaseDiscordRPC {
         headers: {'Authorization': 'Bearer $token'},
         data: {'token': session},
       );
-      final ok = res.statusCode >= 200 && res.statusCode < 300;
-      discordLog('linked clear: HTTP ${res.statusCode} ok=$ok');
-      if (ok) {
-        _session = null;
-        _remember(null);
+      discordLog('linked clear: HTTP ${res.statusCode}');
+      if (res.statusCode == 401 && retry) {
+        link.dropAccess();
+        return await _clear(retry: false);
       }
-      return ok;
+      final gone = discordSessionGone(res.statusCode);
+      if (gone) _remember(null);
+      return gone;
     } catch (e) {
       discordLog('linked clear failed: $e', level: LogLevel.error);
       return false;

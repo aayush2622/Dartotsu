@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../../Core/NetworkManager/NetworkManager.dart';
 import '../../../Core/Preferences/PrefManager.dart';
 import '../../../Core/ThemeManager/LanguageSwitcher.dart';
@@ -16,6 +18,7 @@ class MobileRPC extends AppController implements BaseDiscordRPC {
   final MobileTokenManager tokenManager = MobileTokenManager();
   String? _sessionToken;
   String? _warnedToken;
+  Future<void> _queue = Future.value();
 
   Map<String, dynamic> _payload(DiscordPresence p) => {
     'activities': [
@@ -30,8 +33,16 @@ class MobileRPC extends AppController implements BaseDiscordRPC {
     if (_sessionToken != null) 'token': _sessionToken,
   };
 
+  Future<T> _serial<T>(Future<T> Function() job) {
+    final run = _queue.then((_) => job());
+    _queue = run.then((_) {}, onError: (_) {});
+    return run;
+  }
+
   @override
-  Future<bool> show(DiscordPresence presence, {bool retry = true}) async {
+  Future<bool> show(DiscordPresence presence) => _serial(() => _show(presence));
+
+  Future<bool> _show(DiscordPresence presence, {bool retry = true}) async {
     if (!tokenManager.hasAuthToken) {
       discordLog('show skipped: no Discord token saved');
       return true;
@@ -82,7 +93,7 @@ class MobileRPC extends AppController implements BaseDiscordRPC {
       if (e.statusCode == 401 && retry) {
         discordLog('show: 401 from Discord, refreshing the access token');
         await tokenManager.clear();
-        return show(presence, retry: false);
+        return _show(presence, retry: false);
       }
       logger(
         'Discord RPC show failed: ${e.statusCode}',
@@ -119,7 +130,9 @@ class MobileRPC extends AppController implements BaseDiscordRPC {
   }
 
   @override
-  Future<bool> clear() async {
+  Future<bool> clear() => _serial(_clear);
+
+  Future<bool> _clear({bool retry = true}) async {
     final session = _sessionToken;
     if (session == null || !tokenManager.hasAuthToken) {
       discordLog(
@@ -136,12 +149,16 @@ class MobileRPC extends AppController implements BaseDiscordRPC {
         headers: {'Authorization': 'Bearer $token'},
         data: {'token': session},
       );
-      final ok = res.statusCode >= 200 && res.statusCode < 300;
-      if (ok) _remember(null);
-      discordLog(
-        'clear: HTTP ${res.statusCode} ok=$ok body=${discordSafe(res.data)}',
-      );
-      return ok;
+      discordLog('clear: HTTP ${res.statusCode} body=${discordSafe(res.data)}');
+      if (res.statusCode == 401 && retry) {
+        await tokenManager.clear();
+        return await _clear(retry: false);
+      }
+      final gone = discordSessionGone(res.statusCode);
+      if (gone) _remember(null);
+      return gone;
+    } on DiscordTokenRejected {
+      return true;
     } catch (e) {
       discordLog('clear failed: $e', level: LogLevel.error);
       logger('Discord RPC clear failed: $e', logLevel: LogLevel.error);

@@ -39,6 +39,9 @@ String discordSafe(Object? value) {
   return text.length > 800 ? '${text.substring(0, 800)}…' : text;
 }
 
+bool discordSessionGone(int status) =>
+    (status >= 200 && status < 300) || status == 400 || status == 404;
+
 void discordLog(String message, {LogLevel level = LogLevel.info}) =>
     logger(message, logLevel: level, tag: 'DISCORD');
 

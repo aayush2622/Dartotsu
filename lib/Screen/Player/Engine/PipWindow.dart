@@ -10,6 +10,7 @@ import 'package:screen_retriever/screen_retriever.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:window_manager/windowing.dart' show nativeWindowOf;
 
+import '../../../Core/Desktop/TrayController.dart';
 import '../../../Core/State/State.dart';
 import '../../../Core/ThemeManager/LanguageSwitcher.dart';
 import '../../../Logger.dart';
@@ -92,6 +93,11 @@ class PipWindow {
 
   static void restore() {
     close();
+    final tray = findBuilt<TrayController>();
+    if (tray != null) {
+      tray.reveal();
+      return;
+    }
     appWindow
       ?..show()
       ..focus();

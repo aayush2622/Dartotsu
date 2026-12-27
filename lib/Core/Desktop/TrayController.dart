@@ -37,7 +37,6 @@ class TrayController extends AppController {
   native.ListenerId? _windowListener;
   Disposer? _prefWatch;
   Timer? _watch;
-  bool _hidden = false;
   bool _quitting = false;
   bool _building = false;
   int _idle = 0;
@@ -110,7 +109,7 @@ class TrayController extends AppController {
         tray.dispose();
         return;
       }
-      _show = _item(getString.trayShow, _reveal);
+      _show = _item(getString.trayShow, reveal);
       _status = native.MenuItem.createWithLabelAndType(
         getString.trayIdle,
         native.MenuItemType.normal,
@@ -168,7 +167,7 @@ class TrayController extends AppController {
   }
 
   native.MenuItem? _route(String label, String route) => _item(label, () {
-    _reveal();
+    reveal();
     final context = appContext;
     if (context == null) return;
     unawaited(AppRouteLinks().handle(context, Uri.parse(appRouteLink(route))));
@@ -219,7 +218,7 @@ class TrayController extends AppController {
     _trayListener = null;
     tray.setVisible(false);
     tray.dispose();
-    if (_hidden) _reveal();
+    if (concealed.value) reveal();
   }
 
   Future<bool> _hasHost() async {
@@ -297,7 +296,6 @@ class TrayController extends AppController {
   }
 
   void _conceal() {
-    _hidden = true;
     concealed.value = true;
     _idle = 0;
     appWindow?.hide();
@@ -336,8 +334,8 @@ class TrayController extends AppController {
   }
 
   void _toggle() {
-    if (_hidden) {
-      _reveal();
+    if (concealed.value) {
+      reveal();
     } else {
       appWindow
         ?..show()
@@ -345,8 +343,7 @@ class TrayController extends AppController {
     }
   }
 
-  void _reveal() {
-    _hidden = false;
+  void reveal() {
     concealed.value = false;
     _watch?.cancel();
     _watch = null;
