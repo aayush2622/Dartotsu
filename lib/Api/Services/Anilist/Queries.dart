@@ -138,6 +138,12 @@ class AnilistQueries extends Queries {
     page: page,
   );
 
+  Future<ForumPage> mediaThreads(
+    String mediaId, {
+    int page = 1,
+    int perPage = 20,
+  }) => _mediaThreads(mediaId, page: page, perPage: perPage);
+
   Future<ForumOverview> forumOverview() => _forumOverview();
 
   Future<({ForumThread? thread, ForumCommentPage comments})> forumThread(

@@ -10,8 +10,11 @@ import '../../../Core/ThemeManager/LanguageSwitcher.dart';
 import '../../../Utils/Extensions/ContextExtensions.dart';
 import '../../../Utils/Extensions/Responsive.dart';
 import '../../../Utils/Function.dart';
+import '../../../Utils/Functions/CopyToClip.dart';
+import '../../../Widgets/Components/AlertDialogBuilder.dart';
 import '../../../Widgets/Components/CachedNetworkImage.dart';
 import '../../../Widgets/Components/Clickable.dart';
+import '../../../Widgets/Components/ScrollConfig.dart';
 import '../DownloadConfirm.dart';
 
 Widget downloadCover(
@@ -65,6 +68,41 @@ class DownloadRow extends StatelessWidget {
     this.selected,
     this.onSelect,
   });
+
+  Widget _detail(BuildContext context, String detail, {required bool failed}) {
+    final scheme = context.colorScheme;
+    final expandable = failed && detail.isNotEmpty && selected == null;
+    final text = Text(
+      detail,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: context.textTheme.labelSmall?.copyWith(
+        color: failed ? scheme.error : scheme.onSurfaceVariant,
+        decoration: expandable ? TextDecoration.underline : null,
+        decorationColor: scheme.error,
+      ),
+    );
+    if (!expandable) return text;
+    return Clickable(
+      onTap: () => AlertDialogBuilder(context)
+          .setTitle(getString.downloadErrorTitle)
+          .setCustomView(
+            ScrollConfig(
+              context,
+              child: SingleChildScrollView(
+                child: SelectableText(
+                  detail,
+                  style: context.textTheme.bodySmall,
+                ),
+              ),
+            ),
+          )
+          .setNegativeButton(getString.copy, () => copyToClipboard(detail))
+          .setPositiveButton(getString.ok, null)
+          .show(),
+      child: text,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -168,15 +206,10 @@ class DownloadRow extends StatelessWidget {
                         ),
                       Padding(
                         padding: EdgeInsets.only(top: Dimens.gapXs),
-                        child: Text(
+                        child: _detail(
+                          context,
                           detail,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: context.textTheme.labelSmall?.copyWith(
-                            color: state == DownloadState.failed
-                                ? scheme.error
-                                : scheme.onSurfaceVariant,
-                          ),
+                          failed: state == DownloadState.failed,
                         ),
                       ),
                       if (task.fallback)

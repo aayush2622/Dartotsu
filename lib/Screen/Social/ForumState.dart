@@ -19,13 +19,14 @@ import '../../Api/Discord/DiscordPresence.dart';
 class ForumState extends ScreenState with PagedFields<ForumThread> {
   final MediaService service;
 
-  ForumState(this.service);
+  ForumState(this.service, {int? categoryId})
+    : category = Live<int?>(categoryId);
 
   SocialScreenView get view => service.socialView!;
 
   final controller = TextEditingController();
   final feed = ForumFeed.recent.live;
-  final category = Live<int?>(null);
+  final Live<int?> category;
   final overview = Live<ForumOverview?>(null);
   final overviewLoading = false.live;
   final overviewFailed = false.live;

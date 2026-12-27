@@ -4722,6 +4722,7 @@
     "removePlayerMessage": "Videos can't play until the player is downloaded again.",
     "trailerFailed": "Could not play the trailer here, opening it in the browser",
     "forum": "Forum",
+    "forumThreads": "Threads",
     "forumCreate": "Create thread",
     "forumSearch": "Search forum",
     "forumSearchFeed": "Search",
@@ -4894,5 +4895,12 @@
         }
     },
     "mediaNewsEmpty": "No news found for this title",
-    "shelfRandom": "Pick at random"
+    "shelfRandom": "Pick at random",
+    "copy": "Copy",
+    "downloadErrorTitle": "Download error",
+    "volumeBoost": "Volume boost",
+    "shortcutReaderScrollDown": "Scroll down",
+    "shortcutReaderScrollUp": "Scroll up",
+    "shortcutReaderFirstPage": "First page",
+    "shortcutReaderLastPage": "Last page"
 }

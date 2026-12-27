@@ -632,7 +632,7 @@
     "listSortAverage": "متوسط التقييم",
     "listFilterFormat": "الصيغة",
     "listFilterStatus": "الحالة",
-    "listFilterGenres": "التصنيفات",
+    "listFilterGenres": "الأنواع",
     "listFilterClear": "مسح الفلاتر",
     "listNoMatches": "ما في شيء يطابق في هذه القائمة",
     "discordLogin": "سجّل الدخول إلى Discord",
@@ -3190,7 +3190,7 @@
     "removePlayerMessage": "لا يمكن تشغيل مقاطع الفيديو حتى يتم تنزيل المشغل مرة أخرى.",
     "trailerFailed": "تعذر تشغيل المقطع الدعائي هنا، وتم فتحه في المتصفح",
     "downloadCustom": "Custom amount…",
-    "traktClientIdDesc": "Sign in with your own Trakt app instead of the built-in one",
+    "traktClientIdDesc": "سجّل الدخول باستخدام تطبيق Trakt الخاص بك بدلاً من التطبيق المدمج.",
     "watchSelectedCount": "{count} selected",
     "@watchSelectedCount": {
         "placeholders": {
@@ -3201,7 +3201,7 @@
     },
     "traktClientId": "Trakt Client ID",
     "watchNoneDownloaded": "None of the selected items are downloaded",
-    "traktCreateAppDesc": "Opens your apps on trakt.tv",
+    "traktCreateAppDesc": "يفتح تطبيقاتك على موقع trakt.tv",
     "traktRedirectHelp": "On trakt.tv/oauth/applications create an app and add these Redirect URIs, one per line:\n\n{uris}\n\nThen paste its Client ID here, save and sign in again.",
     "@traktRedirectHelp": {
         "placeholders": {
@@ -3223,7 +3223,7 @@
         }
     },
     "watchSelect": "Select",
-    "traktCreateApp": "Create a Trakt app",
+    "traktCreateApp": "أنشئ تطبيق Trakt",
     "downloadCustomPrompt": "How many from here? (1–{max})",
     "@downloadCustomPrompt": {
         "placeholders": {
@@ -3288,7 +3288,7 @@
     "forumLike": "Like",
     "forumSubscribe": "Subscribe",
     "forumUnsubscribe": "Unsubscribe",
-    "traktSetupTitle": "Set up Trakt",
+    "traktSetupTitle": "إعداد Trakt",
     "traktSetupHelp": "Trakt needs your own app to sign in. Create one on trakt.tv and add these Redirect URIs, one per line:\n\n{uris}\n\nThen paste its Client ID below.",
     "@traktSetupHelp": {
         "placeholders": {
@@ -3302,5 +3302,128 @@
     "markupItalic": "Italic",
     "markupSpoiler": "Spoiler",
     "markupLink": "Link",
-    "markupImage": "Image"
+    "markupImage": "Image",
+    "downloadAutoDeleteNow": "Now",
+    "downloadAutoDeleteAfterDesc": "Which finished chapter or episode to delete, counting back from the one just finished",
+    "exportListFailed": "Export failed: {error}",
+    "@exportListFailed": {
+        "placeholders": {
+            "error": {
+                "type": "String"
+            }
+        }
+    },
+    "readerPageSound": "Page turn sound",
+    "playerAutoCloseDesc": "Close the player after a while without any input",
+    "mediaNewsTitle": "News · {title}",
+    "@mediaNewsTitle": {
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "downloadAutoDeleteThird": "3rd",
+    "exportListLoading": "Loading your {service} list…",
+    "@exportListLoading": {
+        "placeholders": {
+            "service": {
+                "type": "String"
+            }
+        }
+    },
+    "downloadAutoDeleteFourth": "4th",
+    "exportListUnsupported": "{service} does not support list export",
+    "@exportListUnsupported": {
+        "placeholders": {
+            "service": {
+                "type": "String"
+            }
+        }
+    },
+    "shelfRandom": "Pick at random",
+    "playerAutoClose": "Auto-close when idle",
+    "mediaNews": "News",
+    "downloadAhead": "Download ahead",
+    "mediaNewsEmpty": "No news found for this title",
+    "playerAutoClosed": "Player closed after being idle",
+    "exportListXmlManga": "MAL XML, manga (.xml)",
+    "playerAutoCloseValue": "{minutes} min",
+    "@playerAutoCloseValue": {
+        "placeholders": {
+            "minutes": {
+                "type": "int"
+            }
+        }
+    },
+    "downloadAheadDesc": "While the next chapter or episode is already downloaded, queue the ones after it",
+    "downloadAutoDeleteSecond": "2nd",
+    "readerPageCurlDesc": "Turn pages with a curl animation in left-to-right and right-to-left modes",
+    "exportListJson": "JSON (.json)",
+    "search": "Search",
+    "exportList": "Export list",
+    "exportListXmlAnime": "MAL XML, anime (.xml)",
+    "exportListArchive": "Archive with XML and JSON (.tar.gz)",
+    "tokenExpiresIn": "{days, plural, =1{Token expires in 1 day} other{Token expires in {days} days}}",
+    "@tokenExpiresIn": {
+        "placeholders": {
+            "days": {
+                "type": "int"
+            }
+        }
+    },
+    "exportListDone": "{count, plural, =1{Exported 1 entry as {file}} other{Exported {count} entries as {file}}}",
+    "@exportListDone": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            },
+            "file": {
+                "type": "String"
+            }
+        }
+    },
+    "exportListDesc": "Save your {service} list to a file (MAL XML, JSON or tar.gz)",
+    "@exportListDesc": {
+        "placeholders": {
+            "service": {
+                "type": "String"
+            }
+        }
+    },
+    "exportListEmpty": "No list entries to export",
+    "downloadAutoDeleteAfter": "Auto-delete after",
+    "playerAutoCloseTimeout": "Idle timeout",
+    "readerPageCurl": "3D page curl",
+    "readerPageSoundDesc": "Click and vibrate when the page changes",
+    "dubEpisode": "الحلقة {episode} مدبلجة",
+    "@dubEpisode": {
+        "placeholders": {
+            "episode": {
+                "type": "int"
+            }
+        }
+    },
+    "dubbedReleases": "الاصدارات المدبلجة",
+    "readerWebtoonAutoMode": "وضع الويب تون (تلقائي)",
+    "immersiveModeDesc": "أخفِ أشرطة النظام في جميع أنحاء التطبيق. اسحب من إحدى الحواف لإظهارها.",
+    "immersiveMode": "وضع الانغماس",
+    "rankings": "التصنيفات",
+    "dubFilterOff": "اظهار جميع الاصدارات",
+    "externalLinks": "الروابط الخارجية",
+    "shortcodeNotFound": "لا يوجد مستودع لـ \"{code}\"",
+    "@shortcodeNotFound": {
+        "placeholders": {
+            "code": {
+                "type": "String"
+            }
+        }
+    },
+    "readerWebtoon": "ويب تون",
+    "dubLoadFailed": "تعذر تحميل جدول الاصدارات المدبلجة",
+    "readerMangaAutoMode": "وضع المانجا (تلقائي)",
+    "repositoryUrlOrShortcode": "رابط المستودع (repo) أو الرمز المختصر",
+    "repositoryAlreadyAdded": "المستودع موجود بالفعل",
+    "reconnectNow": "أعد الاتصال الآن",
+    "dubFilterOn": "اظهار الاصدارات المدبلجة فقط"
 }

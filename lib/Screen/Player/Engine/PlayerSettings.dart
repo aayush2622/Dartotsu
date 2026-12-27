@@ -136,6 +136,8 @@ class PlayerSettings {
   set audioDevice(String v) => _v['audioDevice'] = v;
   String get audioChannels => _get('audioChannels', 'auto');
   set audioChannels(String v) => _v['audioChannels'] = v;
+  int get volumeBoost => _get('volumeBoost', 100);
+  set volumeBoost(int v) => _v['volumeBoost'] = v;
 
   ColorValues get color => ColorValues(
     brightness: _get('colorBrightness', 0),

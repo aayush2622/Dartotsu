@@ -9070,6 +9070,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get forum => 'Forum';
 
   @override
+  String get forumThreads => 'Threads';
+
+  @override
   String get forumCreate => 'Create thread';
 
   @override
@@ -9366,4 +9369,25 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get shelfRandom => 'Pick at random';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get downloadErrorTitle => 'Download error';
+
+  @override
+  String get volumeBoost => 'Volume boost';
+
+  @override
+  String get shortcutReaderScrollDown => 'Scroll down';
+
+  @override
+  String get shortcutReaderScrollUp => 'Scroll up';
+
+  @override
+  String get shortcutReaderFirstPage => 'First page';
+
+  @override
+  String get shortcutReaderLastPage => 'Last page';
 }

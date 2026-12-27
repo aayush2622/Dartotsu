@@ -534,25 +534,25 @@ class AppLocalizationsHr extends AppLocalizations {
   String get dcStatusOnline => 'Online';
 
   @override
-  String get dcStatusIdle => 'besposlen';
+  String get dcStatusIdle => 'Neaktivno';
 
   @override
   String get dcStatusDnd => 'Ne uznemiravaj';
 
   @override
-  String get dcStatusInvisible => 'Nevidljivi';
+  String get dcStatusInvisible => 'Nevidljivo';
 
   @override
   String get dcCustomStatus => 'Prilagođeni status';
 
   @override
-  String get dcCustomStatusHint => 'što namjeravaš';
+  String get dcCustomStatusHint => 'Što namjeravaš raditi?';
 
   @override
   String get dcActivitySection => 'aktivnost';
 
   @override
-  String get dcShowWatching => 'Pokažite dok gledate';
+  String get dcShowWatching => 'Pokaži dok gledate';
 
   @override
   String get dcShowReading => 'Pokaži dok čitaš';
@@ -4434,7 +4434,7 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
-  String get syncPreviewNothing => 'Nema promjena';
+  String get syncPreviewNothing => 'Nema se što promijeniti';
 
   @override
   String get syncStart => 'Kreni';
@@ -9006,6 +9006,9 @@ class AppLocalizationsHr extends AppLocalizations {
   String get forum => 'Forum';
 
   @override
+  String get forumThreads => 'Threads';
+
+  @override
   String get forumCreate => 'Create thread';
 
   @override
@@ -9302,4 +9305,25 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get shelfRandom => 'Pick at random';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get downloadErrorTitle => 'Download error';
+
+  @override
+  String get volumeBoost => 'Volume boost';
+
+  @override
+  String get shortcutReaderScrollDown => 'Scroll down';
+
+  @override
+  String get shortcutReaderScrollUp => 'Scroll up';
+
+  @override
+  String get shortcutReaderFirstPage => 'First page';
+
+  @override
+  String get shortcutReaderLastPage => 'Last page';
 }

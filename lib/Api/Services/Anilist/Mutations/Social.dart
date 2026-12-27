@@ -115,18 +115,20 @@ mutation ($id: Int) { DeleteActivityReply(id: $id) { deleted } }''',
     String title,
     String body,
     List<int> categories,
+    List<int> mediaCategories,
   ) async {
     try {
       final data = await client.query(
         r'''
-mutation ($id: Int, $title: String, $body: String, $categories: [Int]) {
-  SaveThread(id: $id, title: $title, body: $body, categories: $categories) { id }
+mutation ($id: Int, $title: String, $body: String, $categories: [Int], $mediaCategories: [Int]) {
+  SaveThread(id: $id, title: $title, body: $body, categories: $categories, mediaCategories: $mediaCategories) { id }
 }''',
         variables: {
           'id': ?_int(id),
           'title': title.trim(),
           'body': anilistSafeText(body),
           'categories': categories,
+          if (mediaCategories.isNotEmpty) 'mediaCategories': mediaCategories,
         },
       );
       final saved = (data['SaveThread'] as Map?)?['id'];

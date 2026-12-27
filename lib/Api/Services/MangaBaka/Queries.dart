@@ -1,3 +1,4 @@
+import '../../../Core/Services/SectionTitles.dart';
 import '../../../Core/Services/Api/ListOverlay.dart';
 import '../../../Logger.dart';
 
@@ -387,12 +388,23 @@ class MangaBakaQueries extends Queries {
       for (final m in await library())
         if (statuses.contains(m.userStatus) && !(hide && m.isAdult)) m,
     ];
-    SectionJob job(String title, Set<String> statuses) => () async {
-      final items = await pick(statuses);
-      return titledSection(title, items);
-    };
+    SectionJob job(String title, Set<String> statuses, {bool? novel}) =>
+        () async => titledSection(title, [
+          for (final m in await pick(statuses))
+            if (novel == null || (m.format == 'NOVEL') == novel) m,
+        ]);
     final jobs = <(String, SectionJob)>[
-      ('Continue Reading', job('Continue Reading', {'CURRENT', 'REPEATING'})),
+      for (final (suffix, novel) in [
+        (kMangaSuffix, false),
+        (kNovelsSuffix, true),
+      ])
+        (
+          'Continue Reading$suffix',
+          job('Continue Reading$suffix', {
+            'CURRENT',
+            'REPEATING',
+          }, novel: novel),
+        ),
       (
         'Recommended',
         () async {
@@ -400,7 +412,11 @@ class MangaBakaQueries extends Queries {
           return titledSection('Recommended', items);
         },
       ),
-      ('Planned Manga', job('Planned Manga', {'PLANNING'})),
+      for (final (suffix, novel) in [
+        (kMangaSuffix, false),
+        (kNovelsSuffix, true),
+      ])
+        ('Planned$suffix', job('Planned$suffix', {'PLANNING'}, novel: novel)),
       ('On Hold', job('On Hold', {'PAUSED'})),
       ('Dropped', job('Dropped', {'DROPPED'})),
       if (hide)

@@ -9016,6 +9016,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get forum => 'Forum';
 
   @override
+  String get forumThreads => 'Threads';
+
+  @override
   String get forumCreate => 'Create thread';
 
   @override
@@ -9312,6 +9315,27 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get shelfRandom => 'Pick at random';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get downloadErrorTitle => 'Download error';
+
+  @override
+  String get volumeBoost => 'Volume boost';
+
+  @override
+  String get shortcutReaderScrollDown => 'Scroll down';
+
+  @override
+  String get shortcutReaderScrollUp => 'Scroll up';
+
+  @override
+  String get shortcutReaderFirstPage => 'First page';
+
+  @override
+  String get shortcutReaderLastPage => 'Last page';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -9656,6 +9680,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get amoledBlackDesc => 'Superfícies totalmente pretas no modo escuro';
+
+  @override
+  String get immersiveMode => 'Immersive mode';
+
+  @override
+  String get immersiveModeDesc =>
+      'Hide the system bars across the app. Swipe from an edge to show them';
 
   @override
   String get glassMode => 'Modo vidro';
@@ -18434,4 +18465,184 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get markupImage => 'Image';
+
+  @override
+  String get dubbedReleases => 'Dubbed releases';
+
+  @override
+  String get dubFilterOff => 'Showing all releases';
+
+  @override
+  String get dubFilterOn => 'Showing dubbed releases only';
+
+  @override
+  String get dubLoadFailed => 'Could not load the dub release schedule';
+
+  @override
+  String get repositoryUrlOrShortcode => 'Repository URL or shortcode';
+
+  @override
+  String get repositoryAlreadyAdded => 'Repository already added';
+
+  @override
+  String get readerMangaAutoMode => 'Manga mode (Auto)';
+
+  @override
+  String get readerWebtoonAutoMode => 'Webtoon mode (Auto)';
+
+  @override
+  String get readerWebtoon => 'Webtoon';
+
+  @override
+  String get reconnectNow => 'Reconnect now';
+
+  @override
+  String get rankings => 'Rankings';
+
+  @override
+  String get externalLinks => 'External links';
+
+  @override
+  String dubEpisode(int episode) {
+    return 'Dub Ep $episode';
+  }
+
+  @override
+  String shortcodeNotFound(String code) {
+    return 'No repository found for \"$code\"';
+  }
+
+  @override
+  String tokenExpiresIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Token expires in $days days',
+      one: 'Token expires in 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String get exportList => 'Export list';
+
+  @override
+  String exportListDesc(String service) {
+    return 'Save your $service list to a file (MAL XML, JSON or tar.gz)';
+  }
+
+  @override
+  String get exportListXmlAnime => 'MAL XML, anime (.xml)';
+
+  @override
+  String get exportListXmlManga => 'MAL XML, manga (.xml)';
+
+  @override
+  String get exportListJson => 'JSON (.json)';
+
+  @override
+  String get exportListArchive => 'Archive with XML and JSON (.tar.gz)';
+
+  @override
+  String exportListUnsupported(String service) {
+    return '$service does not support list export';
+  }
+
+  @override
+  String exportListLoading(String service) {
+    return 'Loading your $service list…';
+  }
+
+  @override
+  String get exportListEmpty => 'No list entries to export';
+
+  @override
+  String exportListDone(int count, String file) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Exported $count entries as $file',
+      one: 'Exported 1 entry as $file',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exportListFailed(String error) {
+    return 'Export failed: $error';
+  }
+
+  @override
+  String get downloadAutoDeleteAfter => 'Auto-delete after';
+
+  @override
+  String get downloadAutoDeleteAfterDesc =>
+      'Which finished chapter or episode to delete, counting back from the one just finished';
+
+  @override
+  String get downloadAutoDeleteNow => 'Now';
+
+  @override
+  String get downloadAutoDeleteSecond => '2nd';
+
+  @override
+  String get downloadAutoDeleteThird => '3rd';
+
+  @override
+  String get downloadAutoDeleteFourth => '4th';
+
+  @override
+  String get downloadAhead => 'Download ahead';
+
+  @override
+  String get downloadAheadDesc =>
+      'While the next chapter or episode is already downloaded, queue the ones after it';
+
+  @override
+  String get playerAutoClose => 'Auto-close when idle';
+
+  @override
+  String get playerAutoCloseDesc =>
+      'Close the player after a while without any input';
+
+  @override
+  String get playerAutoCloseTimeout => 'Idle timeout';
+
+  @override
+  String playerAutoCloseValue(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get playerAutoClosed => 'Player closed after being idle';
+
+  @override
+  String get readerPageCurl => '3D page curl';
+
+  @override
+  String get readerPageCurlDesc =>
+      'Turn pages with a curl animation in left-to-right and right-to-left modes';
+
+  @override
+  String get readerPageSound => 'Page turn sound';
+
+  @override
+  String get readerPageSoundDesc => 'Click and vibrate when the page changes';
+
+  @override
+  String get mediaNews => 'News';
+
+  @override
+  String mediaNewsTitle(String title) {
+    return 'News · $title';
+  }
+
+  @override
+  String get mediaNewsEmpty => 'No news found for this title';
+
+  @override
+  String get shelfRandom => 'Pick at random';
 }

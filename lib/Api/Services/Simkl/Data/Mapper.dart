@@ -358,6 +358,10 @@ Media? mapSimklListEntry(Map<String, dynamic> e, SimklKind kind) {
   if (known <= 0 && total != null && total > 0) {
     media.anime?.totalEpisodes = total;
   }
+  final notAired = _int(e['not_aired_episodes_count']);
+  if (total != null && notAired != null && notAired > 0 && notAired < total) {
+    media.anime?.nextAiringEpisode ??= total - notAired + 1;
+  }
   media.malId = _int((node['ids'] as Map?)?['mal']);
   return media;
 }
