@@ -4722,6 +4722,7 @@
     "removePlayerMessage": "Videos can't play until the player is downloaded again.",
     "trailerFailed": "Could not play the trailer here, opening it in the browser",
     "forum": "Forum",
+    "forumThreads": "Threads",
     "forumCreate": "Create thread",
     "forumSearch": "Search forum",
     "forumSearchFeed": "Search",

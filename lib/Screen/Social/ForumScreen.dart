@@ -24,8 +24,9 @@ import 'ForumState.dart';
 
 class ForumScreen extends StatefulWidget {
   final MediaService service;
+  final int? categoryId;
 
-  const ForumScreen({super.key, required this.service});
+  const ForumScreen({super.key, required this.service, this.categoryId});
 
   @override
   State<ForumScreen> createState() => _ForumScreenState();
@@ -34,7 +35,8 @@ class ForumScreen extends StatefulWidget {
 class _ForumScreenState extends BaseScreen<ForumScreen>
     with ScreenStateHost<ForumScreen, ForumState> {
   @override
-  ForumState buildState() => ForumState(widget.service);
+  ForumState buildState() =>
+      ForumState(widget.service, categoryId: widget.categoryId);
 
   @override
   DiscordPresence? get presence => state.presence;

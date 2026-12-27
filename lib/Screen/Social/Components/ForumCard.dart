@@ -107,6 +107,8 @@ class ForumCard extends StatelessWidget {
   final void Function(ForumCategory category)? onCategory;
   final void Function(ForumMedia media)? onMedia;
   final void Function()? onUser;
+  final bool compact;
+  final String? hideMediaId;
 
   const ForumCard({
     super.key,
@@ -115,6 +117,8 @@ class ForumCard extends StatelessWidget {
     this.onCategory,
     this.onMedia,
     this.onUser,
+    this.compact = false,
+    this.hideMediaId,
   });
 
   @override
@@ -147,7 +151,7 @@ class ForumCard extends StatelessWidget {
                 ),
               ],
             ),
-            if (preview.isNotEmpty) ...[
+            if (!compact && preview.isNotEmpty) ...[
               SizedBox(height: Dimens.gapXs),
               Text(
                 preview,
@@ -240,7 +244,7 @@ class ForumCard extends StatelessWidget {
               onTap: onCategory == null ? null : () => onCategory!(c),
             ),
         for (final m in thread.media)
-          if (m.title.isNotEmpty)
+          if (m.title.isNotEmpty && m.id != hideMediaId)
             ForumChip(
               label: m.title,
               background: forumMediaColors(scheme).$1,
