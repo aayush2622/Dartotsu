@@ -44,13 +44,12 @@ class _MediaForumSectionState extends State<MediaForumSection>
   void initState() {
     super.initState();
     final gate = widget.detailsLoading;
-    if (gate == null || !gate.value) {
-      unawaited(state.ensure());
-      return;
+    if (gate != null) {
+      _gate = onChange(gate, (loading) {
+        if (!loading) unawaited(state.load());
+      });
     }
-    _gate = onChange(gate, (loading) {
-      if (!loading) unawaited(state.ensure());
-    });
+    if (gate == null || !gate.value) unawaited(state.ensure());
   }
 
   @override

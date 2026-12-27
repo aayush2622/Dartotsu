@@ -8,6 +8,7 @@ import '../../Utils/Function.dart';
 import '../../Utils/Functions/NavigateToScreen.dart';
 import '../../Utils/Functions/SnackBar.dart';
 import '../../Widgets/Components/NotImplemented.dart';
+import '../Detail/Components/MediaForumState.dart';
 import '../Feed/FeedNavigation.dart';
 import 'ActivityFeedScreen.dart';
 import 'FollowScreen.dart';
@@ -159,14 +160,14 @@ void openForum(BuildContext context, MediaService service, {int? categoryId}) {
   );
 }
 
-void openMediaThreads(
+Future<void> openMediaThreads(
   BuildContext context,
   MediaService service,
   Media media, {
   List<ForumThread> initial = const [],
-}) {
+}) async {
   if (service.socialView?.hasForum != true) return;
-  navigateToPage(
+  await navigateToPage(
     context,
     MediaThreadsScreen(service: service, media: media, initial: initial),
   );
@@ -194,7 +195,9 @@ Future<String?> createMediaThread(
     ),
     initialCategories: [?category],
   );
-  if (!context.mounted || id == null) return null;
+  if (id == null) return null;
+  MediaForumState.forget(service, media);
+  if (!context.mounted) return null;
   await navigateToPage(context, ForumThreadScreen(service: service, id: id));
   return id;
 }
