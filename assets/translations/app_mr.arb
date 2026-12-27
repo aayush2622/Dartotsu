@@ -3425,5 +3425,13 @@
     "downloadAutoDeleteAfter": "Auto-delete after",
     "playerAutoCloseTimeout": "Idle timeout",
     "readerPageCurl": "3D page curl",
-    "readerPageSoundDesc": "Click and vibrate when the page changes"
+    "readerPageSoundDesc": "Click and vibrate when the page changes",
+    "forumThreads": "Threads",
+    "copy": "Copy",
+    "downloadErrorTitle": "Download error",
+    "volumeBoost": "Volume boost",
+    "shortcutReaderScrollDown": "Scroll down",
+    "shortcutReaderScrollUp": "Scroll up",
+    "shortcutReaderFirstPage": "First page",
+    "shortcutReaderLastPage": "Last page"
 }

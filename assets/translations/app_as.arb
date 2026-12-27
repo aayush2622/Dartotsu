@@ -3425,5 +3425,13 @@
     "downloadAutoDeleteAfter": "স্বয়ংক্ৰিয়ভাৱে মচি পেলোৱাৰ সময়",
     "playerAutoCloseTimeout": "নিষ্ক্ৰিয়তাৰ সময়সীমা",
     "readerPageCurl": "3D পৃষ্ঠা লুটিওৱা প্ৰভাৱ",
-    "readerPageSoundDesc": "পৃষ্ঠা সলনি হ’লে ক্লিক শব্দ আৰু কম্পন হ’ব"
+    "readerPageSoundDesc": "পৃষ্ঠা সলনি হ’লে ক্লিক শব্দ আৰু কম্পন হ’ব",
+    "forumThreads": "আলোচনাসমূহ",
+    "copy": "প্ৰতিলিপি কৰক",
+    "downloadErrorTitle": "ডাউনলোডত ত্ৰুটি",
+    "volumeBoost": "শব্দৰ মাত্ৰা বৃদ্ধি",
+    "shortcutReaderScrollDown": "তললৈ স্ক্ৰ’ল কৰক",
+    "shortcutReaderScrollUp": "ওপৰলৈ স্ক্ৰ’ল কৰক",
+    "shortcutReaderFirstPage": "প্ৰথম পৃষ্ঠা",
+    "shortcutReaderLastPage": "শেষৰ পৃষ্ঠা"
 }

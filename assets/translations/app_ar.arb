@@ -3425,5 +3425,13 @@
     "repositoryUrlOrShortcode": "رابط المستودع (repo) أو الرمز المختصر",
     "repositoryAlreadyAdded": "المستودع موجود بالفعل",
     "reconnectNow": "أعد الاتصال الآن",
-    "dubFilterOn": "اظهار الاصدارات المدبلجة فقط"
+    "dubFilterOn": "اظهار الاصدارات المدبلجة فقط",
+    "forumThreads": "Threads",
+    "copy": "Copy",
+    "downloadErrorTitle": "Download error",
+    "volumeBoost": "Volume boost",
+    "shortcutReaderScrollDown": "Scroll down",
+    "shortcutReaderScrollUp": "Scroll up",
+    "shortcutReaderFirstPage": "First page",
+    "shortcutReaderLastPage": "Last page"
 }
