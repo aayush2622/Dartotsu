@@ -75,6 +75,8 @@ class MediaListState extends ScreenState {
   final statuses = <String>{}.live;
   final genres = <String>{}.live;
   final tags = <String>{}.live;
+  final allTags = false.live;
+  static const _tagLimit = 24;
   late final kind = Live<String?>(initialKind);
 
   late final searchController = TextEditingController();
@@ -107,14 +109,37 @@ class MediaListState extends ScreenState {
   List<String> get statusOptions => _distinct(_all.map((m) => m.status));
 
   static List<String> _tagNames(Media m) => [
-    for (final t in m.tags) t.split(' : ').first.trim(),
-  ].where((t) => t.isNotEmpty).toList();
+    for (final t in m.tags)
+      if (t.split(' : ').first.trim() case final name when name.isNotEmpty)
+        name,
+  ];
 
   List<String> get genreOptions =>
       _distinct(_all.expand((m) => m.genres)).toList();
 
-  List<String> get tagOptions =>
-      _distinct(_all.expand(_tagNames)).toList();
+  List<String> get _rankedTags {
+    final count = <String, int>{};
+    for (final m in _all) {
+      for (final t in _tagNames(m)) {
+        count[t] = (count[t] ?? 0) + 1;
+      }
+    }
+    return count.keys.toList()..sort((a, b) {
+      final by = count[b]!.compareTo(count[a]!);
+      return by != 0 ? by : a.compareTo(b);
+    });
+  }
+
+  bool get moreTags => _rankedTags.length > _tagLimit;
+
+  List<String> get tagOptions {
+    final ranked = _rankedTags;
+    if (allTags.value) return ranked;
+    return [
+      ...ranked.take(_tagLimit),
+      ...ranked.skip(_tagLimit).where(tags.value.contains),
+    ];
+  }
 
   static List<String> _distinct(Iterable<String?> values) => ({
     for (final v in values)

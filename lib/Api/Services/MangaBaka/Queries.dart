@@ -1,3 +1,4 @@
+import '../../../Core/Services/SectionTitles.dart';
 import '../../../Core/Services/Api/ListOverlay.dart';
 import '../../../Logger.dart';
 
@@ -387,35 +388,23 @@ class MangaBakaQueries extends Queries {
       for (final m in await library())
         if (statuses.contains(m.userStatus) && !(hide && m.isAdult)) m,
     ];
-    bool isNovel(Media m) => m.format?.toUpperCase() == 'NOVEL';
-    SectionJob job(
-      String title,
-      Set<String> statuses, {
-      bool? novel,
-    }) => () async {
-      final items = [
-        for (final m in await pick(statuses))
-          if (novel == null || isNovel(m) == novel) m,
-      ];
-      return titledSection(title, items);
-    };
+    SectionJob job(String title, Set<String> statuses, {bool? novel}) =>
+        () async => titledSection(title, [
+          for (final m in await pick(statuses))
+            if (novel == null || (m.format == 'NOVEL') == novel) m,
+        ]);
     final jobs = <(String, SectionJob)>[
-      (
-        'Continue Reading · Manga',
-        job(
-          'Continue Reading · Manga',
-          {'CURRENT', 'REPEATING'},
-          novel: false,
+      for (final (suffix, novel) in [
+        (kMangaSuffix, false),
+        (kNovelsSuffix, true),
+      ])
+        (
+          'Continue Reading$suffix',
+          job('Continue Reading$suffix', {
+            'CURRENT',
+            'REPEATING',
+          }, novel: novel),
         ),
-      ),
-      (
-        'Continue Reading · Novels',
-        job(
-          'Continue Reading · Novels',
-          {'CURRENT', 'REPEATING'},
-          novel: true,
-        ),
-      ),
       (
         'Recommended',
         () async {
@@ -423,8 +412,11 @@ class MangaBakaQueries extends Queries {
           return titledSection('Recommended', items);
         },
       ),
-      ('Planned · Manga', job('Planned · Manga', {'PLANNING'}, novel: false)),
-      ('Planned · Novels', job('Planned · Novels', {'PLANNING'}, novel: true)),
+      for (final (suffix, novel) in [
+        (kMangaSuffix, false),
+        (kNovelsSuffix, true),
+      ])
+        ('Planned$suffix', job('Planned$suffix', {'PLANNING'}, novel: novel)),
       ('On Hold', job('On Hold', {'PAUSED'})),
       ('Dropped', job('Dropped', {'DROPPED'})),
       if (hide)

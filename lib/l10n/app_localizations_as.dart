@@ -348,11 +348,11 @@ class AppLocalizationsAs extends AppLocalizations {
   String get amoledBlackDesc => 'ডাৰ্ক মোডত একেবাৰে ক’লা পৃষ্ঠ';
 
   @override
-  String get immersiveMode => 'Immersive mode';
+  String get immersiveMode => 'নিমজ্জিত মোড';
 
   @override
   String get immersiveModeDesc =>
-      'Hide the system bars across the app. Swipe from an edge to show them';
+      'গোটেই এপটোত ছিষ্টেম বাৰসমূহ লুকুৱাই ৰাখক। সেইবোৰ দেখুৱাবলৈ স্ক্ৰীণৰ যিকোনো এটা কাষৰ পৰা ছোৱাইপ কৰক';
 
   @override
   String get glassMode => 'গ্লাছ মোড';
@@ -605,7 +605,7 @@ class AppLocalizationsAs extends AppLocalizations {
   String get dcVariables => 'এটা মান সন্নিবিষ্ট কৰিবলৈ টেপ কৰক';
 
   @override
-  String get dcImagesSection => 'চিত্ৰ';
+  String get dcImagesSection => 'চিত্ৰসমূহ';
 
   @override
   String get dcLargeImage => 'ডাঙৰ ছবি';
@@ -1197,7 +1197,7 @@ class AppLocalizationsAs extends AppLocalizations {
   }
 
   @override
-  String get stackSpoilers => 'স্পয়লাৰ';
+  String get stackSpoilers => 'স্পয়লাৰসমূহ';
 
   @override
   String get stackEmptyEntries => 'এই ষ্টেকটো খালী';
@@ -1989,32 +1989,33 @@ class AppLocalizationsAs extends AppLocalizations {
       'comick.dev ত পঞ্জীয়ন কৰা স্বনিৰ্বাচিত ক্লায়েন্ট আইডি';
 
   @override
-  String get traktClientId => 'Trakt Client ID';
+  String get traktClientId => 'Trakt ক্লায়েণ্ট ID';
 
   @override
   String get traktClientIdDesc =>
-      'Sign in with your own Trakt app instead of the built-in one';
+      'বিল্ট-ইন এপটোৰ পৰিৱৰ্তে নিজৰ Trakt এপ ব্যৱহাৰ কৰি ছাইন ইন কৰক';
 
   @override
-  String get traktCreateApp => 'Create a Trakt app';
+  String get traktCreateApp => 'Trakt এপ সৃষ্টি কৰক';
 
   @override
-  String get traktCreateAppDesc => 'Opens your apps on trakt.tv';
+  String get traktCreateAppDesc => 'trakt.tv-ত আপোনাৰ এপসমূহ খোলে';
 
   @override
-  String get traktSetupTitle => 'Set up Trakt';
+  String get traktSetupTitle => 'Trakt ছেট আপ কৰক';
 
   @override
   String traktSetupHelp(String uris) {
-    return 'Trakt needs your own app to sign in. Create one on trakt.tv and add these Redirect URIs, one per line:\n\n$uris\n\nThen paste its Client ID below.';
+    return 'Trakt-ত ছাইন ইন কৰিবলৈ আপোনাৰ নিজৰ এপৰ প্ৰয়োজন। trakt.tv-ত এটা এপ সৃষ্টি কৰি তলৰ Redirect URI-সমূহ প্ৰতিটো পৃথক শাৰীত যোগ কৰক:\n\n$uris\n\nতাৰ পিছত ইয়াৰ Client ID তলত পেষ্ট কৰক।';
   }
 
   @override
-  String get traktClientIdMissing => 'Enter your Trakt Client ID to sign in';
+  String get traktClientIdMissing =>
+      'ছাইন ইন কৰিবলৈ আপোনাৰ Trakt Client ID লিখক';
 
   @override
   String traktRedirectHelp(String uris) {
-    return 'On trakt.tv/oauth/applications create an app and add these Redirect URIs, one per line:\n\n$uris\n\nThen paste its Client ID here, save and sign in again.';
+    return 'trakt.tv/oauth/applications-ত এটা এপ সৃষ্টি কৰি তলৰ Redirect URI-সমূহ প্ৰতিটো পৃথক শাৰীত যোগ কৰক:\n\n$uris\n\nতাৰ পিছত ইয়াৰ Client ID ইয়াত পেষ্ট কৰি ছেভ কৰক আৰু পুনৰ ছাইন ইন কৰক।';
   }
 
   @override
@@ -3341,7 +3342,7 @@ class AppLocalizationsAs extends AppLocalizations {
   String get background => 'বেকগ্ৰাউণ্ড';
 
   @override
-  String get links => 'লিংক';
+  String get links => 'লিংকসমূহ';
 
   @override
   String get rank => 'ৰেংক';
@@ -5342,18 +5343,18 @@ class AppLocalizationsAs extends AppLocalizations {
   String get watchOptions => 'বিকল্প';
 
   @override
-  String get watchSelect => 'Select';
+  String get watchSelect => 'নিৰ্বাচন কৰক';
 
   @override
-  String get watchSelectAll => 'Select all';
+  String get watchSelectAll => 'সকলো বাছা';
 
   @override
   String watchSelectedCount(int count) {
-    return '$count selected';
+    return '$count টা নিৰ্বাচিত';
   }
 
   @override
-  String get watchNoneDownloaded => 'None of the selected items are downloaded';
+  String get watchNoneDownloaded => 'নিৰ্বাচিত কোনো বস্তু ডাউনলোড কৰা হোৱা নাই';
 
   @override
   String get watchReverse => 'ওলোটা ক্ৰম';
@@ -5647,11 +5648,11 @@ class AppLocalizationsAs extends AppLocalizations {
   String get playerResumeDesc => 'পৰ্ব শেষ অৱস্থানৰ পৰা চলাই যোৱা';
 
   @override
-  String get playerAutoRotate => 'Rotate to fullscreen';
+  String get playerAutoRotate => 'ঘূৰাই পূৰ্ণপৰ্দা কৰক';
 
   @override
   String get playerAutoRotateDesc =>
-      'Turning the phone sideways opens the fullscreen player. Off keeps the player page upright';
+      'ফোনটো পথালিকৈ ঘূৰালে পূৰ্ণপৰ্দাৰ প্লেয়াৰ খোল খায়। বন্ধ কৰিলে প্লেয়াৰ পৃষ্ঠাখন থিয় অৱস্থাত থাকে';
 
   @override
   String get playerOrientation => 'অৰিয়েণ্টেশ্যন';
@@ -6521,22 +6522,22 @@ class AppLocalizationsAs extends AppLocalizations {
   String get novelThemeBlack => 'ক’লা';
 
   @override
-  String get novelAlign => 'Text alignment';
+  String get novelAlign => 'লিখনীৰ প্ৰান্তিককৰণ';
 
   @override
-  String get novelAlignDesc => 'Left, center, justify, or right';
+  String get novelAlignDesc => 'বাওঁফালে, মাজত, সমানকৈ, বা সোঁফালে';
 
   @override
-  String get novelAlignLeft => 'Left';
+  String get novelAlignLeft => 'বাওঁফাল';
 
   @override
-  String get novelAlignCenter => 'Center';
+  String get novelAlignCenter => 'মাজত';
 
   @override
-  String get novelAlignJustify => 'Justify';
+  String get novelAlignJustify => 'সমান';
 
   @override
-  String get novelAlignRight => 'Right';
+  String get novelAlignRight => 'সোঁফাল';
 
   @override
   String get novelJustify => 'লিখনি জাষ্টিফাই কৰা';
@@ -7502,11 +7503,11 @@ class AppLocalizationsAs extends AppLocalizations {
   }
 
   @override
-  String get downloadCustom => 'Custom amount…';
+  String get downloadCustom => 'নিজৰ পছন্দৰ পৰিমাণ…';
 
   @override
   String downloadCustomPrompt(int max) {
-    return 'How many from here? (1–$max)';
+    return 'ইয়াৰ পৰা কিমানটা? (1–$max)';
   }
 
   @override
@@ -8940,173 +8941,173 @@ class AppLocalizationsAs extends AppLocalizations {
       'ইয়াত ট্ৰেইলাৰটো বজাব পৰা নগ’ল, ব্ৰাউজাৰত খুলিলে';
 
   @override
-  String get forum => 'Forum';
+  String get forum => 'মঞ্চ';
 
   @override
   String get forumThreads => 'Threads';
 
   @override
-  String get forumCreate => 'Create thread';
+  String get forumCreate => 'নতুন আলোচনা সৃষ্টি কৰক';
 
   @override
-  String get forumSearch => 'Search forum';
+  String get forumSearch => 'মঞ্চত সন্ধান কৰক';
 
   @override
-  String get forumSearchFeed => 'Search';
+  String get forumSearchFeed => 'সন্ধান কৰক';
 
   @override
-  String get forumFeed => 'Feed';
+  String get forumFeed => 'ফীড';
 
   @override
-  String get forumOverview => 'Overview';
+  String get forumOverview => 'সামগ্ৰিক বিৱৰণ';
 
   @override
-  String get forumRecent => 'Recent activity';
+  String get forumRecent => 'শেহতীয়া কাৰ্যকলাপ';
 
   @override
-  String get forumNew => 'New threads';
+  String get forumNew => 'নতুন আলোচনাসমূহ';
 
   @override
-  String get forumSubscribed => 'Subscribed';
+  String get forumSubscribed => 'চাবস্ক্ৰাইব কৰা হৈছে';
 
   @override
-  String get forumCategories => 'Categories';
+  String get forumCategories => 'শ্ৰেণীসমূহ';
 
   @override
-  String get forumEmpty => 'No threads yet';
+  String get forumEmpty => 'এতিয়ালৈকে কোনো আলোচনা নাই';
 
   @override
-  String get forumSignIn => 'Sign in to use the forum';
+  String get forumSignIn => 'মঞ্চ ব্যৱহাৰ কৰিবলৈ ছাইন ইন কৰক';
 
   @override
-  String get forumCouldntLoad => 'Couldn\'t load the forum';
+  String get forumCouldntLoad => 'মঞ্চ লোড কৰিব পৰা নগ’ল';
 
   @override
-  String get forumByPrefix => 'By';
+  String get forumByPrefix => 'দ্বাৰা';
 
   @override
   String forumReplied(String time) {
-    return 'replied $time';
+    return 'উত্তৰ দিছিল $time';
   }
 
   @override
-  String get forumRecentSection => 'Recently active threads';
+  String get forumRecentSection => 'শেহতীয়াকৈ সক্ৰিয় আলোচনাসমূহ';
 
   @override
-  String get forumReleaseSection => 'Release discussion threads';
+  String get forumReleaseSection => 'মুক্তি সম্পৰ্কীয় আলোচনাসমূহ';
 
   @override
-  String get forumNewSection => 'Newly created threads';
+  String get forumNewSection => 'নতুনকৈ সৃষ্টি কৰা আলোচনাসমূহ';
 
   @override
-  String get forumViewAll => 'View all';
+  String get forumViewAll => 'সকলো চাওক';
 
   @override
-  String get forumLocked => 'This thread is locked';
+  String get forumLocked => 'এই আলোচনাটো লক কৰা হৈছে';
 
   @override
-  String get forumNoComments => 'No comments yet';
+  String get forumNoComments => 'এতিয়ালৈকে কোনো মন্তব্য নাই';
 
   @override
-  String get forumTitleHint => 'Thread title';
+  String get forumTitleHint => 'আলোচনাৰ শিৰোনাম';
 
   @override
-  String get forumBodyHint => 'Write something. Markdown works.';
+  String get forumBodyHint => 'কিবা এটা লিখক। Markdown ব্যৱহাৰ কৰিব পাৰিব।';
 
   @override
-  String get forumTitleShort => 'Title needs at least 6 characters';
+  String get forumTitleShort => 'শিৰোনামত কমেও ৬টা আখৰ থাকিব লাগিব';
 
   @override
-  String get forumTooLong => 'That\'s too long to post';
+  String get forumTooLong => 'পোষ্ট কৰিবলৈ এইটো বৰ দীঘল';
 
   @override
-  String get forumBodyEmpty => 'Write something first';
+  String get forumBodyEmpty => 'প্ৰথমে কিবা এটা লিখক';
 
   @override
-  String get forumPickCategory => 'Pick at least one category';
+  String get forumPickCategory => 'কমেও এটা শ্ৰেণী বাছনি কৰক';
 
   @override
   String forumReplyTo(String name) {
-    return 'Reply to $name';
+    return '$name-ক উত্তৰ দিয়ক';
   }
 
   @override
-  String get forumDeleteThread => 'Delete this thread?';
+  String get forumDeleteThread => 'এই আলোচনাটো মচি পেলাবনে?';
 
   @override
-  String get forumDeleteComment => 'Delete this comment?';
+  String get forumDeleteComment => 'এই মন্তব্যটো মচি পেলাবনে?';
 
   @override
-  String get forumDeleted => 'Deleted';
+  String get forumDeleted => 'মচি পেলোৱা হ’ল';
 
   @override
-  String get forumLike => 'Like';
+  String get forumLike => 'ভাল লাগিল';
 
   @override
-  String get forumSubscribe => 'Subscribe';
+  String get forumSubscribe => 'চাবস্ক্ৰাইব';
 
   @override
-  String get forumUnsubscribe => 'Unsubscribe';
+  String get forumUnsubscribe => 'চাবস্ক্ৰিপচন বাতিল কৰক';
 
   @override
-  String get markupBold => 'Bold';
+  String get markupBold => 'গাঢ়';
 
   @override
-  String get markupItalic => 'Italic';
+  String get markupItalic => 'হেলনীয়া';
 
   @override
-  String get markupSpoiler => 'Spoiler';
+  String get markupSpoiler => 'স্পয়লাৰ';
 
   @override
-  String get markupLink => 'Link';
+  String get markupLink => 'লিংক';
 
   @override
-  String get markupImage => 'Image';
+  String get markupImage => 'চিত্ৰ';
 
   @override
-  String get dubbedReleases => 'Dubbed releases';
+  String get dubbedReleases => 'ডাবিং কৰা মুক্তিসমূহ';
 
   @override
-  String get dubFilterOff => 'Showing all releases';
+  String get dubFilterOff => 'সকলো মুক্তি দেখুওৱা হৈছে';
 
   @override
-  String get dubFilterOn => 'Showing dubbed releases only';
+  String get dubFilterOn => 'কেৱল ডাবিং কৰা মুক্তিসমূহ দেখুওৱা হৈছে';
 
   @override
-  String get dubLoadFailed => 'Could not load the dub release schedule';
+  String get dubLoadFailed => 'ডাবিং মুক্তিৰ সময়সূচী লোড কৰিব পৰা নগ’ল';
 
   @override
-  String get repositoryUrlOrShortcode => 'Repository URL or shortcode';
+  String get repositoryUrlOrShortcode => 'ৰিপ’জিটৰীৰ URL বা চমু ক’ড';
 
   @override
-  String get repositoryAlreadyAdded => 'Repository already added';
+  String get repositoryAlreadyAdded => 'ৰিপ’জিটৰী ইতিমধ্যে যোগ কৰা হৈছে';
 
   @override
-  String get readerMangaAutoMode => 'Manga mode (Auto)';
+  String get readerMangaAutoMode => 'মাংগা মোড (স্বয়ংক্ৰিয়)';
 
   @override
-  String get readerWebtoonAutoMode => 'Webtoon mode (Auto)';
+  String get readerWebtoonAutoMode => 'ৱেবটুন মোড (স্বয়ংক্ৰিয়)';
 
   @override
-  String get readerWebtoon => 'Webtoon';
+  String get readerWebtoon => 'ৱেবটুন';
 
   @override
-  String get reconnectNow => 'Reconnect now';
+  String get reconnectNow => 'এতিয়াই পুনৰ সংযোগ কৰক';
 
   @override
-  String get rankings => 'Rankings';
+  String get rankings => 'স্থানসমূহ';
 
   @override
-  String get externalLinks => 'External links';
+  String get externalLinks => 'বাহ্যিক লিংকসমূহ';
 
   @override
   String dubEpisode(int episode) {
-    return 'Dub Ep $episode';
+    return 'ডাবিং খণ্ড $episode';
   }
 
   @override
   String shortcodeNotFound(String code) {
-    return 'No repository found for \"$code\"';
+    return '\"$code\"-ৰ বাবে কোনো ৰিপ’জিটৰী পোৱা নগ’ল';
   }
 
   @override
@@ -9114,21 +9115,21 @@ class AppLocalizationsAs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: 'Token expires in $days days',
-      one: 'Token expires in 1 day',
+      other: 'টোকেনৰ ম্যাদ $days দিনত উকলিব',
+      one: 'টোকেনৰ ম্যাদ ১ দিনত উকলিব',
     );
     return '$_temp0';
   }
 
   @override
-  String get search => 'Search';
+  String get search => 'সন্ধান';
 
   @override
-  String get exportList => 'Export list';
+  String get exportList => 'তালিকা এক্সপ’ৰ্ট কৰক';
 
   @override
   String exportListDesc(String service) {
-    return 'Save your $service list to a file (MAL XML, JSON or tar.gz)';
+    return 'আপোনাৰ $service তালিকাখন এটা ফাইলত সংৰক্ষণ কৰক (MAL XML, JSON বা tar.gz)';
   }
 
   @override
@@ -9141,105 +9142,128 @@ class AppLocalizationsAs extends AppLocalizations {
   String get exportListJson => 'JSON (.json)';
 
   @override
-  String get exportListArchive => 'Archive with XML and JSON (.tar.gz)';
+  String get exportListArchive => 'XML আৰু JSON (.tar.gz) সৈতে আৰ্কাইভ কৰক';
 
   @override
   String exportListUnsupported(String service) {
-    return '$service does not support list export';
+    return '$service -এ তালিকা এক্সপ’ৰ্ট সমৰ্থন নকৰে';
   }
 
   @override
   String exportListLoading(String service) {
-    return 'Loading your $service list…';
+    return 'আপোনাৰ $service তালিকা লোড কৰা হৈছে…';
   }
 
   @override
-  String get exportListEmpty => 'No list entries to export';
+  String get exportListEmpty => 'এক্সপ’ৰ্ট কৰিবলৈ তালিকাত কোনো এণ্ট্ৰি নাই';
 
   @override
   String exportListDone(int count, String file) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Exported $count entries as $file',
-      one: 'Exported 1 entry as $file',
+      other: '$countটা এণ্ট্ৰি $file হিচাপে এক্সপ’ৰ্ট কৰা হ’ল',
+      one: '১টা এণ্ট্ৰি $file হিচাপে এক্সপ’ৰ্ট কৰা হ’ল',
     );
     return '$_temp0';
   }
 
   @override
   String exportListFailed(String error) {
-    return 'Export failed: $error';
+    return 'এক্সপৰ্ট বিফল: $error';
   }
 
   @override
-  String get downloadAutoDeleteAfter => 'Auto-delete after';
+  String get downloadAutoDeleteAfter => 'স্বয়ংক্ৰিয়ভাৱে মচি পেলোৱাৰ সময়';
 
   @override
   String get downloadAutoDeleteAfterDesc =>
-      'Which finished chapter or episode to delete, counting back from the one just finished';
+      'শেহতীয়াকৈ সম্পূৰ্ণ কৰা অধ্যায় বা খণ্ডটোৰ পৰা গণনা কৰি, কিমান পিছৰ সম্পূৰ্ণ কৰা অধ্যায় বা খণ্ড মচি পেলাব';
 
   @override
-  String get downloadAutoDeleteNow => 'Now';
+  String get downloadAutoDeleteNow => 'এতিয়া';
 
   @override
-  String get downloadAutoDeleteSecond => '2nd';
+  String get downloadAutoDeleteSecond => '২ দ্বিতীয়';
 
   @override
-  String get downloadAutoDeleteThird => '3rd';
+  String get downloadAutoDeleteThird => '৩ তৃতীয়';
 
   @override
-  String get downloadAutoDeleteFourth => '4th';
+  String get downloadAutoDeleteFourth => '৪ চতুৰ্থ';
 
   @override
-  String get downloadAhead => 'Download ahead';
+  String get downloadAhead => 'আগলৈ ডাউনলোড কৰক';
 
   @override
   String get downloadAheadDesc =>
-      'While the next chapter or episode is already downloaded, queue the ones after it';
+      'পৰৱৰ্তী অধ্যায় বা খণ্ডটো ইতিমধ্যে ডাউনলোড হৈ থকাৰ সময়ত, তাৰ পিছৰকেইটা কিউত ৰাখক';
 
   @override
-  String get playerAutoClose => 'Auto-close when idle';
+  String get playerAutoClose =>
+      'নিষ্ক্ৰিয় হৈ থাকিলে স্বয়ংক্ৰিয়ভাৱে বন্ধ কৰক';
 
   @override
   String get playerAutoCloseDesc =>
-      'Close the player after a while without any input';
+      'কোনো ইনপুট নিদিয়াকৈ কিছু সময় থাকিলে প্লেয়াৰটো বন্ধ কৰক';
 
   @override
-  String get playerAutoCloseTimeout => 'Idle timeout';
+  String get playerAutoCloseTimeout => 'নিষ্ক্ৰিয়তাৰ সময়সীমা';
 
   @override
   String playerAutoCloseValue(int minutes) {
-    return '$minutes min';
+    return '$minutes মিনিট';
   }
 
   @override
-  String get playerAutoClosed => 'Player closed after being idle';
+  String get playerAutoClosed =>
+      'নিষ্ক্ৰিয় হৈ থকাৰ বাবে প্লেয়াৰ বন্ধ কৰা হ’ল';
 
   @override
-  String get readerPageCurl => '3D page curl';
+  String get readerPageCurl => '3D পৃষ্ঠা লুটিওৱা প্ৰভাৱ';
 
   @override
   String get readerPageCurlDesc =>
-      'Turn pages with a curl animation in left-to-right and right-to-left modes';
+      'বাওঁফালৰ পৰা সোঁফাললৈ আৰু সোঁফালৰ পৰা বাওঁফাললৈ পৃষ্ঠা লুটিওৱাৰ এনিমেচন ব্যৱহাৰ কৰি পৃষ্ঠা সলনি কৰক';
 
   @override
-  String get readerPageSound => 'Page turn sound';
+  String get readerPageSound => 'পৃষ্ঠা লুটিওৱাৰ শব্দ';
 
   @override
-  String get readerPageSoundDesc => 'Click and vibrate when the page changes';
+  String get readerPageSoundDesc => 'পৃষ্ঠা সলনি হ’লে ক্লিক শব্দ আৰু কম্পন হ’ব';
 
   @override
-  String get mediaNews => 'News';
+  String get mediaNews => 'বাতৰি';
 
   @override
   String mediaNewsTitle(String title) {
-    return 'News · $title';
+    return 'বাতৰি · $title';
   }
 
   @override
-  String get mediaNewsEmpty => 'No news found for this title';
+  String get mediaNewsEmpty => 'এই শিৰোনামৰ বাবে কোনো বাতৰি পোৱা নগ’ল';
 
   @override
-  String get shelfRandom => 'Pick at random';
+  String get shelfRandom => 'যাদৃচ্ছিকভাৱে বাছনি কৰক';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get downloadErrorTitle => 'Download error';
+
+  @override
+  String get volumeBoost => 'Volume boost';
+
+  @override
+  String get shortcutReaderScrollDown => 'Scroll down';
+
+  @override
+  String get shortcutReaderScrollUp => 'Scroll up';
+
+  @override
+  String get shortcutReaderFirstPage => 'First page';
+
+  @override
+  String get shortcutReaderLastPage => 'Last page';
 }

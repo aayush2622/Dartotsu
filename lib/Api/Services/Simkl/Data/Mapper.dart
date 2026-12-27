@@ -200,7 +200,6 @@ class SimklExtras {
   String? language;
   int? budget;
   int? revenue;
-  int? airedEpisodes;
 }
 
 final simklExtras = Expando<SimklExtras>('simklExtras');
@@ -339,10 +338,6 @@ Media? mapSimklListEntry(Map<String, dynamic> e, SimklKind kind) {
   if (media == null) return null;
   final watched = _int(e['watched_episodes_count']);
   final total = _int(e['total_episodes_count']);
-  final notAired = _int(e['not_aired_episodes_count']);
-  final aired = (total != null && notAired != null)
-      ? (total - notAired).clamp(0, total)
-      : null;
   final rating = _int(e['user_rating']);
   final added = DateTime.tryParse('${e['added_to_watchlist_at'] ?? ''}');
   final watchedAt = DateTime.tryParse('${e['last_watched_at'] ?? ''}');
@@ -363,11 +358,9 @@ Media? mapSimklListEntry(Map<String, dynamic> e, SimklKind kind) {
   if (known <= 0 && total != null && total > 0) {
     media.anime?.totalEpisodes = total;
   }
-  if (aired != null && total != null && aired > 0 && aired < total) {
-    media.anime?.nextAiringEpisode ??= aired + 1;
-  }
-  if (aired != null) {
-    (simklExtras[media] ??= SimklExtras()).airedEpisodes = aired;
+  final notAired = _int(e['not_aired_episodes_count']);
+  if (total != null && notAired != null && notAired > 0 && notAired < total) {
+    media.anime?.nextAiringEpisode ??= total - notAired + 1;
   }
   media.malId = _int((node['ids'] as Map?)?['mal']);
   return media;

@@ -11,14 +11,18 @@ Pref<Map<String, bool>> layoutPref(
   encode: (v) => Map<String, dynamic>.from(v),
   decode: (raw) {
     if (raw is! Map) return defaults;
-    final stored = {
+    final saved = {
       for (final e in raw.entries) e.key.toString(): e.value == true,
     };
-    for (final s in splits.entries) {
-      final old = stored[s.key];
-      if (old == null) continue;
-      for (final name in s.value) {
-        stored.putIfAbsent(name, () => old);
+    final stored = <String, bool>{};
+    for (final e in saved.entries) {
+      final names = splits[e.key];
+      if (names == null) {
+        stored[e.key] = e.value;
+      } else if (!names.any(saved.containsKey)) {
+        for (final name in names) {
+          stored[name] = e.value;
+        }
       }
     }
     return {

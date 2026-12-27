@@ -347,6 +347,7 @@ class PlayerEngine {
       settings.pitchCorrection ? 'yes' : 'no',
     );
     await applyAudioOutput(initial: true);
+    if (settings.volumeBoost > 100) await setVolume();
     await set('network-timeout', 60);
     await set('demuxer-lavf-o', 'seg_max_retry=300');
     if (settings.tuning) {
@@ -383,6 +384,19 @@ class PlayerEngine {
     if (settings.shaders) await applyShaderFiles(_profileFiles());
   }
 
+  double _volume = 1;
+
+  Future<void> setVolume([double? level]) async {
+    _volume = level ?? _volume;
+    final boost = settings.volumeBoost.clamp(100, 300);
+    try {
+      if (boost > 100) await native?.setProperty('volume-max', '300');
+      await player.setVolume(_volume * boost);
+    } catch (e, st) {
+      logError('PlayerEngine', e, st, 'volume failed');
+    }
+  }
+
   List<String> _shaderFiles = const [];
   Future<void> applyAudioOutput({bool initial = false}) async {
     final mpv = native;
@@ -403,10 +417,6 @@ class PlayerEngine {
     }
     if (settings.audioDevice != 'auto' || !initial) {
       await set('audio-device', settings.audioDevice);
-    }
-    await set('volume-max', '300');
-    if (settings.volumeBoost != 100 || !initial) {
-      await set('volume', '${settings.volumeBoost.clamp(0, 300)}');
     }
     if (settings.audioChannels != 'auto' || !initial) {
       await set('audio-channels', settings.audioChannels);

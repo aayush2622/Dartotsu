@@ -866,7 +866,8 @@ class _PlayerPageState extends State<PlayerPage>
       onVerticalDragStart: (d) {
         _edgeDrag = isMobilePlatform && d.localPosition.dy < 56;
         final x = d.localPosition.dx;
-        _centerDrag = !state.locked.value &&
+        _centerDrag =
+            isMobilePlatform &&
             !_edgeDrag &&
             x >= width * 0.25 &&
             x <= width * 0.75;
@@ -899,10 +900,10 @@ class _PlayerPageState extends State<PlayerPage>
         if (!_centerDrag) return;
         _centerDrag = false;
         if (state.locked.value) return;
-        if (_centerDragDelta < -60 && !state.fullscreen.value) {
-          state.toggleFullscreen();
-        } else if (_centerDragDelta > 60 && state.fullscreen.value) {
-          state.toggleFullscreen();
+        if (_centerDragDelta < -60) {
+          unawaited(state.enterFullscreen());
+        } else if (_centerDragDelta > 60) {
+          unawaited(state.exitFullscreen());
         }
       },
       child: const SizedBox.expand(),

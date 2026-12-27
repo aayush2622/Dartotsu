@@ -3,51 +3,46 @@ import 'package:flutter/material.dart';
 import '../../../Core/Services/MediaService.dart';
 import '../../../Core/Services/Model/Media.dart';
 import '../../../Core/State/State.dart';
+import '../../../Core/ThemeManager/LanguageSwitcher.dart';
 import '../../../Widgets/Components/AppSheet.dart';
 import '../../../Widgets/Components/CustomBottomDialog.dart';
+import '../../../Widgets/Components/ScrollConfig.dart';
 import '../../Detail/Comments/CommentsSection.dart';
 
-/// Opens the existing media comment section filtered to the active chapter,
-/// mirroring the per-episode comment view in the anime player.
-void showChapterCommentsSheet(
+void showChapterComments(
   BuildContext context, {
   required MediaService service,
   required Media media,
-  required int chapterNumber,
-  required String chapterTitle,
-}) {
-  showCustomBottomDialog(
-    context,
-    AppSheet(
-      title: 'Comments · $chapterTitle',
-      child: _ChapterCommentsBody(
-        service: service,
-        media: media,
-        chapterNumber: chapterNumber,
-      ),
-    ),
-  );
-}
+  required int chapter,
+  required String title,
+}) => showCustomBottomDialog(
+  context,
+  AppSheet(
+    title: '${getString.comments} · $title',
+    heightFactor: 0.8,
+    child: _ChapterComments(service: service, media: media, chapter: chapter),
+  ),
+);
 
-class _ChapterCommentsBody extends StatefulWidget {
+class _ChapterComments extends StatefulWidget {
   final MediaService service;
   final Media media;
-  final int chapterNumber;
+  final int chapter;
 
-  const _ChapterCommentsBody({
+  const _ChapterComments({
     required this.service,
     required this.media,
-    required this.chapterNumber,
+    required this.chapter,
   });
 
   @override
-  State<_ChapterCommentsBody> createState() => _ChapterCommentsBodyState();
+  State<_ChapterComments> createState() => _ChapterCommentsState();
 }
 
-class _ChapterCommentsBodyState extends State<_ChapterCommentsBody> {
+class _ChapterCommentsState extends State<_ChapterComments> {
   final _scroll = ScrollController();
   late final _media = widget.media.live;
-  late final _episode = Live<int?>(widget.chapterNumber);
+  late final _chapter = Live<int?>(widget.chapter);
 
   @override
   void dispose() {
@@ -56,20 +51,18 @@ class _ChapterCommentsBodyState extends State<_ChapterCommentsBody> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: MediaQuery.sizeOf(context).height * 0.68,
-      child: CustomScrollView(
-        controller: _scroll,
-        slivers: [
-          CommentsSection(
-            service: widget.service,
-            media: _media,
-            scroll: _scroll,
-            episode: _episode,
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => ScrollConfig(
+    context,
+    child: CustomScrollView(
+      controller: _scroll,
+      slivers: [
+        CommentsSection(
+          service: widget.service,
+          media: _media,
+          scroll: _scroll,
+          episode: _chapter,
+        ),
+      ],
+    ),
+  );
 }

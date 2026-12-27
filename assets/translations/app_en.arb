@@ -4895,5 +4895,12 @@
         }
     },
     "mediaNewsEmpty": "No news found for this title",
-    "shelfRandom": "Pick at random"
+    "shelfRandom": "Pick at random",
+    "copy": "Copy",
+    "downloadErrorTitle": "Download error",
+    "volumeBoost": "Volume boost",
+    "shortcutReaderScrollDown": "Scroll down",
+    "shortcutReaderScrollUp": "Scroll up",
+    "shortcutReaderFirstPage": "First page",
+    "shortcutReaderLastPage": "Last page"
 }

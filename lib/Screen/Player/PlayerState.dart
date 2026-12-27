@@ -1488,9 +1488,10 @@ class PlayerState extends ScreenState {
     if (changed.any((k) => k.startsWith('subtitle') || k == 'useLibass')) {
       unawaited(engine.applySubtitleStyle());
     }
-    if (changed.any((k) => k.startsWith('audio') || k == 'volumeBoost')) {
+    if (changed.any((k) => k.startsWith('audio'))) {
       unawaited(engine.applyAudioOutput());
     }
+    if (changed.contains('volumeBoost')) unawaited(engine.setVolume());
     final rec = record;
     if (rec != null && perTitle.value) {
       rec.player = settings.diff(PlayerPrefs.global.value);
@@ -1676,7 +1677,7 @@ class PlayerState extends ScreenState {
         volume.value = await VolumeController.instance.getVolume();
       } else {
         volume.value = playerVolumePref.value.clamp(0.0, 1.0);
-        await engine.player.setVolume(volume.value * 100);
+        await engine.setVolume(volume.value);
       }
     } catch (e, st) {
       logError('PlayerState', e, st);
@@ -1703,7 +1704,7 @@ class PlayerState extends ScreenState {
       if (isMobilePlatform) {
         VolumeController.instance.setVolume(next);
       } else {
-        unawaited(engine.player.setVolume(next * 100));
+        unawaited(engine.setVolume(next));
         playerVolumePref.value = next;
       }
     } catch (e, st) {

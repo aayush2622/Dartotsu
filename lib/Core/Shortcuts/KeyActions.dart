@@ -231,14 +231,20 @@ final List<BindingAction> bindingActions = [
     'readerRight',
     BindingGroup.reader,
     () => getString.shortcutReaderRight,
-    const [KeyChord(LogicalKeyboardKey.arrowRight)],
+    const [
+      KeyChord(LogicalKeyboardKey.arrowRight),
+      KeyChord(LogicalKeyboardKey.keyL),
+    ],
     repeat: true,
   ),
   BindingAction(
     'readerLeft',
     BindingGroup.reader,
     () => getString.shortcutReaderLeft,
-    const [KeyChord(LogicalKeyboardKey.arrowLeft)],
+    const [
+      KeyChord(LogicalKeyboardKey.arrowLeft),
+      KeyChord(LogicalKeyboardKey.keyH),
+    ],
     repeat: true,
   ),
   BindingAction(
@@ -259,6 +265,7 @@ final List<BindingAction> bindingActions = [
     const [
       KeyChord(LogicalKeyboardKey.arrowUp),
       KeyChord(LogicalKeyboardKey.pageUp),
+      KeyChord(LogicalKeyboardKey.space, shift: true),
     ],
     repeat: true,
   ),
@@ -272,12 +279,47 @@ final List<BindingAction> bindingActions = [
     'readerNextChapter',
     BindingGroup.reader,
     () => getString.shortcutReaderNextChapter,
-    const [KeyChord(LogicalKeyboardKey.keyN)],
+    const [
+      KeyChord(LogicalKeyboardKey.keyN),
+      KeyChord(LogicalKeyboardKey.bracketRight),
+    ],
   ),
   BindingAction(
     'readerPreviousChapter',
     BindingGroup.reader,
     () => getString.shortcutReaderPreviousChapter,
-    const [KeyChord(LogicalKeyboardKey.keyP)],
+    const [
+      KeyChord(LogicalKeyboardKey.keyP),
+      KeyChord(LogicalKeyboardKey.bracketLeft),
+    ],
+  ),
+  BindingAction(
+    'readerScrollDown',
+    BindingGroup.reader,
+    () => getString.shortcutReaderScrollDown,
+    const [KeyChord(LogicalKeyboardKey.keyJ)],
+    repeat: true,
+  ),
+  BindingAction(
+    'readerScrollUp',
+    BindingGroup.reader,
+    () => getString.shortcutReaderScrollUp,
+    const [KeyChord(LogicalKeyboardKey.keyK)],
+    repeat: true,
+  ),
+  BindingAction(
+    'readerFirstPage',
+    BindingGroup.reader,
+    () => getString.shortcutReaderFirstPage,
+    const [
+      KeyChord(LogicalKeyboardKey.keyG),
+      KeyChord(LogicalKeyboardKey.home),
+    ],
+  ),
+  BindingAction(
+    'readerLastPage',
+    BindingGroup.reader,
+    () => getString.shortcutReaderLastPage,
+    const [KeyChord(LogicalKeyboardKey.end)],
   ),
 ];

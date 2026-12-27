@@ -1,6 +1,7 @@
 import '../../../Core/Preferences/PrefManager.dart';
 import '../../../Core/Services/LayoutPref.dart';
 import '../../../Core/Services/MediaService.dart';
+import '../../../Core/Services/SectionTitles.dart';
 import 'Queries.dart';
 
 const kMangaBakaHomeSections = <String, bool>{
@@ -42,6 +43,13 @@ class MangaBakaPref {
   static final homeLayout = layoutPref(
     'mangaBakaHomeLayout',
     kMangaBakaHomeSections,
+    splits: {
+      'Continue Reading': [
+        'Continue Reading$kMangaSuffix',
+        'Continue Reading$kNovelsSuffix',
+      ],
+      'Planned Manga': ['Planned$kMangaSuffix', 'Planned$kNovelsSuffix'],
+    },
   );
   static final mangaLayout = layoutPref(
     'mangaBakaMangaLayout',
