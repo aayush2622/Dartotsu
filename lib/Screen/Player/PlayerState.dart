@@ -1653,7 +1653,7 @@ class PlayerState extends ScreenState {
     if (!isMobilePlatform || _busy || _closed || !settings.autoRotate) return;
     if (orientation == Orientation.landscape && !fullscreen.value) {
       if (_manualExit) return;
-      unawaited(enterFullscreen(rotate: false));
+      unawaited(enterFullscreen(rotate: settings.orientation == 'landscape'));
     } else if (orientation == Orientation.portrait) {
       _manualExit = false;
       if (fullscreen.value && settings.orientation != 'portrait') {
