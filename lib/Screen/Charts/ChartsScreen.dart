@@ -48,6 +48,8 @@ class _ChartsScreenState extends BaseScreen<ChartsScreen>
     TrendzChart.female => getString.trendzFemale,
     TrendzChart.male => getString.trendzMale,
     TrendzChart.couple => getString.trendzCouple,
+    TrendzChart.opening => getString.trendzOpening,
+    TrendzChart.ending => getString.trendzEnding,
   };
 
   Widget _body(BuildContext context) {
@@ -162,12 +164,13 @@ class _ChartsScreenState extends BaseScreen<ChartsScreen>
               ),
             ),
           ),
-          Text(
-            getString.trendzVotes('${week.votes}'),
-            style: context.textTheme.labelMedium?.copyWith(
-              color: scheme.onSurfaceVariant,
+          if (week.votes > 0)
+            Text(
+              getString.trendzVotes('${week.votes}'),
+              style: context.textTheme.labelMedium?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
             ),
-          ),
         ],
       ),
     );

@@ -3,9 +3,11 @@ import '../../State/State.dart';
 
 enum TrendzChart {
   anime('top-anime'),
-  female('female-characters'),
-  male('male-characters'),
-  couple('couple-ship');
+  female('best-girl'),
+  male('best-boy'),
+  couple('couple-ship'),
+  opening('op-theme-songs'),
+  ending('ed-theme-songs');
 
   final String slug;
 
@@ -56,24 +58,62 @@ class TrendzWeek {
   });
 }
 
+int? _int(Object? value) =>
+    value is num ? value.toInt() : int.tryParse('${value ?? ''}');
+
 TrendzWeek? parseTrendz(Object? json) {
   if (json is! List || json.isEmpty || json.first is! Map) return null;
   final chart = json.first as Map;
   final entries = <TrendzEntry>[];
-  for (final c in (chart['choices'] as List? ?? const [])) {
+  final isLegacy = chart['choices'] is List;
+  final rawEntries = isLegacy
+      ? chart['choices'] as List
+      : (chart['entries'] as List? ?? const []);
+  for (final c in rawEntries) {
     if (c is! Map) continue;
-    final images = c['images'] is Map ? c['images'] as Map : const {};
+    if (isLegacy) {
+      final images = c['images'] is Map ? c['images'] as Map : const {};
+      entries.add(
+        TrendzEntry(
+          position: _int(c['position']) ?? 0,
+          previously: _int(c['previously']) ?? 0,
+          peak: _int(c['peak']) ?? 0,
+          weeks: _int(c['weeksAtTopTen']) ?? 0,
+          votes: _int(c['total']) ?? 0,
+          name: '${c['name'] ?? ''}',
+          sub: '${c['subText'] ?? c['nameAlt'] ?? ''}',
+          image:
+              (images['medium'] ?? images['large'] ?? images['small'])
+                  as String?,
+        ),
+      );
+      continue;
+    }
+    // The current animetrending.com API nests the chart subject by type.
+    final subject = c['ship'] is Map
+        ? c['ship'] as Map
+        : c['character'] is Map
+        ? c['character'] as Map
+        : c['anime'] is Map
+        ? c['anime'] as Map
+        : c['music'] is Map
+        ? c['music'] as Map
+        : const {};
+    final image =
+        subject['image_medium_url'] ??
+        subject['image_large_url'] ??
+        subject['image_small_url'] ??
+        subject['image_full_url'];
     entries.add(
       TrendzEntry(
-        position: (c['position'] as num?)?.toInt() ?? 0,
-        previously: (c['previously'] as num?)?.toInt() ?? 0,
-        peak: (c['peak'] as num?)?.toInt() ?? 0,
-        weeks: (c['weeksAtTopTen'] as num?)?.toInt() ?? 0,
-        votes: (c['total'] as num?)?.toInt() ?? 0,
-        name: '${c['name'] ?? ''}',
-        sub: '${c['subText'] ?? c['nameAlt'] ?? ''}',
-        image:
-            (images['medium'] ?? images['large'] ?? images['small']) as String?,
+        position: _int(c['rank_current']) ?? 0,
+        previously: _int(c['last_position']) ?? 0,
+        peak: _int(c['peak_position']) ?? 0,
+        weeks: _int(c['top10_count']) ?? 0,
+        votes: _int(c['total']) ?? 0,
+        name: '${subject['name'] ?? ''}',
+        sub: '${subject['subtext'] ?? ''}',
+        image: image is String && image.isNotEmpty ? image : null,
       ),
     );
   }
@@ -81,9 +121,9 @@ TrendzWeek? parseTrendz(Object? json) {
   return TrendzWeek(
     name: '${chart['name'] ?? ''}',
     season: '${chart['season'] ?? ''}',
-    week: '${chart['week'] ?? ''}',
-    date: '${chart['date'] ?? ''}',
-    votes: (chart['votes'] as num?)?.toInt() ?? 0,
+    week: '${chart['week_number'] ?? chart['week'] ?? ''}',
+    date: '${chart['display_date'] ?? chart['date'] ?? ''}',
+    votes: _int(chart['votes']) ?? 0,
     entries: entries,
   );
 }
@@ -91,9 +131,7 @@ TrendzWeek? parseTrendz(Object? json) {
 class AniTrendz {
   AniTrendz._();
 
-  static const _base =
-      'https://us-central1-anitrendz-prod.cloudfunctions.net/'
-      'animeTrendingAPI/charts';
+  static const _base = 'https://www.animetrending.com/api/charts';
   static final _cache = <TrendzChart, (DateTime, TrendzWeek)>{};
 
   static Future<TrendzWeek> chart(
