@@ -47,7 +47,6 @@ class GlassBlur extends StatefulWidget {
 class _GlassBlurState extends State<GlassBlur> {
   final _slot = GlobalKey();
   Animation<double>? _animation;
-  Animation<double>? _secondary;
   final _settled = true.live;
 
   @override
@@ -55,20 +54,14 @@ class _GlassBlurState extends State<GlassBlur> {
     super.didChangeDependencies();
     final route = ModalRoute.of(context);
     final animation = route?.animation;
-    final secondary = route?.secondaryAnimation;
-    if (animation == _animation && secondary == _secondary) return;
+    if (animation == _animation) return;
     _animation?.removeStatusListener(_onStatus);
-    _secondary?.removeStatusListener(_onStatus);
     _animation = animation;
-    _secondary = secondary;
     animation?.addStatusListener(_onStatus);
-    secondary?.addStatusListener(_onStatus);
     _settled.value = _isSettled();
   }
 
-  bool _isSettled() =>
-      (_animation == null || _animation!.isCompleted) &&
-      (_secondary == null || _secondary!.isDismissed);
+  bool _isSettled() => _animation == null || _animation!.isCompleted;
 
   void _onStatus(AnimationStatus status) {
     final settled = _isSettled();
@@ -78,7 +71,6 @@ class _GlassBlurState extends State<GlassBlur> {
   @override
   void dispose() {
     _animation?.removeStatusListener(_onStatus);
-    _secondary?.removeStatusListener(_onStatus);
     super.dispose();
   }
 
