@@ -344,11 +344,41 @@ class KitsuSocialView extends SocialScreenView {
       },
     );
     final doc = JsonApi(res);
-    return UserPage([
-      for (final f in doc.data)
-        if (doc.one(f, followers ? 'follower' : 'followed') case final u?)
-          _brief(u),
-    ], hasNext: doc.next != null);
+    return UserPage(
+      await _markFollowing([
+        for (final f in doc.data)
+          if (doc.one(f, followers ? 'follower' : 'followed') case final u?)
+            _brief(u),
+      ]),
+      hasNext: doc.next != null,
+    );
+  }
+
+  /// Kitsu's user lists do not say which of them you follow.
+  Future<List<UserBrief>> _markFollowing(List<UserBrief> users) async {
+    final me = currentUserId;
+    if (me == null || users.isEmpty) return users;
+    try {
+      final res = await _client.get(
+        '/follows',
+        query: {
+          'filter[follower]': me,
+          'filter[followed]': users.map((u) => u.id).join(','),
+          'include': 'followed',
+          'page[limit]': '$_pageSize',
+        },
+      );
+      final doc = JsonApi(res);
+      final followed = {
+        for (final f in doc.data) '${doc.one(f, 'followed')?['id']}',
+      };
+      for (final user in users) {
+        user.isFollowing = followed.contains(user.id);
+      }
+    } catch (e, st) {
+      logError('Kitsu follows', e, st);
+    }
+    return users;
   }
 
   @override
@@ -854,10 +884,13 @@ class KitsuSocialView extends SocialScreenView {
       },
     );
     final doc = JsonApi(res);
-    return UserPage([
-      for (final m in doc.data)
-        if (doc.one(m, 'user') case final u?) _brief(u),
-    ], hasNext: doc.next != null);
+    return UserPage(
+      await _markFollowing([
+        for (final m in doc.data)
+          if (doc.one(m, 'user') case final u?) _brief(u),
+      ]),
+      hasNext: doc.next != null,
+    );
   }
 
   @override
