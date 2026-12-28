@@ -98,7 +98,10 @@ class AnilistSettingsView extends SettingsScreenView {
         description: getString.hidePrivateEntriesDesc,
         icon: Icons.lock_outline_rounded,
         isChecked: AnilistPref.hidePrivate.rx.value,
-        onSwitchChange: (v) => AnilistPref.hidePrivate.rx.value = v,
+        onSwitchChange: (v) {
+          AnilistPref.hidePrivate.rx.value = v;
+          findBuilt<RefreshController>()?.all();
+        },
       ),
       Setting.header(getString.account),
       Setting.normal(
@@ -124,7 +127,9 @@ class AnilistSettingsView extends SettingsScreenView {
     if (current is! AnilistUser) return const [];
     final user = current;
     Future<void> change(Map<String, dynamic> changes) async {
-      if (!await anilistAuth.updateSettings(changes)) {
+      if (await anilistAuth.updateSettings(changes)) {
+        findBuilt<RefreshController>()?.all();
+      } else {
         snackString(getString.couldNotUpdateAnilistSettings);
       }
     }

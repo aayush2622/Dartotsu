@@ -104,7 +104,10 @@ class ExtensionSettingsView extends SettingsScreenView {
         AppSegment('popular', label: getString.popular),
         AppSegment('latest', label: getString.latest),
       ],
-      onChanged: (v) => extensionDefaultFeedPref.rx.value = v,
+      onChanged: (v) {
+        extensionDefaultFeedPref.rx.value = v;
+        findBuilt<RefreshController>()?.all();
+      },
     ),
   ];
 

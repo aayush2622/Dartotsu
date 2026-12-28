@@ -45,7 +45,10 @@ class SimklSettingsView extends SettingsScreenView {
         description: getString.simklMoviesOnlyDesc,
         icon: Icons.theaters_rounded,
         isChecked: SimklPref.moviesOnly.rx.value,
-        onSwitchChange: (v) => SimklPref.moviesOnly.rx.value = v,
+        onSwitchChange: (v) {
+          SimklPref.moviesOnly.rx.value = v;
+          findBuilt<RefreshController>()?.all();
+        },
       ),
       Setting.normal(
         name: getString.homeSections,
