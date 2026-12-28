@@ -220,7 +220,6 @@ Map<String, dynamic> _encodeLibrary(Map<String, Object> args) => {
   'facts': args['facts'] == true,
   'dates': true,
   'full': true,
-  'counts': args['counts'],
   'items': {
     for (final e in (args['library'] as Map<String, Media>).entries)
       e.key: jsonDecode(jsonEncode(e.value.toJson())),
@@ -239,7 +238,6 @@ class SimklQueries extends Queries {
   SimklQueries(this.client, {this.onEpisodes});
 
   _Activity? _seen;
-  DateTime? _countsAt;
   bool _facts = false;
   DateTime? _factsTried;
 
@@ -255,13 +253,8 @@ class SimklQueries extends Queries {
   static const _diskKey = 'simklLibraryEn';
   static const _oldDiskKey = 'simklLibrary';
 
-  bool get _countsStale =>
-      _countsAt == null ||
-      DateTime.now().difference(_countsAt!) > const Duration(hours: 24);
-
   void clearLibrary() {
     _seen = null;
-    _countsAt = null;
     _facts = false;
     _library.clear();
     removeCustomData(_diskKey, location: PrefLocation.CACHE);
@@ -278,10 +271,6 @@ class SimklQueries extends Queries {
       final items = await compute(_decodeLibrary, raw);
       _seen = _Activity('${raw['all']}', '${raw['removed']}');
       _facts = raw['facts'] == true;
-      final counted = raw['counts'];
-      _countsAt = counted is int && counted > 0
-          ? DateTime.fromMillisecondsSinceEpoch(counted)
-          : null;
       if (raw['lang'] != SimklPref.titleLanguage.value ||
           raw['full'] != true ||
           raw['dates'] != true) {
@@ -303,7 +292,6 @@ class SimklQueries extends Queries {
         'removed': seen.removed,
         'lang': SimklPref.titleLanguage.value,
         'facts': _facts,
-        'counts': _countsAt?.millisecondsSinceEpoch ?? 0,
         'library': library,
       });
       saveCustomData<Map<String, dynamic>>(
@@ -337,7 +325,9 @@ class SimklQueries extends Queries {
     final previous = first ?? await _readDisk();
     final now = await _activity();
     final before = _seen;
-    if (previous == null || before == null || _countsStale) {
+    if (previous == null ||
+        before == null ||
+        (before.all.isEmpty && now.all.isNotEmpty)) {
       return _fullSync(now);
     }
     if (now.all == before.all) {
@@ -385,7 +375,6 @@ class SimklQueries extends Queries {
     }
     _keepFacts(library, await _factsBody());
     _seen = now;
-    _countsAt = DateTime.now();
     return _publish(library);
   }
 

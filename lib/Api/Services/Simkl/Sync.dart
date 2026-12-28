@@ -43,7 +43,7 @@ class SimklSync extends SyncAdapter {
   @override
   Future<List<SyncItem>> library({required bool anime}) async {
     try {
-      queries.invalidateLibrary(full: true);
+      queries.invalidateLibrary();
       final all = await queries.library();
       final kinds = <String, int>{};
       for (final id in all.keys) {
@@ -159,7 +159,7 @@ class SimklSync extends SyncAdapter {
   }
 
   @override
-  Future<void> finish() async => queries.invalidateLibrary(full: true);
+  Future<void> finish() async => queries.invalidateLibrary();
 }
 
 Map<String, int> simklForeignIds(Media media) {
