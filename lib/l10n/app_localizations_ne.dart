@@ -4759,6 +4759,12 @@ class AppLocalizationsNe extends AppLocalizations {
   String get trendzCouple => 'जोडी';
 
   @override
+  String get trendzOpening => 'Opening themes';
+
+  @override
+  String get trendzEnding => 'Ending themes';
+
+  @override
   String get trendzCredit => 'AniTrendz का साप्ताहिक चार्ट';
 
   @override

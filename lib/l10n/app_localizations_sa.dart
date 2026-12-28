@@ -4793,6 +4793,12 @@ class AppLocalizationsSa extends AppLocalizations {
   String get trendzCouple => 'युग्मानि';
 
   @override
+  String get trendzOpening => 'Opening themes';
+
+  @override
+  String get trendzEnding => 'Ending themes';
+
+  @override
   String get trendzCredit => 'AniTrendz द्वारा साप्ताहिक-चार्ट्स्';
 
   @override

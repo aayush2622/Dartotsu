@@ -4747,6 +4747,12 @@ class AppLocalizationsTh extends AppLocalizations {
   String get trendzCouple => 'คู่รัก';
 
   @override
+  String get trendzOpening => 'Opening themes';
+
+  @override
+  String get trendzEnding => 'Ending themes';
+
+  @override
   String get trendzCredit => 'ชาร์ตรายสัปดาห์โดย AniTrendz';
 
   @override

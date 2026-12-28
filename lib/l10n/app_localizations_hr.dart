@@ -4800,6 +4800,12 @@ class AppLocalizationsHr extends AppLocalizations {
   String get trendzCouple => 'Parovi';
 
   @override
+  String get trendzOpening => 'Opening themes';
+
+  @override
+  String get trendzEnding => 'Ending themes';
+
+  @override
   String get trendzCredit => 'Tjedne ljestvice s AniTrendz';
 
   @override

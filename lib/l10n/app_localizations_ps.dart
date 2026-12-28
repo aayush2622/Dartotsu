@@ -4771,6 +4771,12 @@ class AppLocalizationsPs extends AppLocalizations {
   String get trendzCouple => 'جوړې';
 
   @override
+  String get trendzOpening => 'Opening themes';
+
+  @override
+  String get trendzEnding => 'Ending themes';
+
+  @override
   String get trendzCredit => 'د AniTrendz اوونیز چارټونه';
 
   @override

@@ -4793,6 +4793,12 @@ class AppLocalizationsSi extends AppLocalizations {
   String get trendzCouple => 'යුවළවල්';
 
   @override
+  String get trendzOpening => 'Opening themes';
+
+  @override
+  String get trendzEnding => 'Ending themes';
+
+  @override
   String get trendzCredit => 'AniTrendz ගෙන් සතිපතා චාර්ට්ස්';
 
   @override

@@ -4779,6 +4779,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get trendzCouple => 'Cặp đôi';
 
   @override
+  String get trendzOpening => 'Opening themes';
+
+  @override
+  String get trendzEnding => 'Ending themes';
+
+  @override
   String get trendzCredit => 'Bảng xếp hạng hàng tuần của AniTrendz';
 
   @override

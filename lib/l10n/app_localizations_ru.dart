@@ -4807,6 +4807,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get trendzCouple => 'Пары';
 
   @override
+  String get trendzOpening => 'Opening themes';
+
+  @override
+  String get trendzEnding => 'Ending themes';
+
+  @override
   String get trendzCredit => 'Еженедельные чарты от AniTrendz';
 
   @override

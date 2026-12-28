@@ -4767,6 +4767,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trendzCouple => 'الثنائيات';
 
   @override
+  String get trendzOpening => 'Opening themes';
+
+  @override
+  String get trendzEnding => 'Ending themes';
+
+  @override
   String get trendzCredit => 'مخططات أسبوعية من AniTrendz';
 
   @override

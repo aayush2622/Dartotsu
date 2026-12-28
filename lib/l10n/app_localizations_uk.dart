@@ -4800,6 +4800,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get trendzCouple => 'Пари';
 
   @override
+  String get trendzOpening => 'Opening themes';
+
+  @override
+  String get trendzEnding => 'Ending themes';
+
+  @override
   String get trendzCredit => 'Щотижневі чарти від AniTrendz';
 
   @override

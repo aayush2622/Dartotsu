@@ -4789,6 +4789,12 @@ class AppLocalizationsMs extends AppLocalizations {
   String get trendzCouple => 'Pasangan';
 
   @override
+  String get trendzOpening => 'Opening themes';
+
+  @override
+  String get trendzEnding => 'Ending themes';
+
+  @override
   String get trendzCredit => 'Carta mingguan oleh AniTrendz';
 
   @override

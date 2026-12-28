@@ -4694,6 +4694,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get trendzCouple => '커플';
 
   @override
+  String get trendzOpening => 'Opening themes';
+
+  @override
+  String get trendzEnding => 'Ending themes';
+
+  @override
   String get trendzCredit => 'AniTrendz의 주간 차트';
 
   @override

@@ -4674,6 +4674,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trendzCouple => 'CP';
 
   @override
+  String get trendzOpening => 'Opening themes';
+
+  @override
+  String get trendzEnding => 'Ending themes';
+
+  @override
   String get trendzCredit => 'AniTrendz 每周排行榜';
 
   @override

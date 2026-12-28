@@ -4796,6 +4796,12 @@ class AppLocalizationsKn extends AppLocalizations {
   String get trendzCouple => 'ಜೋಡಿಗಳು';
 
   @override
+  String get trendzOpening => 'Opening themes';
+
+  @override
+  String get trendzEnding => 'Ending themes';
+
+  @override
   String get trendzCredit => 'AniTrendz ನ ವಾರದ ಚಾರ್ಟ್‌ಗಳು';
 
   @override

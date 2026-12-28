@@ -4785,6 +4785,12 @@ class AppLocalizationsHa extends AppLocalizations {
   String get trendzCouple => 'Ma\'aurata';
 
   @override
+  String get trendzOpening => 'Opening themes';
+
+  @override
+  String get trendzEnding => 'Ending themes';
+
+  @override
   String get trendzCredit => 'Charts na mako-mako daga AniTrendz';
 
   @override

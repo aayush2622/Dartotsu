@@ -4773,6 +4773,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get trendzCouple => 'कपल';
 
   @override
+  String get trendzOpening => 'Opening themes';
+
+  @override
+  String get trendzEnding => 'Ending themes';
+
+  @override
   String get trendzCredit => 'AniTrendz के वीकली चार्ट';
 
   @override

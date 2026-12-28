@@ -4765,6 +4765,12 @@ class AppLocalizationsBn extends AppLocalizations {
   String get trendzCouple => 'কাপল';
 
   @override
+  String get trendzOpening => 'Opening themes';
+
+  @override
+  String get trendzEnding => 'Ending themes';
+
+  @override
   String get trendzCredit => 'AniTrendz-এর সাপ্তাহিক চার্ট';
 
   @override

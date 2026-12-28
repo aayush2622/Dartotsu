@@ -4804,6 +4804,12 @@ class AppLocalizationsSw extends AppLocalizations {
   String get trendzCouple => 'Wapenzi';
 
   @override
+  String get trendzOpening => 'Opening themes';
+
+  @override
+  String get trendzEnding => 'Ending themes';
+
+  @override
   String get trendzCredit => 'Chati za kila wiki na AniTrendz';
 
   @override

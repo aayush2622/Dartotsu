@@ -4815,6 +4815,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get trendzCouple => 'Coppie';
 
   @override
+  String get trendzOpening => 'Opening themes';
+
+  @override
+  String get trendzEnding => 'Ending themes';
+
+  @override
   String get trendzCredit => 'Classifiche settimanali di AniTrendz';
 
   @override

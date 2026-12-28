@@ -4724,6 +4724,12 @@ class AppLocalizationsAm extends AppLocalizations {
   String get trendzCouple => 'ጥንዶች';
 
   @override
+  String get trendzOpening => 'Opening themes';
+
+  @override
+  String get trendzEnding => 'Ending themes';
+
+  @override
   String get trendzCredit => 'ሳምንታዊ ቻርቶች በAniTrendz';
 
   @override

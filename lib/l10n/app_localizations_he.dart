@@ -4748,6 +4748,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trendzCouple => 'זוגות';
 
   @override
+  String get trendzOpening => 'Opening themes';
+
+  @override
+  String get trendzEnding => 'Ending themes';
+
+  @override
   String get trendzCredit => 'צ\'ארטים שבועיים מ-AniTrendz';
 
   @override

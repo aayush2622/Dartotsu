@@ -4768,6 +4768,12 @@ class AppLocalizationsAs extends AppLocalizations {
   String get trendzCouple => 'যোৰ';
 
   @override
+  String get trendzOpening => 'Opening themes';
+
+  @override
+  String get trendzEnding => 'Ending themes';
+
+  @override
   String get trendzCredit => 'AniTrendz-ৰ সাপ্তাহিক চাৰ্ট';
 
   @override
@@ -8944,7 +8950,7 @@ class AppLocalizationsAs extends AppLocalizations {
   String get forum => 'মঞ্চ';
 
   @override
-  String get forumThreads => 'Threads';
+  String get forumThreads => 'আলোচনাসমূহ';
 
   @override
   String get forumCreate => 'নতুন আলোচনা সৃষ্টি কৰক';
@@ -9247,23 +9253,23 @@ class AppLocalizationsAs extends AppLocalizations {
   String get shelfRandom => 'যাদৃচ্ছিকভাৱে বাছনি কৰক';
 
   @override
-  String get copy => 'Copy';
+  String get copy => 'প্ৰতিলিপি কৰক';
 
   @override
-  String get downloadErrorTitle => 'Download error';
+  String get downloadErrorTitle => 'ডাউনলোডত ত্ৰুটি';
 
   @override
-  String get volumeBoost => 'Volume boost';
+  String get volumeBoost => 'শব্দৰ মাত্ৰা বৃদ্ধি';
 
   @override
-  String get shortcutReaderScrollDown => 'Scroll down';
+  String get shortcutReaderScrollDown => 'তললৈ স্ক্ৰ’ল কৰক';
 
   @override
-  String get shortcutReaderScrollUp => 'Scroll up';
+  String get shortcutReaderScrollUp => 'ওপৰলৈ স্ক্ৰ’ল কৰক';
 
   @override
-  String get shortcutReaderFirstPage => 'First page';
+  String get shortcutReaderFirstPage => 'প্ৰথম পৃষ্ঠা';
 
   @override
-  String get shortcutReaderLastPage => 'Last page';
+  String get shortcutReaderLastPage => 'শেষৰ পৃষ্ঠা';
 }

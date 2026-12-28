@@ -4792,6 +4792,12 @@ class AppLocalizationsOr extends AppLocalizations {
   String get trendzCouple => 'ଯୁଗଳ';
 
   @override
+  String get trendzOpening => 'Opening themes';
+
+  @override
+  String get trendzEnding => 'Ending themes';
+
+  @override
   String get trendzCredit => 'AniTrendzର ସାପ୍ତାହିକ ଚାର୍ଟ';
 
   @override

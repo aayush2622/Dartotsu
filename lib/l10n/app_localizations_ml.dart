@@ -4817,6 +4817,12 @@ class AppLocalizationsMl extends AppLocalizations {
   String get trendzCouple => 'കപ്പിൾസ്';
 
   @override
+  String get trendzOpening => 'Opening themes';
+
+  @override
+  String get trendzEnding => 'Ending themes';
+
+  @override
   String get trendzCredit => 'AniTrendz-ന്റെ പ്രതിവാര ചാർട്ടുകൾ';
 
   @override

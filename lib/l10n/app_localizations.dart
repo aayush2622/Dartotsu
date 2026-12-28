@@ -8678,6 +8678,18 @@ abstract class AppLocalizations {
   /// **'Couples'**
   String get trendzCouple;
 
+  /// No description provided for @trendzOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening themes'**
+  String get trendzOpening;
+
+  /// No description provided for @trendzEnding.
+  ///
+  /// In en, this message translates to:
+  /// **'Ending themes'**
+  String get trendzEnding;
+
   /// No description provided for @trendzCredit.
   ///
   /// In en, this message translates to:

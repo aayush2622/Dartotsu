@@ -4803,6 +4803,12 @@ class AppLocalizationsTa extends AppLocalizations {
   String get trendzCouple => 'கப்புள்ஸ்';
 
   @override
+  String get trendzOpening => 'Opening themes';
+
+  @override
+  String get trendzEnding => 'Ending themes';
+
+  @override
   String get trendzCredit => 'AniTrendz-ஓட வீக்லி சார்ட்ஸ்';
 
   @override

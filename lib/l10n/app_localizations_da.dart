@@ -4787,6 +4787,12 @@ class AppLocalizationsDa extends AppLocalizations {
   String get trendzCouple => 'Par';
 
   @override
+  String get trendzOpening => 'Opening themes';
+
+  @override
+  String get trendzEnding => 'Ending themes';
+
+  @override
   String get trendzCredit => 'Ugentlige hitlister fra AniTrendz';
 
   @override

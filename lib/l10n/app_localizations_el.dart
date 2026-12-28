@@ -4827,6 +4827,12 @@ class AppLocalizationsEl extends AppLocalizations {
   String get trendzCouple => 'Ζευγάρια';
 
   @override
+  String get trendzOpening => 'Opening themes';
+
+  @override
+  String get trendzEnding => 'Ending themes';
+
+  @override
   String get trendzCredit => 'Εβδομαδιαία charts από το AniTrendz';
 
   @override

@@ -4800,6 +4800,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trendzCouple => 'Casais';
 
   @override
+  String get trendzOpening => 'Opening themes';
+
+  @override
+  String get trendzEnding => 'Ending themes';
+
+  @override
   String get trendzCredit => 'Rankings semanais do AniTrendz';
 
   @override
@@ -18349,6 +18355,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get forum => 'Forum';
 
   @override
+  String get forumThreads => 'Threads';
+
+  @override
   String get forumCreate => 'Create thread';
 
   @override
@@ -18645,4 +18654,25 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get shelfRandom => 'Pick at random';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get downloadErrorTitle => 'Download error';
+
+  @override
+  String get volumeBoost => 'Volume boost';
+
+  @override
+  String get shortcutReaderScrollDown => 'Scroll down';
+
+  @override
+  String get shortcutReaderScrollUp => 'Scroll up';
+
+  @override
+  String get shortcutReaderFirstPage => 'First page';
+
+  @override
+  String get shortcutReaderLastPage => 'Last page';
 }

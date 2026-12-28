@@ -4807,6 +4807,12 @@ class AppLocalizationsSo extends AppLocalizations {
   String get trendzCouple => 'Lammaanayaal';
 
   @override
+  String get trendzOpening => 'Opening themes';
+
+  @override
+  String get trendzEnding => 'Ending themes';
+
+  @override
   String get trendzCredit => 'Jaantusyo usbuucle ah oo AniTrendz';
 
   @override

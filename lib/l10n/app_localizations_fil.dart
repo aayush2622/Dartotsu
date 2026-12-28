@@ -4811,6 +4811,12 @@ class AppLocalizationsFil extends AppLocalizations {
   String get trendzCouple => 'Mga couple';
 
   @override
+  String get trendzOpening => 'Opening themes';
+
+  @override
+  String get trendzEnding => 'Ending themes';
+
+  @override
   String get trendzCredit => 'Mga weekly chart ng AniTrendz';
 
   @override

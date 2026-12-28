@@ -4794,6 +4794,12 @@ class AppLocalizationsTe extends AppLocalizations {
   String get trendzCouple => 'కపుల్స్';
 
   @override
+  String get trendzOpening => 'Opening themes';
+
+  @override
+  String get trendzEnding => 'Ending themes';
+
+  @override
   String get trendzCredit => 'AniTrendz నుండి వీక్లీ చార్ట్స్';
 
   @override

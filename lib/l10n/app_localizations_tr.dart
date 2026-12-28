@@ -4786,6 +4786,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get trendzCouple => 'Çiftler';
 
   @override
+  String get trendzOpening => 'Opening themes';
+
+  @override
+  String get trendzEnding => 'Ending themes';
+
+  @override
   String get trendzCredit => 'AniTrendz\'den haftalık listeler';
 
   @override

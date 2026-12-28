@@ -4777,6 +4777,12 @@ class AppLocalizationsMr extends AppLocalizations {
   String get trendzCouple => 'जोड्या';
 
   @override
+  String get trendzOpening => 'Opening themes';
+
+  @override
+  String get trendzEnding => 'Ending themes';
+
+  @override
   String get trendzCredit => 'AniTrendz चे साप्ताहिक चार्ट्स';
 
   @override

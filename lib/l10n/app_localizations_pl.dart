@@ -4814,6 +4814,12 @@ class AppLocalizationsPl extends AppLocalizations {
   String get trendzCouple => 'Pary';
 
   @override
+  String get trendzOpening => 'Opening themes';
+
+  @override
+  String get trendzEnding => 'Ending themes';
+
+  @override
   String get trendzCredit => 'Cotygodniowe rankingi od AniTrendz';
 
   @override
