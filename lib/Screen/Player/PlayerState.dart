@@ -1790,12 +1790,16 @@ class PlayerState extends ScreenState {
 
   void holdMove(double dx) {
     if (!holdActive.value) return;
-    final next = (_speedBeforeHold * (settings.holdSpeed + dx * 0.01)).clamp(
-      0.25,
-      16.0,
+    // In quarter steps: every change makes mpv rebuild its audio stretching.
+    final dragged = (dx * 0.04).roundToDouble() * 0.25;
+    final next = double.parse(
+      (_speedBeforeHold * (settings.holdSpeed + dragged))
+          .clamp(0.25, 16.0)
+          .toStringAsFixed(2),
     );
-    holdSpeedValue.value = double.parse(next.toStringAsFixed(2));
-    unawaited(engine.setRate(holdSpeedValue.value));
+    if (next == holdSpeedValue.value) return;
+    holdSpeedValue.value = next;
+    unawaited(engine.setRate(next));
   }
 
   void holdEnd() {

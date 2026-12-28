@@ -897,7 +897,15 @@ class PlayerEngine {
     return seek(next);
   }
 
-  Future<void> setRate(double value) => player.setRate(value);
+  bool _dropsFrames = false;
+
+  Future<void> setRate(double value) async {
+    await player.setRate(value);
+    final fast = value >= 2;
+    if (fast == _dropsFrames) return;
+    _dropsFrames = fast;
+    await native?.setProperty('framedrop', fast ? 'decoder+vo' : 'vo');
+  }
 
   Future<void> setSubtitle(String id) async {
     final track = player.state.tracks.subtitle
