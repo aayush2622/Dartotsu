@@ -30,13 +30,14 @@ String? hosterOf(v.Video video) {
 }
 
 String hosterTitle(v.Video video) {
-  final label = streamLabel(video);
+  var label = streamLabel(video);
   final hoster = hosterOf(video);
   if (hoster == null) return label;
   final prefix = '$hoster - ';
-  return label.startsWith(prefix) && label.length > prefix.length
-      ? label.substring(prefix.length)
-      : label;
+  while (label.startsWith(prefix) && label.length > prefix.length) {
+    label = label.substring(prefix.length);
+  }
+  return label;
 }
 
 final _hard = RegExp(r'\bhard[\s_-]?sub(?:bed|s)?\b|\bhsub\b');
