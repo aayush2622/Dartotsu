@@ -8606,6 +8606,11 @@ class AppLocalizationsFil extends AppLocalizations {
   String get updateInvalidResponse => 'Di-wastong tugon sa pag-update';
 
   @override
+  String anilistRateLimited(String seconds) {
+    return 'AniList rate limit reached. Try again in $seconds seconds.';
+  }
+
+  @override
   String get commentsRateLimited => 'Limitado ang rate';
 
   @override

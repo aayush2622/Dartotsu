@@ -8543,6 +8543,11 @@ class AppLocalizationsHa extends AppLocalizations {
   String get updateInvalidResponse => 'Amsar sabuntawa mara inganci';
 
   @override
+  String anilistRateLimited(String seconds) {
+    return 'AniList rate limit reached. Try again in $seconds seconds.';
+  }
+
+  @override
   String get commentsRateLimited => 'Ƙimar iyaka';
 
   @override

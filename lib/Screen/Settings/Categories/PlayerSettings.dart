@@ -4,12 +4,14 @@ import 'package:flutter/material.dart';
 
 import '../../Player/Engine/PlayerEngine.dart';
 import '../../Player/Engine/PlayerSettings.dart';
+import '../../../Core/State/State.dart';
 import '../../../Core/ThemeManager/LanguageSwitcher.dart';
 import '../../../Model/Setting.dart';
 import '../../../Utils/Functions/SnackBar.dart';
 import '../../../Widgets/Components/AlertDialogBuilder.dart';
 import '../../../Widgets/Components/AppControls.dart';
 import '../../../Widgets/Components/CustomBottomDialog.dart';
+import '../../Player/Components/DelayRow.dart';
 import '../../Player/Components/MpvSheets.dart';
 import '../../Player/Components/ShaderSheet.dart';
 import '../../Player/Components/SubtitlePreview.dart';
@@ -73,6 +75,7 @@ List<Setting> playerSettingsRows(
       label: (v) => '${v == v.roundToDouble() ? v.toInt() : v}x',
       onPick: (v) => update((x) => x.speed = v),
     ),
+    if (!inPlayer) _audioDelayRow(context, s.audioDelay, update),
     switchSetting(
       getString.playerStickyStage,
       getString.playerStickyStageDesc,
@@ -830,3 +833,35 @@ Map<String, SectionStyle> get playerSectionIcons => {
     getString.secPlayerMpv,
   ),
 };
+
+Setting _audioDelayRow(
+  BuildContext context,
+  double current,
+  PlayerUpdate update,
+) {
+  String text(double v) => '${v > 0 ? '+' : ''}${v.toStringAsFixed(1)} s';
+  return Setting.normal(
+    name: getString.playerAudioDelay,
+    description: text(current),
+    icon: Icons.av_timer_rounded,
+    isActivity: true,
+    onClick: () {
+      final delay = current.live;
+      AlertDialogBuilder(context)
+          .setTitle(getString.playerAudioDelay)
+          .setCustomView(
+            DelayRow(
+              label: getString.playerAudioDelay,
+              delay: delay,
+              onChange: (seconds) async {
+                final value = (seconds.clamp(-60.0, 60.0) * 10).round() / 10;
+                delay.value = value;
+                update((x) => x.audioDelay = value);
+              },
+            ),
+          )
+          .setPositiveButton(getString.ok, null)
+          .show();
+    },
+  );
+}

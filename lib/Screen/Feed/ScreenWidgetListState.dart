@@ -9,8 +9,8 @@ import '../../Logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../Core/Services/MediaServiceController.dart';
 import '../../Core/Services/Model/Media.dart';
-import '../../Core/Services/Screens/ServiceScreens.dart';
 import '../../Core/Services/SectionCache.dart';
 import '../../Core/State/State.dart';
 import '../../Utils/Functions/RefreshController.dart' show RefreshController;
@@ -334,6 +334,10 @@ class ScreenWidgetListState extends ScreenState {
       ...visible.where((e) => !isHidden(e.title)),
     ];
     firstTitle = shown.firstWhereOrNull((e) => e.title != null)?.title;
+    final service = find<MediaServiceController>().currentService.value;
+    for (final e in shown) {
+      if (e.isMedia) service.arrange(e.title!, e.media!);
+    }
     return shown;
   }
 

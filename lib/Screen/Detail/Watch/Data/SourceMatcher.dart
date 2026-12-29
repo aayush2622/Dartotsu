@@ -6,6 +6,7 @@ import 'Media/MediaRecord.dart';
 import 'SourceTrackerLookup.dart';
 import '../../../../Core/Services/MediaService.dart';
 import '../../../../Core/Services/Model/Media.dart';
+import '../../../../Logger.dart';
 
 import 'package:dartotsu_extension_bridge/toolkit.dart';
 
@@ -58,6 +59,16 @@ class SourceMatcher {
         .where((n) => n.trim().isNotEmpty && seen.add(n))
         .toList();
   }
+
+  static final _seasonWords = RegExp(
+    r'[\s:\-–]*\b(?:(?:\d+(?:st|nd|rd|th)|first|second|third|fourth|fifth|final)\s+season|season\s*\d+|part\s*\d+|cour\s*\d+)\b',
+    caseSensitive: false,
+  );
+
+  static String withoutSeason(String title) => title
+      .replaceAll(_seasonWords, '')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
 
   static bool _latin(String value) =>
       RegExp(r'^[a-zA-Z0-9\s]+$').hasMatch(value);
@@ -128,6 +139,23 @@ class SourceMatcher {
       }
       if (best != null && best.score >= 96) break;
       if (tried.length >= 4) break;
+    }
+    if (best == null && failures < tried.length) {
+      // Some sources list a series once and leave the season out of its name.
+      final shorter = [
+        for (final term in terms) withoutSeason(term),
+      ].where((t) => t.isNotEmpty && !tried.contains(t.toLowerCase())).toSet();
+      for (final term in shorter.take(2)) {
+        onStatus?.call(term);
+        try {
+          final found = await search(source, term, targets);
+          if (found.isEmpty) continue;
+          best = found.first;
+          break;
+        } catch (e) {
+          Logger.log('Search for "$term" failed: $e');
+        }
+      }
     }
     if (best == null) {
       if (failure != null && failures == tried.length) {

@@ -35,6 +35,7 @@ class SeekPreview {
   bool _busy = false;
   bool _disposed = false;
   int _serial = 0;
+  bool _noDump = false;
   Timer? _timer;
   Duration? _pending;
 
@@ -219,6 +220,7 @@ class SeekPreview {
   }
 
   Future<bool> _dump(Player preview, double at) async {
+    if (_noDump) return false;
     final main = _main().platform;
     if (main is! NativePlayer) return false;
     final ranges = await _ranges(main);
@@ -240,7 +242,11 @@ class SeekPreview {
       to.toStringAsFixed(3),
       file.path,
     ]);
-    if (_disposed || !await file.exists()) return false;
+    if (_disposed) return false;
+    if (!await file.exists()) {
+      _noDump = true;
+      return false;
+    }
     await preview.open(Media(file.path), play: false);
     _opened = file.path;
     final old = _file;

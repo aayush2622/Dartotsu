@@ -13,6 +13,8 @@ class ReaderZoom extends StatefulWidget {
   final String scale;
   final bool doubleTap;
   final ValueChanged<bool> onZoom;
+  final Live<(int, int)> keys;
+  final bool Function() active;
 
   const ReaderZoom({
     super.key,
@@ -20,6 +22,8 @@ class ReaderZoom extends StatefulWidget {
     required this.scale,
     required this.doubleTap,
     required this.onZoom,
+    required this.keys,
+    required this.active,
   });
 
   @override
@@ -38,6 +42,7 @@ class _ReaderZoomState extends State<ReaderZoom>
   Size _viewport = Size.zero;
   bool _original = false;
   bool _clamping = false;
+  Disposer? _keyWatch;
 
   @override
   void initState() {
@@ -48,6 +53,29 @@ class _ReaderZoomState extends State<ReaderZoom>
         if (t != null) _transform.value = t.value;
       });
     _transform.addListener(_enforce);
+    _keyWatch = onChange(widget.keys, (_) => _keyed(widget.keys.value.$2));
+  }
+
+  void _keyed(int step) {
+    if (!mounted || !widget.active() || _viewport.isEmpty) return;
+    final current = _transform.value;
+    final old = current.getMaxScaleOnAxis();
+    final s = step == 0
+        ? 1.0
+        : (step > 0 ? old * 1.25 : old / 1.25).clamp(1.0, 5.0).toDouble();
+    final center = _viewport.center(Offset.zero);
+    final t = current.getTranslation();
+    final shift = center - (center - Offset(t.x, t.y)) * (s / old);
+    final end = s <= 1.001
+        ? Matrix4.identity()
+        : _bounded(
+            Matrix4.translationValues(shift.dx, shift.dy, 0)..scale(s, s, 1),
+          );
+    _tween = Matrix4Tween(
+      begin: current,
+      end: end,
+    ).animate(CurvedAnimation(parent: _anim, curve: Curves.easeOutCubic));
+    _anim.forward(from: 0).whenComplete(_report);
   }
 
   Rect? _pageRect() {
@@ -103,6 +131,7 @@ class _ReaderZoomState extends State<ReaderZoom>
   @override
   void dispose() {
     widget.onZoom(false);
+    _keyWatch?.dispose();
     _anim.dispose();
     _transform.removeListener(_enforce);
     _transform.dispose();
@@ -117,9 +146,11 @@ class _ReaderZoomState extends State<ReaderZoom>
     }
   }
 
+  // A barely zoomed page stops swipes while looking unzoomed, so it goes back to 1.
   void _release() {
     _report();
-    if (_transform.value.getMaxScaleOnAxis() >= 1) return;
+    if (_transform.value.getMaxScaleOnAxis() >= 1.1) return;
+    if (_transform.value.isIdentity()) return;
     _tween = Matrix4Tween(
       begin: _transform.value,
       end: Matrix4.identity(),
@@ -160,6 +191,8 @@ class _ReaderZoomState extends State<ReaderZoom>
   Widget _pinch(Axis axis, Widget image) => ReaderPinch(
     pinching: _pinching,
     onZoom: widget.onZoom,
+    keys: widget.keys,
+    active: widget.active,
     doubleTap: widget.doubleTap,
     pan: axis == Axis.vertical,
     child: Watch(

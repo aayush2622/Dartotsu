@@ -8615,6 +8615,11 @@ class AppLocalizationsEl extends AppLocalizations {
   String get updateInvalidResponse => 'Μη έγκυρη απάντηση ενημέρωσης';
 
   @override
+  String anilistRateLimited(String seconds) {
+    return 'AniList rate limit reached. Try again in $seconds seconds.';
+  }
+
+  @override
   String get commentsRateLimited => 'Περιορισμένη τιμή';
 
   @override

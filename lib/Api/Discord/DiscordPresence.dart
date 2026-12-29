@@ -273,8 +273,7 @@ class DiscordPresence {
   }
 
   static List<PresenceButton> _buttons(Media media, String label) => [
-    if (media.shareLink.startsWith('http'))
-      PresenceButton(label, media.shareLink),
+    if (media.webLink.startsWith('http')) PresenceButton(label, media.webLink),
     const PresenceButton('Open Dartotsu', discordRepo),
   ];
 

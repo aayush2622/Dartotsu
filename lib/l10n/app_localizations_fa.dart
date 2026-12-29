@@ -8499,6 +8499,11 @@ class AppLocalizationsFa extends AppLocalizations {
   String get updateInvalidResponse => 'پاسخ به‌روزرسانی نامعتبر است';
 
   @override
+  String anilistRateLimited(String seconds) {
+    return 'AniList rate limit reached. Try again in $seconds seconds.';
+  }
+
+  @override
   String get commentsRateLimited => 'نرخ محدود';
 
   @override

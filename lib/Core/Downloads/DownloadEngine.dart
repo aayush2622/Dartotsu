@@ -81,10 +81,41 @@ class DownloadEngine extends AppController {
         : [];
   }
 
+  /// Saved paths are absolute, and iOS moves the app folder on an update, so a
+  /// file that is gone is looked for under the downloads folder of today.
+  Future<void> _rebasePaths() async {
+    final root = (await DownloadPaths.root()).path;
+    var moved = false;
+    String? rebased(String? path) {
+      if (path == null) return null;
+      final same = FileSystemEntity.typeSync(path);
+      if (same != FileSystemEntityType.notFound) return path;
+      final marker = '${p.separator}downloads${p.separator}';
+      final at = path.lastIndexOf(marker);
+      if (at < 0) return path;
+      final next = p.join(root, path.substring(at + marker.length));
+      if (FileSystemEntity.typeSync(next) == FileSystemEntityType.notFound) {
+        return path;
+      }
+      moved = true;
+      return next;
+    }
+
+    for (final task in tasks.value) {
+      task.path = rebased(task.path);
+      task.subtitlePaths = [for (final s in task.subtitlePaths) rebased(s)!];
+      task.audioPaths = [for (final a in task.audioPaths) rebased(a)!];
+    }
+    if (!moved) return;
+    tasks.value = [...tasks.value];
+    _persist(now: true);
+  }
+
   @override
   void onInit() {
     DownloadThrottle.limitKbps = () => downloadSpeedLimitPref.value;
     reload();
+    unawaited(_rebasePaths());
     _indexWatch = onAnyChange([tasks], () => _byId = null);
     final net = find<NetStatus>();
     _net = onAnyChange([
@@ -131,14 +162,14 @@ class DownloadEngine extends AppController {
     _pump();
   }
 
-  void adoptScanned(List<DownloadTask> found, String root) {
+  void adoptScanned(List<DownloadTask> found, List<String> roots) {
     var changed = false;
     final onDisk = {for (final t in found) t.id};
     for (final task in tasks.toList()) {
       final path = task.path;
       if (task.isDone &&
           path != null &&
-          p.isWithin(root, path) &&
+          roots.any((root) => p.isWithin(root, path)) &&
           !pathExists(path)) {
         tasks.remove(task);
         changed = true;

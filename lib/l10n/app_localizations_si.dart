@@ -8559,6 +8559,11 @@ class AppLocalizationsSi extends AppLocalizations {
   String get updateInvalidResponse => 'වලංගු නොවන යාවත්කාලීන ප්‍රතිචාරයකි';
 
   @override
+  String anilistRateLimited(String seconds) {
+    return 'AniList rate limit reached. Try again in $seconds seconds.';
+  }
+
+  @override
   String get commentsRateLimited => 'මිල සීමා සහිතයි';
 
   @override

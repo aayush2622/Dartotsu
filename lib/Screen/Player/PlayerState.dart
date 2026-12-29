@@ -524,7 +524,7 @@ class PlayerState extends ScreenState {
     PlayerEngine.fallBackToSoftware();
     final at = engine.position.value;
     final old = engine;
-    engine = PlayerEngine(settings);
+    engine = PlayerEngine(settings, audioDelay: old.audioDelay.value);
     _bindEngine();
     together.engineChanged(this);
     engineTick.value++;
@@ -543,7 +543,7 @@ class PlayerState extends ScreenState {
     HardwareKeyboard.instance.removeHandler(_noteKey);
     _feed?.cancel();
     _feedWatch?.dispose();
-    if (cast.active || cast.sharing) unawaited(cast.stop());
+    if (cast.active) unawaited(cast.stop());
     _castPositionSub?.dispose();
     _castEndedSub?.dispose();
     _blurTimer?.cancel();
@@ -929,7 +929,9 @@ class PlayerState extends ScreenState {
       await Future<void>.delayed(const Duration(milliseconds: 2000));
       if (_closed || generation != _generation) return;
       final tracks = engine.audioTracks.value;
-      if (tracks.isEmpty || !engine.playing.value) continue;
+      if (tracks.isEmpty || !engine.playing.value || engine.buffering.value) {
+        continue;
+      }
       final probe = await engine.audioProbe();
       final aid = probe['aid'] ?? '';
       final silent =

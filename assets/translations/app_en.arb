@@ -4487,6 +4487,14 @@
     "notificationAddedDetail": "Was added to AniList",
     "updateNoReleases": "No releases found",
     "updateInvalidResponse": "Invalid update response",
+    "anilistRateLimited": "AniList rate limit reached. Try again in {seconds} seconds.",
+    "@anilistRateLimited": {
+        "placeholders": {
+            "seconds": {
+                "type": "String"
+            }
+        }
+    },
     "commentsRateLimited": "Rate limited",
     "commentsConnectFailed": "Failed to connect",
     "dnsNoRecords": "No A records returned",

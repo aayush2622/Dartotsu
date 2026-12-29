@@ -10,6 +10,7 @@ PageRouteBuilder<T> _route<T>(
   bool hero = false,
   bool instant = false,
 }) => PageRouteBuilder<T>(
+  settings: RouteSettings(name: '${page.runtimeType}'),
   opaque: true,
   transitionDuration: instant
       ? Duration.zero
@@ -48,6 +49,16 @@ Future<T?> replacePage<T extends Object?, R extends Object?>(
   BuildContext context,
   Widget page,
 ) => Navigator.of(context).pushReplacement<T, R>(_route<T>(page));
+
+/// Whether the page in front is already a [T], so a shortcut need not open another.
+bool isOnTop<T extends Widget>() {
+  String? name;
+  appNavigator?.popUntil((route) {
+    name = route.settings.name;
+    return true;
+  });
+  return name == '$T';
+}
 
 void popPage<T extends Object?>(BuildContext context, [T? result]) {
   final nav = Navigator.of(context);

@@ -108,6 +108,8 @@ class Logger {
     final preferred = await StorageManager.getDirectory(
       useSystemPath: false,
       useCustomPath: true,
+      // Runs before the first frame: a prompt here would hold the splash.
+      ask: false,
     );
     var file = await _openLogFile(preferred);
     file ??= await _openLogFile(

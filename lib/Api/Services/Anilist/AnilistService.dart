@@ -2,6 +2,7 @@ import 'Prefs.dart';
 import '../../../Core/Services/Model/Media.dart';
 import '../../../Core/Services/MediaService.dart';
 import 'Auth.dart';
+import 'Data/Media.dart';
 import 'Screens/Calendar.dart';
 import 'Screens/Detail.dart';
 import 'Screens/Entity.dart';
@@ -21,9 +22,35 @@ const anilistContinueOrder = ContinueOrder(anilistServiceId);
 
 class AnilistService extends MediaService {
   @override
+  Duration retryDetailsAfter(Media media) =>
+      media is AnilistMedia && media.stale
+      ? find<AnilistAuth>().client.blockedFor
+      : Duration.zero;
+
+  @override
   bool isHiddenMedia(Media media) =>
       super.isHiddenMedia(media) ||
       AnilistPref.removeList.value.contains(media.id);
+
+  @override
+  void arrange(String title, List<Media> media) {
+    final watched = ContinueOrder.version.value;
+    if (watched == 0) return;
+    if (title != kHiddenMediaTitle &&
+        title != 'Continue Watching' &&
+        title != 'Continue Reading') {
+      return;
+    }
+    final touched = {
+      ...anilistContinueOrder.read(anime: true),
+      ...anilistContinueOrder.read(anime: false),
+    };
+    int at(Media m) => [
+      touched[m.id] ?? 0,
+      m.userUpdatedAt ?? 0,
+    ].reduce((a, b) => a > b ? a : b);
+    media.sort((a, b) => at(b) - at(a));
+  }
 
   @override
   String get id => anilistServiceId;

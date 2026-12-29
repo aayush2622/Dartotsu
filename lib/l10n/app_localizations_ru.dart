@@ -8597,6 +8597,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get updateInvalidResponse => 'Неверный ответ на обновление';
 
   @override
+  String anilistRateLimited(String seconds) {
+    return 'AniList rate limit reached. Try again in $seconds seconds.';
+  }
+
+  @override
   String get commentsRateLimited => 'Скорость ограничена';
 
   @override

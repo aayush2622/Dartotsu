@@ -292,6 +292,7 @@ class _ReaderWebtoonViewState extends State<ReaderWebtoonView> {
     return ReaderPinch(
       pinching: _pinching,
       doubleTap: state.settings.doubleTapZoom,
+      keys: state.zoomKey,
       child: OverscrollNext(
         state: state,
         child: CustomScrollView(

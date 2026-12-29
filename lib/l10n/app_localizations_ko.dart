@@ -8331,6 +8331,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get updateInvalidResponse => '잘못된 업데이트 응답';
 
   @override
+  String anilistRateLimited(String seconds) {
+    return 'AniList rate limit reached. Try again in $seconds seconds.';
+  }
+
+  @override
   String get commentsRateLimited => '요금 제한';
 
   @override

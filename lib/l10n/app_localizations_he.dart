@@ -8453,6 +8453,11 @@ class AppLocalizationsHe extends AppLocalizations {
   String get updateInvalidResponse => 'תגובת עדכון לא חוקית';
 
   @override
+  String anilistRateLimited(String seconds) {
+    return 'AniList rate limit reached. Try again in $seconds seconds.';
+  }
+
+  @override
   String get commentsRateLimited => 'שיעור מוגבל';
 
   @override

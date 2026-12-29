@@ -135,14 +135,19 @@ class _ReaderPagedViewState extends State<ReaderPagedView> {
         itemCount: items.length,
         onPageChanged: _onPageChanged,
         itemBuilder: (context, i) {
-          final child = _page(context, items[i], settings);
+          final child = _page(context, items[i], settings, i);
           return curl ? _curled(i, child, settings) : child;
         },
       ),
     );
   }
 
-  Widget _page(BuildContext context, ReaderItem item, ReaderSettings settings) {
+  Widget _page(
+    BuildContext context,
+    ReaderItem item,
+    ReaderSettings settings,
+    int index,
+  ) {
     switch (item) {
       case ReaderGap gap:
         return ReaderGapView(state: state, gap: gap, fill: true);
@@ -172,6 +177,9 @@ class _ReaderPagedViewState extends State<ReaderPagedView> {
           scale: settings.scale,
           doubleTap: settings.doubleTapZoom,
           onZoom: (z) => _zoomed.value = z,
+          keys: state.zoomKey,
+          active: () =>
+              _controller.hasClients && _controller.page?.round() == index,
         );
     }
   }

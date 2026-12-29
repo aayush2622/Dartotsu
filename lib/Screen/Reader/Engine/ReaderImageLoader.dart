@@ -322,7 +322,10 @@ bool _isImage(List<int> b) {
   if (b[0] == 0x52 && b[1] == 0x49 && b[2] == 0x46 && b[3] == 0x46) return true;
   if (b[4] == 0x66 && b[5] == 0x74 && b[6] == 0x79 && b[7] == 0x70) return true;
   final head = String.fromCharCodes(b.take(64)).trimLeft().toLowerCase();
-  return !(head.startsWith('<') || head.startsWith('{'));
+  if (head.startsWith('<') || head.startsWith('{')) return false;
+  return b
+      .take(64)
+      .any((c) => c != 9 && c != 10 && c != 13 && (c < 32 || c > 126));
 }
 
 class _BytesResponse implements FileServiceResponse {

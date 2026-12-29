@@ -8592,6 +8592,11 @@ class AppLocalizationsTa extends AppLocalizations {
   String get updateInvalidResponse => 'தவறான புதுப்பிப்பு பதில்';
 
   @override
+  String anilistRateLimited(String seconds) {
+    return 'AniList rate limit reached. Try again in $seconds seconds.';
+  }
+
+  @override
   String get commentsRateLimited => 'வரையறுக்கப்பட்ட விகிதம்';
 
   @override

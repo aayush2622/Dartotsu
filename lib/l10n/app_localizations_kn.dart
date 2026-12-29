@@ -8559,6 +8559,11 @@ class AppLocalizationsKn extends AppLocalizations {
   String get updateInvalidResponse => 'ಅಮಾನ್ಯವಾದ ನವೀಕರಣ ಪ್ರತಿಕ್ರಿಯೆ';
 
   @override
+  String anilistRateLimited(String seconds) {
+    return 'AniList rate limit reached. Try again in $seconds seconds.';
+  }
+
+  @override
   String get commentsRateLimited => 'ದರ ಸೀಮಿತವಾಗಿದೆ';
 
   @override

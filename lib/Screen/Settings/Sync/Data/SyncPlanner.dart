@@ -127,10 +127,26 @@ SyncTargetPlan planWith({
       for (final p in pairs)
         if (p.targetId == null) p.main,
     ];
+    // A wrong id on a main entry must not make the real target entry look extra.
+    final claimed = {
+      for (final m in main)
+        for (final e in m.ids.entries) '${e.key}:${e.value}',
+    };
+    String plain(String title) =>
+        title
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^\p{L}\p{N}]+', unicode: true), ' ')
+        .trim();
+    final unfound = {
+      for (final p in pairs)
+        if (p.target == null) plain(p.main.title),
+    }..remove('');
     removals = [
       for (final t in extra)
         if (t.ids.keys.any((k) => k != spec.key) &&
-            unknown.every((m) => m.ids.keys.any(t.ids.containsKey)))
+            unknown.every((m) => m.ids.keys.any(t.ids.containsKey)) &&
+            !t.ids.entries.any((e) => claimed.contains('${e.key}:${e.value}')) &&
+            !unfound.contains(plain(t.title)))
           t,
     ];
   }

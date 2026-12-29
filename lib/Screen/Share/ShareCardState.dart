@@ -1,4 +1,5 @@
 import '../../Core/Preferences/StorageManager.dart';
+
 import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
@@ -170,7 +171,7 @@ class ShareCardState extends ScreenState {
             ? customLink ?? ''
             : isList
             ? profileLink ?? userName
-            : media!.shareLink,
+            : media!.webLink,
       );
     } catch (e, st) {
       logError('ShareCard', e, st);

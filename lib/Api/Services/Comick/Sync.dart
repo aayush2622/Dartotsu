@@ -1,3 +1,4 @@
+import '../../../Core/Preferences/PrefManager.dart';
 import '../../../Core/Services/Model/Media.dart';
 import '../../../Screen/Settings/Sync/Data/SyncAdapter.dart';
 import '../../../Screen/Settings/Sync/Data/SyncModels.dart';
@@ -12,7 +13,73 @@ class ComickSync extends SyncAdapter {
 
   ComickSync(this.queries, this.mutations);
 
-  final _hids = <int, String>{};
+  static const _hidKey = 'comickSyncHids';
+
+  /// Sync keys ids by number and Comick's are text, so the way back is kept.
+  late final _hids = <int, String>{
+    for (final e
+        in (loadCustomData<Map<String, dynamic>>(_hidKey) ?? const {}).entries)
+      int.parse(e.key): '${e.value}',
+  };
+
+  final _titles = <String, String>{};
+
+  void _keep(Map<int, String> found) {
+    if (found.entries.every((e) => _hids[e.key] == e.value)) return;
+    _hids.addAll(found);
+    saveCustomData(_hidKey, {for (final e in _hids.entries) '${e.key}': e.value});
+  }
+
+  Map<String, int> _extraIds(Media media) => {
+    SyncKey.anilist: ?comickExtras[media]?.anilistId,
+    SyncKey.mal: ?comickExtras[media]?.malId,
+    SyncKey.mangabaka: ?comickExtras[media]?.mangabakaId,
+    SyncKey.mangaupdates: ?_seriesId(comickExtras[media]?.mangaUpdatesId),
+  };
+
+  @override
+  bool get canResolve => true;
+
+  @override
+  List<String> get resolveKeys => const [
+    SyncKey.mal,
+    SyncKey.anilist,
+    SyncKey.mangaupdates,
+    SyncKey.mangabaka,
+  ];
+
+  @override
+  void noteTitle(String from, int ref, String title) =>
+      _titles['$from:$ref'] = title;
+
+  @override
+  Future<(Map<int, int>, int)> resolveBy(
+    String from,
+    List<int> ids, {
+    required bool anime,
+  }) async {
+    final out = <int, int>{};
+    var requests = 0;
+    try {
+      for (final ref in ids) {
+        final title = _titles['$from:$ref'];
+        if (title == null) continue;
+        requests++;
+        for (final m in await queries.findByTitle(title, anime: anime)) {
+          if (_extraIds(m)[from] != ref) continue;
+          final hid = comickHid(m);
+          final k = _keyOf(hid);
+          if (k == null) continue;
+          _keep({k: hid});
+          out[ref] = k;
+          break;
+        }
+      }
+    } on ComickException catch (e) {
+      throw syncError(e, status: e.status);
+    }
+    return (out, requests);
+  }
 
   @override
   String get key => SyncKey.comick;
@@ -25,26 +92,30 @@ class ComickSync extends SyncAdapter {
 
   int? _keyOf(String hid) => syncSlugKey(hid);
 
+  /// A MangaUpdates series id from its url slug. Shorter values are the retired numeric ids.
+  int? _seriesId(String? slug) =>
+      slug == null || slug.length < 7 ? null : int.tryParse(slug, radix: 36);
+
   @override
   Future<List<SyncItem>> library({required bool anime}) async {
     try {
       queries.invalidateLibrary();
       final media = await queries.library(anime: anime);
       final out = <SyncItem>[];
+      final seen = <int, String>{};
       for (final m in media) {
         final hid = comickHid(m);
         final k = _keyOf(hid);
         if (k == null) continue;
-        _hids[k] = hid;
+        seen[k] = hid;
         out.add(
           SyncItem.fromMedia(m, {
             SyncKey.comick: k,
-            SyncKey.anilist: ?comickExtras[m]?.anilistId,
-            SyncKey.mal: ?comickExtras[m]?.malId,
-            SyncKey.mangabaka: ?comickExtras[m]?.mangabakaId,
+            ..._extraIds(m),
           }).copy(id: '$k'),
         );
       }
+      _keep(seen);
       return out;
     } on ComickException catch (e) {
       throw syncError(e, status: e.status);
@@ -78,9 +149,7 @@ class ComickSync extends SyncAdapter {
   @override
   Map<String, int> idsOf(Media media) => {
     ...super.idsOf(media),
-    SyncKey.anilist: ?comickExtras[media]?.anilistId,
-    SyncKey.mal: ?comickExtras[media]?.malId,
-    SyncKey.mangabaka: ?comickExtras[media]?.mangabakaId,
+    ..._extraIds(media),
   };
 
   @override

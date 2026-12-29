@@ -9,6 +9,8 @@ import '../../Core/ThemeManager/LanguageSwitcher.dart';
 import '../../Core/ThemeManager/ThemeController.dart';
 import '../../Screen/Downloads/DownloadsScreen.dart';
 import '../../Screen/Feed/FeedNavigation.dart';
+import '../../Screen/Notifications/NotificationsScreen.dart';
+import '../../Screen/Search/SearchScreen.dart';
 import '../../Screen/Settings/SettingsScreen.dart';
 import '../../Screen/Settings/Shortcuts/ShortcutsScreen.dart';
 import '../Nav/DpadLayers.dart';
@@ -88,13 +90,21 @@ bool _run(String id) {
       theme.setOled(v);
       snackString(v ? 'OLED mode enabled' : 'OLED mode disabled');
     case 'appSearch':
-      if (context != null) openSearch(context, service);
+      if (context != null && !isOnTop<SearchScreen>()) {
+        openSearch(context, service);
+      }
     case 'appSettings':
-      if (context != null) navigateToPage(context, const SettingsScreen());
+      if (context != null && !isOnTop<SettingsScreen>()) {
+        navigateToPage(context, const SettingsScreen());
+      }
     case 'appDownloads':
-      if (context != null) navigateToPage(context, const DownloadsScreen());
+      if (context != null && !isOnTop<DownloadsScreen>()) {
+        navigateToPage(context, const DownloadsScreen());
+      }
     case 'appNotifications':
-      if (context != null) openNotifications(context, service);
+      if (context != null && !isOnTop<NotificationsScreen>()) {
+        openNotifications(context, service);
+      }
     case 'appIncognito':
       final v = !PrefName.incognito.value;
       PrefName.incognito.value = v;
@@ -102,7 +112,9 @@ bool _run(String id) {
         v ? getString.incognitoTurnedOn : getString.incognitoTurnedOff,
       );
     case 'appShortcuts':
-      if (context != null) navigateToPage(context, const ShortcutsScreen());
+      if (context != null && !isOnTop<ShortcutsScreen>()) {
+        navigateToPage(context, const ShortcutsScreen());
+      }
     default:
       return false;
   }

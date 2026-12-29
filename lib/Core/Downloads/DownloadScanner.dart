@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 
 import '../../Logger.dart';
 import '../Local/LocalLibrary.dart';
+import '../Preferences/StorageManager.dart';
 import '../Services/Model/Media.dart';
 import '../State/State.dart';
 
@@ -38,7 +39,7 @@ class DownloadScanner {
   final DownloadEngine engine;
   final groups = <LocalGroup>[].liveList;
   bool _scanning = false;
-  StreamSubscription<FileSystemEvent>? _watch;
+  final _watches = <StreamSubscription<FileSystemEvent>>[];
   Timer? _debounce;
 
   DownloadScanner(this.engine);
@@ -47,12 +48,18 @@ class DownloadScanner {
     await scan();
     if (Platform.isIOS) return;
     try {
-      final root = await DownloadPaths.root();
-      _watch = root.watch(recursive: true).listen((event) {
-        if (event.path.endsWith('.part')) return;
-        _debounce?.cancel();
-        _debounce = Timer(const Duration(seconds: 3), () => unawaited(scan()));
-      }, onError: (_) {});
+      for (final root in await _roots()) {
+        _watches.add(
+          root.watch(recursive: true).listen((event) {
+            if (event.path.endsWith('.part')) return;
+            _debounce?.cancel();
+            _debounce = Timer(
+              const Duration(seconds: 3),
+              () => unawaited(scan()),
+            );
+          }, onError: (_) {}),
+        );
+      }
     } catch (e) {
       logger('Watching downloads failed: $e', tag: 'DOWNLOAD');
     }
@@ -60,31 +67,42 @@ class DownloadScanner {
 
   void dispose() {
     _debounce?.cancel();
-    unawaited(_watch?.cancel());
+    for (final watch in _watches) {
+      unawaited(watch.cancel());
+    }
+    _watches.clear();
+  }
+
+  static Future<List<Directory>> _roots() async {
+    final root = await DownloadPaths.root();
+    final old = await StorageManager.fallbackDirectory('downloads', root);
+    return [root, ?old];
   }
 
   Future<void> scan() async {
     if (_scanning) return;
     _scanning = true;
     try {
-      final root = await DownloadPaths.root();
+      final roots = await _roots();
       final found = <DownloadTask>[];
       final loose = <LocalGroup>[];
-      final rootFiles = <String>[];
-      await for (final entity in root.list()) {
-        if (entity is File && isVideoFile(entity.path)) {
-          rootFiles.add(entity.path);
-        } else if (entity is Directory) {
-          if (p.basename(entity.path) == localFolderName) continue;
-          await _folder(entity, found, loose);
+      for (final root in roots) {
+        final rootFiles = <String>[];
+        await for (final entity in root.list()) {
+          if (entity is File && isVideoFile(entity.path)) {
+            rootFiles.add(entity.path);
+          } else if (entity is Directory) {
+            if (p.basename(entity.path) == localFolderName) continue;
+            await _folder(entity, found, loose);
+          }
+        }
+        if (rootFiles.isNotEmpty) {
+          rootFiles.sort();
+          loose.add(LocalGroup(p.basename(root.path), root.path, rootFiles));
         }
       }
-      if (rootFiles.isNotEmpty) {
-        rootFiles.sort();
-        loose.add(LocalGroup(p.basename(root.path), root.path, rootFiles));
-      }
       groups.value = loose;
-      engine.adoptScanned(found, root.path);
+      engine.adoptScanned(found, [for (final root in roots) root.path]);
       unawaited(LocalLibrary.refresh());
     } catch (e, st) {
       logError('DownloadScanner', e, st);

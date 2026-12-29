@@ -5,10 +5,19 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:precached_network_image/precached_network_image.dart';
 
+import '../../Core/NetworkManager/NetworkManager.dart';
 import '../../Core/Preferences/PrefManager.dart';
 import '../../Core/State/State.dart';
 
 const _maxDecode = 1440;
+
+/// Some sources only serve pictures to the session their requests opened.
+Map<String, String>? _sessionHeaders(String url) {
+  final uri = Uri.tryParse(url);
+  if (uri == null || uri.host.isEmpty) return null;
+  final cookie = tryFind<NetworkManager>()?.cookieManager.headerFor(uri);
+  return cookie == null ? null : {'Cookie': cookie};
+}
 
 Widget cachedNetworkImage({
   required String? imageUrl,
@@ -67,6 +76,7 @@ Widget cachedNetworkImage({
   return CachedNetworkImage(
     filterQuality: FilterQuality.low,
     imageUrl: imageUrl,
+    httpHeaders: _sessionHeaders(imageUrl),
     fit: fit,
     width: width,
     height: height,

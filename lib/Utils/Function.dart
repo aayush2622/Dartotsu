@@ -30,6 +30,18 @@ void shareFile(String path, String text) => SharePlus.instance.share(
   ShareParams(text: text, files: [XFile(path)], downloadFallbackEnabled: true),
 );
 
+/// An extension's link or picture, which may be relative to the source's site.
+/// Keep the original wherever it is handed back to the source.
+String? sourceUrl(String? base, String? url) {
+  if (url == null || url.isEmpty) return url;
+  if (url.startsWith('//')) return 'https:$url';
+  if (RegExp(r'^[a-zA-Z][a-zA-Z0-9+.-]*:').hasMatch(url)) return url;
+  final root = webUrl(base);
+  if (root == null) return url;
+  return '${root.replaceFirst(RegExp(r'/+$'), '')}/'
+      '${url.replaceFirst(RegExp(r'^/+'), '')}';
+}
+
 String? webUrl(String? raw) {
   final value = raw?.trim();
   if (value == null || value.isEmpty) return null;

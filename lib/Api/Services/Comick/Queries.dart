@@ -352,22 +352,26 @@ class ComickQueries extends Queries {
     });
   }
 
+  Future<List<Media>> findByTitle(String title, {required bool anime}) async =>
+      _media(
+        await client.get(
+          '/v1.0/search/',
+          query: {
+            'q': title,
+            'media_type': anime ? 'anime' : 'manga',
+            'limit': '20',
+          },
+          cache: const Duration(minutes: 10),
+        ),
+      );
+
   Future<Media?> _lookup(
     String key, {
     required bool anime,
     String? title,
   }) async {
     final text = title ?? key.replaceAll('-', ' ');
-    final body = await client.get(
-      '/v1.0/search/',
-      query: {
-        'q': text,
-        'media_type': anime ? 'anime' : 'manga',
-        'limit': '20',
-      },
-      cache: const Duration(minutes: 10),
-    );
-    for (final media in _media(body)) {
+    for (final media in await findByTitle(text, anime: anime)) {
       final extras = comickExtras[media];
       if (media.id == key || extras?.slug == key) return media;
     }

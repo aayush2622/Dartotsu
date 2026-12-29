@@ -21,6 +21,7 @@ import 'Prefs.dart';
 
 const mangaUpdatesPageSize = 20;
 const _listsPerPage = 100;
+const _standardLists = ['read', 'wish', 'complete', 'unfinished', 'hold'];
 const _readingTypes = ['Manga', 'Manhwa', 'Manhua'];
 const _adultGenres = ['Adult', 'Hentai', 'Smut', 'Lolicon', 'Shotacon'];
 
@@ -190,6 +191,54 @@ class MangaUpdatesQueries extends Queries {
 
   late final _library = LibraryCache<List<Media>>(load: (_) => _loadLibrary());
 
+  static const _coversKey = 'mangaupdatesCovers';
+
+  late final Map<String, String> _covers = {
+    for (final e
+        in (loadCustomData<Map<String, dynamic>>(
+                  _coversKey,
+                  location: PrefLocation.CACHE,
+                ) ??
+                const {})
+            .entries)
+      e.key: '${e.value}',
+  };
+
+  /// List answers carry no covers, so each title on Home is asked for its own
+  /// once and it is kept from then on.
+  Future<void> _addCovers(List<Media> items, {int fetch = 0}) async {
+    final missing = [
+      for (final m in items.take(fetch))
+        if (m.cover == null && !_covers.containsKey(m.id)) m.id,
+    ];
+    var found = false;
+    for (var i = 0; i < missing.length; i += 3) {
+      await Future.wait(
+        missing.skip(i).take(3).map((id) async {
+          try {
+            final res = await client.get('/series/$id');
+            if (res['series_id'] == null) return;
+            _covers[id] = mapMangaUpdatesSeries(res).cover ?? '';
+            found = true;
+          } catch (e, st) {
+            logError('MangaUpdates cover', e, st);
+          }
+        }),
+      );
+    }
+    if (found) {
+      saveCustomData<Map<String, dynamic>>(
+        _coversKey,
+        _covers,
+        location: PrefLocation.CACHE,
+      );
+    }
+    for (final m in items) {
+      final url = _covers[m.id];
+      if (m.cover == null && url != null && url.isNotEmpty) m.cover = url;
+    }
+  }
+
   Future<List<Media>> library() =>
       client.hasToken ? _library.get() : Future.value(const []);
 
@@ -197,7 +246,7 @@ class MangaUpdatesQueries extends Queries {
 
   void clearLibrary() => _library.clear();
 
-  Future<List<Media>> _loadList(int listId) async {
+  Future<List<Media>> _loadList(int listId, String? type) async {
     final out = <Media>[];
     var page = 1;
     while (true) {
@@ -220,7 +269,10 @@ class MangaUpdatesQueries extends Queries {
             for (final e in _record(seriesMap).entries)
               if (e.value != null) e.key: e.value,
         });
-        applyMangaUpdatesEntry(media, record, metadata: metadata);
+        applyMangaUpdatesEntry(media, {
+          'list_type': type,
+          ...record,
+        }, metadata: metadata);
         out.add(media);
       }
       final total = (res['total_hits'] as num?)?.toInt() ?? 0;
@@ -230,10 +282,44 @@ class MangaUpdatesQueries extends Queries {
     return out;
   }
 
+  /// Series kept on one of the account's own lists, with the status that list
+  /// stands for, so saving them does not move them off it.
+  final customPlacement = <int, (int, String)>{};
+
+  Future<Map<int, String?>> _customLists() async {
+    try {
+      final res = await client.get('/lists');
+      return {
+        for (final list in (res['data'] as List?) ?? const [])
+          if (list is Map)
+            if ((list['list_id'] as num?)?.toInt() case final id? when id > 4)
+              id: list['type'] as String?,
+      };
+    } catch (e, st) {
+      logError('MangaUpdates lists', e, st);
+      return const {};
+    }
+  }
+
   Future<List<Media>> _loadLibrary() async {
+    final custom = await _customLists();
     final lists = await Future.wait([
-      for (var listId = 0; listId <= 4; listId++) _loadList(listId),
+      for (final (listId, type) in _standardLists.indexed)
+        _loadList(listId, type),
+      for (final e in custom.entries) _loadList(e.key, e.value),
     ]);
+    customPlacement
+      ..clear()
+      ..addAll({
+        for (final list in lists.skip(5))
+          for (final m in list)
+            if (int.tryParse(m.id) case final id?)
+              if ((m.userListId, m.userStatus) case (
+                final listId?,
+                final status?,
+              ))
+                id: (listId, status),
+      });
     final seen = <String>{};
     final out = [
       for (final list in lists)
@@ -241,6 +327,7 @@ class MangaUpdatesQueries extends Queries {
           if (seen.add(m.id)) m,
     ];
     onChapters?.call(out.fold(0, (sum, m) => sum + (m.userProgress ?? 0)));
+    await _addCovers(out);
     return out;
   }
 
@@ -396,6 +483,7 @@ class MangaUpdatesQueries extends Queries {
         for (final m in await library())
           if (statuses.contains(m.userStatus) && !(hide && m.isAdult)) m,
       ];
+      await _addCovers(items, fetch: mangaUpdatesPageSize);
       return titledSection(title, items);
     };
     final jobs = <(String, SectionJob)>[

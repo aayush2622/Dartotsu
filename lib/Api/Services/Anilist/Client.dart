@@ -31,11 +31,40 @@ Map<String, dynamic> anilistData(String body) {
   return data;
 }
 
+/// Keeps request starts under AniList's limits: no more than [burst] in any
+/// [burstWindow], and no more than [perMinute] in any minute. The API is
+/// limited to 30 a minute while degraded and also refuses short bursts.
+class RequestPacer {
+  static const burst = 8;
+  static const burstWindow = Duration(seconds: 5);
+  static const perMinute = 28;
+  static const _minute = Duration(minutes: 1);
+
+  final _starts = <DateTime>[];
+
+  /// Books the next free start and returns how long to wait for it.
+  Duration book(DateTime now) {
+    _starts.removeWhere((t) => now.difference(t) >= _minute);
+    var at = now;
+    for (final (limit, window) in const [
+      (burst, burstWindow),
+      (perMinute, _minute),
+    ]) {
+      if (_starts.length < limit) continue;
+      final free = _starts[_starts.length - limit].add(window);
+      if (free.isAfter(at)) at = free;
+    }
+    _starts.add(at);
+    return at.difference(now);
+  }
+}
+
 class AnilistClient {
   static const _endpoint = 'https://graphql.anilist.co/';
 
   final String Function() _tokenProvider;
   int _rateLimitResetEpoch = 0;
+  final _pacer = RequestPacer();
 
   AnilistClient(this._tokenProvider);
 
@@ -64,6 +93,13 @@ class AnilistClient {
     }
   }
 
+  /// How long AniList is still refusing requests.
+  Duration get blockedFor {
+    final left =
+        _rateLimitResetEpoch - DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    return left > 0 ? Duration(seconds: left) : Duration.zero;
+  }
+
   Future<void> _waitForWindow() async {
     final left =
         _rateLimitResetEpoch - DateTime.now().millisecondsSinceEpoch ~/ 1000;
@@ -88,6 +124,10 @@ class AnilistClient {
     final retryAfter =
         int.tryParse(res.headers['retry-after']?.first ?? '') ?? 60;
     final reset = nowSec + retryAfter;
+    // Once per wait, however many requests run into it.
+    if (_rateLimitResetEpoch <= nowSec) {
+      snackString(getString.anilistRateLimited('$retryAfter'));
+    }
     if (reset > _rateLimitResetEpoch) _rateLimitResetEpoch = reset;
     return true;
   }
@@ -104,6 +144,8 @@ class AnilistClient {
     try {
       for (var attempt = 0; ; attempt++) {
         await _waitForWindow();
+        final wait = _pacer.book(DateTime.now());
+        if (wait > Duration.zero) await Future<void>.delayed(wait);
         final nowSec = DateTime.now().millisecondsSinceEpoch ~/ 1000;
         final res = await _network.post(
           _endpoint,

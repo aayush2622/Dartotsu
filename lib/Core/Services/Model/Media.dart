@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:dartotsu_extension_bridge/dartotsu_extension_bridge.dart';
 import 'package:json_annotation/json_annotation.dart';
 
+import '../../../Utils/Function.dart' show sourceUrl;
 import '../../Preferences/PrefManager.dart';
 import 'Anime.dart';
 import 'Author.dart';
@@ -163,6 +164,9 @@ class Media {
 
   bool get isAnime => anime != null;
 
+  /// [shareLink] as a full address, for opening and sharing.
+  String get webLink => sourceUrl(sourceData?.baseUrl, shareLink) ?? shareLink;
+
   int? get totalUnits => anime?.totalEpisodes ?? manga?.totalChapters;
 
   bool get volumeFirst =>
@@ -197,7 +201,7 @@ extension M on Pages {
       return Media(
         id: id,
         name: e.title,
-        cover: e.cover,
+        cover: sourceUrl(source?.baseUrl, e.cover),
         nameRomaji: e.title ?? '',
         userPreferredName: e.title ?? '',
         shareLink: e.url!,

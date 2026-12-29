@@ -150,6 +150,7 @@ class DetailState extends ScreenState {
     find<ThemeController>().cover.clear(this);
     FocusManager.instance.removeListener(_keepFocusVisible);
     _snapTimer?.cancel();
+    _refill?.cancel();
     scroll.dispose();
     actionFocus.dispose();
   }
@@ -185,6 +186,19 @@ class DetailState extends ScreenState {
   }
 
   int _loadRun = 0;
+  Timer? _refill;
+  var _refills = 0;
+
+  /// Fills the page in once a rate limit is over, so totals do not stay unknown.
+  void _refillLater() {
+    final wait = view.service.retryDetailsAfter(host.media.value);
+    if (wait <= Duration.zero || _refills >= 2) return;
+    _refills++;
+    _refill?.cancel();
+    _refill = Timer(wait + const Duration(seconds: 1), () {
+      if (mounted) unawaited(load(force: true));
+    });
+  }
 
   Future<void> load({bool force = false}) async {
     final run = ++_loadRun;
@@ -248,6 +262,7 @@ class DetailState extends ScreenState {
     }
     host.loading.value = false;
     ready.value = true;
+    _refillLater();
     if (usingKeyboard && !_focusedOnce) {
       _focusedOnce = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {

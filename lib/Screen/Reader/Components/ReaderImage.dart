@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:dartotsu_extension_bridge/dartotsu_extension_bridge.dart';
 import 'package:dartotsu_image_rust/dartotsu_image_rust.dart';
@@ -84,6 +85,7 @@ class _ReaderImageState extends State<ReaderImage> {
   Disposer? _cropWatch;
   bool _shown = false;
   bool _logged = false;
+  bool _refetched = false;
 
   @override
   void initState() {
@@ -250,6 +252,7 @@ class _ReaderImageState extends State<ReaderImage> {
     if (old.page.url != widget.page.url) {
       _shown = false;
       _logged = false;
+      _refetched = false;
       _watch();
       _syncCrop();
       _syncSize();
@@ -288,6 +291,32 @@ class _ReaderImageState extends State<ReaderImage> {
     _watch();
   }
 
+  /// A page that downloaded but would not decode is usually a broken copy in
+  /// the cache, so it is fetched once more.
+  Future<void> _refetch(Object error) async {
+    final url = widget.page.url;
+    try {
+      final file = await ReaderImageLoader.fileFor(widget.page);
+      var size = 0;
+      var head = '';
+      if (file != null) {
+        size = await file.length();
+        final bytes = await file
+            .openRead(0, 16)
+            .fold<List<int>>([], (all, part) => all..addAll(part));
+        head = bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join(' ');
+      }
+      logger(
+        'Page would not decode ($size bytes, $head): $url: $error',
+        tag: 'READER',
+        logLevel: LogLevel.error,
+      );
+    } on FileSystemException catch (e) {
+      logger('Page would not decode: $url: $error ($e)', tag: 'READER');
+    }
+    if (mounted && widget.page.url == url) await _retry();
+  }
+
   @override
   Widget build(BuildContext context) => Watch(() => _build(context));
 
@@ -316,10 +345,14 @@ class _ReaderImageState extends State<ReaderImage> {
         return child;
       },
       errorBuilder: (context, error, _) {
+        final downloadError = ReaderImageLoader.errorOf(widget.page);
+        if (downloadError == null && !_refetched) {
+          _refetched = true;
+          WidgetsBinding.instance.addPostFrameCallback((_) => _refetch(error));
+          return _box(_loading());
+        }
         _shown = true;
-        return _box(
-          _failure(context, ReaderImageLoader.errorOf(widget.page) ?? '$error'),
-        );
+        return _box(_failure(context, downloadError ?? '$error'));
       },
     );
     if (rect == null) return _press(image);

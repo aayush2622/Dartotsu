@@ -8403,6 +8403,11 @@ class AppLocalizationsAm extends AppLocalizations {
   String get updateInvalidResponse => 'የተሳሳተ የዝማኔ ምላሽ';
 
   @override
+  String anilistRateLimited(String seconds) {
+    return 'AniList rate limit reached. Try again in $seconds seconds.';
+  }
+
+  @override
   String get commentsRateLimited => 'ተመን ተገድቧል';
 
   @override

@@ -179,7 +179,8 @@ class PlayerEngine {
     ),
   );
 
-  PlayerEngine(this.settings) {
+  PlayerEngine(this.settings, {double? audioDelay}) {
+    this.audioDelay.value = audioDelay ?? settings.audioDelay;
     final software = softwareRender;
     logger(
       'Video output: ${software ? 'software' : 'hardware'} rendering',
@@ -263,6 +264,7 @@ class PlayerEngine {
       }),
       s.error.listen((v) {
         logger('Player error: $v', logLevel: LogLevel.error, tag: 'PLAYER');
+        if (v.contains('Output format not found')) return;
         if (_retryViaProxy(v)) return;
         error.value = v;
       }),
@@ -307,7 +309,7 @@ class PlayerEngine {
     }
     unawaited(() async {
       try {
-        final current = await native?.getProperty(property);
+        final current = await currentTrack(property);
         if (_disposed || current == null) return;
         live.value = current == 'no' || current == 'false' || current.isEmpty
             ? null
@@ -633,7 +635,11 @@ class PlayerEngine {
     final mpv = native;
     if (mpv == null || _disposed) return null;
     try {
-      return await mpv.getProperty(property);
+      final value = await mpv.getProperty(property);
+      if (value != 'auto') return value;
+      // While mpv still picks by itself, the list knows which track that is.
+      final kind = property == 'aid' ? 'audio' : 'sub';
+      return await mpv.getProperty('current-tracks/$kind/id');
     } catch (_) {
       return null;
     }
@@ -761,12 +767,14 @@ class PlayerEngine {
     }
     source = url;
     subtitleDelay.value = 0;
-    audioDelay.value = 0;
-    for (final key in const ['sub-delay', 'audio-delay']) {
+    for (final (key, value) in [
+      ('sub-delay', 0.0),
+      ('audio-delay', audioDelay.value),
+    ]) {
       try {
-        await native?.setProperty(key, '0');
+        await native?.setProperty(key, '$value');
       } catch (e, st) {
-        logError('PlayerEngine', e, st, 'mpv $key reset failed');
+        logError('PlayerEngine', e, st, 'mpv $key=$value failed');
       }
     }
     final sent = {...?headers};
@@ -980,7 +988,21 @@ class PlayerEngine {
     final track = player.state.tracks.audio
         .where((t) => t.id == id)
         .firstOrNull;
-    if (track != null) await player.setAudioTrack(track);
+    if (track == null) return;
+    final changed = await currentTrack('aid') != id;
+    await player.setAudioTrack(track);
+    if (changed) await _refillAudio();
+  }
+
+  /// On some streams mpv can't fetch a newly chosen audio track for what it has
+  /// already buffered, and stays silent until the next seek.
+  Future<void> _refillAudio() async {
+    if (_disposed || duration.value <= Duration.zero) return;
+    try {
+      await command(const ['seek', '0', 'relative+exact']);
+    } catch (e, st) {
+      logError('PlayerEngine', e, st, 'mpv audio refill failed');
+    }
   }
 
   Future<Map<String, String>> audioProbe() async {
@@ -1015,6 +1037,7 @@ class PlayerEngine {
       }
       await mpv.setProperty('aid', 'no');
       await mpv.setProperty('aid', id);
+      await _refillAudio();
     } catch (e, st) {
       logError('PlayerEngine', e, st, 'mpv audio reselect failed');
     }

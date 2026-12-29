@@ -176,7 +176,15 @@ class ResumeStore {
   static const _verifyEvery = Duration(minutes: 15);
 
   static final entries = <ResumeEntry>[].liveList;
-  static final _verified = <String, DateTime>{};
+  static const _verifiedKey = 'resumeVerified';
+
+  /// When each entry was last checked, kept across launches so reopening the
+  /// app doesn't ask again.
+  static final Map<String, int> _verified = {
+    for (final e
+        in (PrefManager.getCustomVal<Map>(_verifiedKey) ?? const {}).entries)
+      if (e.value is int) '${e.key}': e.value as int,
+  };
   static bool _loaded = false;
   static final sessionTick = 0.live;
   static String? sessionKey;
@@ -254,14 +262,17 @@ class ResumeStore {
     _load();
     if (_isLocalFile(media.id)) return;
     final slot = '${service.id}/${kind.name}/${media.id}';
-    if (service.isHiddenMedia(media)) {
-      _drop(slot);
-      return;
-    }
     final done = duration > 0 && position / duration >= _finished;
     final started = kind == ResumeKind.watch
         ? position >= _minSeconds
         : position >= 1;
+    if (done || started) {
+      ContinueOrder(service.id).touch(media.id, anime: media.isAnime);
+    }
+    if (service.isHiddenMedia(media)) {
+      _drop(slot);
+      return;
+    }
     if (done || !started) {
       if (done) _drop(slot);
       return;
@@ -406,21 +417,26 @@ class ResumeStore {
     _load();
     final queries = service.getQueries;
     if (queries == null || !service.isLoggedIn) return;
-    final now = DateTime.now();
+    final now = DateTime.now().millisecondsSinceEpoch;
     final due = [
       for (final e in visible(service).take(8))
-        if (now.difference(_verified[e.slot] ?? DateTime(2000)) > _verifyEvery)
-          e,
+        if (now - (_verified[e.slot] ?? 0) > _verifyEvery.inMilliseconds) e,
     ];
+    if (due.isEmpty) return;
     for (final entry in due) {
       _verified[entry.slot] = now;
-      try {
-        final fresh = await queries.getMedia(entry.mediaId);
-        if (fresh == null) continue;
-        noteProgress(service, fresh, fresh.userProgress);
-      } catch (e) {
-        logger('Resume check failed: $e', tag: 'RESUME');
+    }
+    _verified.removeWhere((_, at) => now - at > _verifyEvery.inMilliseconds);
+    PrefManager.setCustomVal<Map>(_verifiedKey, _verified);
+    try {
+      final fresh = await queries.getMediaBatch([
+        for (final id in {for (final e in due) e.mediaId}) id,
+      ]);
+      for (final media in fresh) {
+        noteProgress(service, media, media.userProgress);
       }
+    } catch (e) {
+      logger('Resume check failed: $e', tag: 'RESUME');
     }
   }
 }

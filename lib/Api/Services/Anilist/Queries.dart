@@ -158,6 +158,9 @@ class AnilistQueries extends Queries {
   Future<Media?> getMedia(String id) => _getMedia(id);
 
   @override
+  Future<List<Media>> getMediaBatch(List<String> ids) => _getMediaBatch(ids);
+
+  @override
   Future<Media?> mediaDetails(Media media) => _mediaDetails(media);
 
   @override

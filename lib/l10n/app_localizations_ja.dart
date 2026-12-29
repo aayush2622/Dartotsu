@@ -8330,6 +8330,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get updateInvalidResponse => '無効な更新応答';
 
   @override
+  String anilistRateLimited(String seconds) {
+    return 'AniList rate limit reached. Try again in $seconds seconds.';
+  }
+
+  @override
   String get commentsRateLimited => 'レート制限あり';
 
   @override

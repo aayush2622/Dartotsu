@@ -1,11 +1,14 @@
 import 'dart:io';
 
+import 'package:dartotsu_extension_bridge/downloads.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 import '../../../Core/Desktop/TrayController.dart';
+import '../../../Core/Downloads/DownloadEngine.dart';
 import '../../../Core/Input/GamepadNav.dart';
 import '../../../Core/Preferences/PrefManager.dart';
+import '../../../Core/Preferences/StorageManager.dart';
 import '../../../Core/Security/AppLock.dart';
 import '../../../Core/Security/Biometric.dart';
 import '../../../Core/ThemeManager/LanguageSwitcher.dart';
@@ -16,6 +19,7 @@ import '../../../Utils/Extensions/ContextExtensions.dart';
 import '../../../Utils/Functions/LinkSettings.dart';
 import '../../../Widgets/Components/CustomBottomDialog.dart';
 import '../../Lock/PasscodeSheets.dart';
+import '../../Player/Engine/MpvFiles.dart';
 import '../Widgets/Backup/BackupSheet.dart';
 import '../../../Utils/Functions/NavigateToScreen.dart';
 import '../Shortcuts/ShortcutsScreen.dart';
@@ -169,6 +173,13 @@ List<Setting> generalSettings(BuildContext context) => [
   ),
   Setting.header(getString.sectionStorage),
   Setting.normal(
+    name: getString.permStorage,
+    description: getString.permStorageDesc,
+    icon: Icons.sd_storage_outlined,
+    isVisible: Platform.isAndroid,
+    onClick: _grantStorage,
+  ),
+  Setting.normal(
     name: getString.customPath,
     description: PrefName.customPath.rx.value.isEmpty
         ? getString.customPathDesc
@@ -200,3 +211,12 @@ List<Setting> generalSettings(BuildContext context) => [
     onClick: () => showBackupSheet(context),
   ),
 ];
+
+Future<void> _grantStorage() async {
+  if (!await StorageManager.requestPermission()) return;
+  DownloadPaths.reset();
+  MpvFiles.reset();
+  final downloads = find<DownloadEngine>().scanner;
+  downloads.dispose();
+  await downloads.start();
+}

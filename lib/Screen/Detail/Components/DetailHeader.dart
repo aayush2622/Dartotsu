@@ -284,7 +284,7 @@ class DetailHeaderDelegate extends SliverPersistentHeaderDelegate {
                                   _iconButton(
                                     context,
                                     Icons.share_rounded,
-                                    () => shareLink(m.shareLink),
+                                    () => shareLink(m.webLink),
                                   ),
                                   const SizedBox(width: 6),
                                 ],
@@ -505,10 +505,10 @@ class DetailHeaderDelegate extends SliverPersistentHeaderDelegate {
         onSelected: (v) {
           if (v == 'reload') host.refresh();
           if (v == 'favourite') onFavourite?.call();
-          if (v == 'share') shareLink(m.shareLink);
-          if (v == 'browser') openLinkInBrowser(m.shareLink);
+          if (v == 'share') shareLink(m.webLink);
+          if (v == 'browser') openLinkInBrowser(m.webLink);
           if (v == 'copyLink') {
-            copyToClipboard(m.shareLink, message: getString.linkCopied);
+            copyToClipboard(m.webLink, message: getString.linkCopied);
           }
           if (v == 'shareCard') onShareCard?.call();
         },

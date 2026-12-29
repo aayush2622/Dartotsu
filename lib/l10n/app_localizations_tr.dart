@@ -8536,6 +8536,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get updateInvalidResponse => 'Geçersiz güncelleme yanıtı';
 
   @override
+  String anilistRateLimited(String seconds) {
+    return 'AniList rate limit reached. Try again in $seconds seconds.';
+  }
+
+  @override
   String get commentsRateLimited => 'Hız sınırlı';
 
   @override

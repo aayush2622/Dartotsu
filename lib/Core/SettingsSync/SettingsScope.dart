@@ -88,6 +88,7 @@ class SettingsScope {
       'audioOutput',
       'audioDevice',
       'audioChannels',
+      'audioDelay',
       'autoPip',
       'orientation',
       'adjustBrightness',
@@ -203,6 +204,7 @@ class SettingsScope {
     'analyticsClientId',
     'appLockBiometric',
     'DiscordHeadlessSession',
+    'storageAsks',
   };
 
   static bool secret(String storageKey) {

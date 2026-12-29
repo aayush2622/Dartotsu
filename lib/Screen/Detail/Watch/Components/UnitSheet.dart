@@ -56,7 +56,7 @@ class UnitSheet extends StatelessWidget {
           service: state.service.name,
         ),
         fileName: '${state.current.mainName} ${unitLabel(unit, anime)}',
-        link: state.current.shareLink,
+        link: state.current.webLink,
       ),
     );
   }

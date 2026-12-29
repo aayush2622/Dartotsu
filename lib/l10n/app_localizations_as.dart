@@ -8506,6 +8506,11 @@ class AppLocalizationsAs extends AppLocalizations {
   String get updateInvalidResponse => 'অবৈধ আপডেইট সঁহাৰি';
 
   @override
+  String anilistRateLimited(String seconds) {
+    return 'AniList rate limit reached. Try again in $seconds seconds.';
+  }
+
+  @override
   String get commentsRateLimited => 'হাৰ সীমিত';
 
   @override

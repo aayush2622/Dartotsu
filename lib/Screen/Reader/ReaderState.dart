@@ -42,6 +42,11 @@ class ReaderState extends ScreenState {
   final segments = <ReaderSegment>[].liveList;
   final items = <ReaderItem>[].liveList;
   final current = 0.live;
+
+  /// Each keyboard zoom request: its count, and 1 in, -1 out or 0 reset.
+  final zoomKey = (0, 0).live;
+
+  void keyZoom(int step) => zoomKey.value = (zoomKey.value.$1 + 1, step);
   final loading = true.live;
   final loadingNext = false.live;
   final error = Live<String?>(null);

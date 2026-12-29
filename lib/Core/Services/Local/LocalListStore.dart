@@ -2,6 +2,7 @@ import 'package:dartotsu_extension_bridge/dartotsu_extension_bridge.dart';
 
 import '../../Preferences/Incognito.dart';
 import '../../Preferences/PrefManager.dart';
+import '../../State/State.dart';
 import '../Model/Media.dart';
 import '../../../Logger.dart';
 
@@ -187,6 +188,9 @@ class ContinueOrder {
 
   static const _cap = 100;
 
+  /// Bumped on every [touch], so a shown row can be put back in order.
+  static final version = 0.live;
+
   String _key(bool anime) =>
       'continueOrder/$serviceId/${anime ? 'anime' : 'manga'}';
 
@@ -219,8 +223,16 @@ class ContinueOrder {
 
   void touch(String id, {required bool anime}) {
     if (isIncognito) return;
-    final entries = read(anime: anime)
-      ..[id] = DateTime.now().millisecondsSinceEpoch;
+    final entries = read(anime: anime);
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final last = entries[id];
+    if (last != null &&
+        now - last < 60000 &&
+        entries.values.every((t) => t <= last)) {
+      return;
+    }
+    entries[id] = now;
     _save(anime, entries);
+    version.value++;
   }
 }

@@ -134,6 +134,21 @@ class CookieManager extends Interceptor {
     return _allCookies.toList();
   }
 
+  /// The `Cookie` header [uri] would get, without marking the cookies used.
+  String? headerFor(Uri uri) {
+    final path = uri.path.isEmpty ? '/' : uri.path;
+    final pairs = [
+      for (final c in _allCookies)
+        if (!c.isExpired &&
+            !isStaleClearance(c) &&
+            domainMatches(uri.host, c.domain, c.hostOnly) &&
+            pathMatches(path, c.path) &&
+            (!c.secure || uri.scheme == 'https'))
+          '${c.name}=${c.value}',
+    ];
+    return pairs.isEmpty ? null : pairs.join('; ');
+  }
+
   List<StoredCookie> getValidCookies(Uri uri) {
     _cleanup();
 

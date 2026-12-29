@@ -14,6 +14,8 @@ class ReaderPinch extends StatefulWidget {
   final bool pan;
   final bool doubleTap;
   final Duration? settle;
+  final Live<(int, int)>? keys;
+  final bool Function()? active;
 
   const ReaderPinch({
     super.key,
@@ -25,6 +27,8 @@ class ReaderPinch extends StatefulWidget {
     this.pan = true,
     this.doubleTap = false,
     this.settle,
+    this.keys,
+    this.active,
   });
 
   @override
@@ -61,8 +65,33 @@ class _ReaderPinchState extends State<ReaderPinch>
       if (status == AnimationStatus.completed) _report();
     });
 
+  Disposer? _keyWatch;
+
+  @override
+  void initState() {
+    super.initState();
+    final keys = widget.keys;
+    if (keys != null) _keyWatch = onChange(keys, (_) => _keyed(keys.value.$2));
+  }
+
+  void _keyed(int step) {
+    if (!mounted || widget.active?.call() == false) return;
+    if (step == 0) return _settle();
+    final old = _scale.value;
+    final s = (step > 0 ? old * 1.25 : old / 1.25)
+        .clamp(1.0, widget.maxScale)
+        .toDouble();
+    final center = (context.size ?? Size.zero).center(Offset.zero);
+    _animateTo(s, _clamp(center - (center - _shift.value) * (s / old), s));
+    if (s > 1.02) {
+      _zoomed = true;
+      widget.onZoom?.call(true);
+    }
+  }
+
   @override
   void dispose() {
+    _keyWatch?.dispose();
     _anim.dispose();
     super.dispose();
   }
@@ -185,7 +214,7 @@ class _ReaderPinchState extends State<ReaderPinch>
     } else {
       _pinching.value = false;
     }
-    if (_points.isEmpty && _scale.value < 1.02 && !toggled) _settle();
+    if (_points.isEmpty && _scale.value < 1.1 && !toggled) _settle();
   }
 
   @override

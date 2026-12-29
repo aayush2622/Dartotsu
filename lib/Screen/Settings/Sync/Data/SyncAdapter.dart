@@ -48,6 +48,10 @@ abstract class SyncAdapter {
 
   List<String> get resolveKeys => const [SyncKey.mal];
 
+  /// Called before [resolveBy], for a service that can only search by name and
+  /// then confirm the id.
+  void noteTitle(String from, int ref, String title) {}
+
   Future<(Map<int, int>, int)> resolveBy(
     String from,
     List<int> ids, {

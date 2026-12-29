@@ -56,6 +56,9 @@ abstract class MediaService {
 
   bool get seriesProgress => false;
 
+  /// How soon a detail page that could not be filled is worth loading again.
+  Duration retryDetailsAfter(Media media) => Duration.zero;
+
   ServiceAuth? get auth => null;
 
   bool get isLoggedIn => auth?.isLoggedIn ?? false;
@@ -76,6 +79,9 @@ abstract class MediaService {
 
   bool isHiddenMedia(Media media) =>
       media.isListPrivate || media.hiddenFromStatusLists == true;
+
+  /// Puts a shown row back in order after something was watched or read.
+  void arrange(String title, List<Media> media) {}
 
   /// Serves every tab in [feedTypes].
   FeedScreenView? get feedView => null;

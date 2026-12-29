@@ -47,7 +47,10 @@ class MangaUpdatesMutations extends Mutations {
 
   Map<String, Object?> _entry(Media media, int id) => {
     'series': {'id': id},
-    'list_id': _listIdFor(media.userStatus),
+    'list_id': switch (queries.customPlacement[id]) {
+      (final listId, final status) when status == media.userStatus => listId,
+      _ => _listIdFor(media.userStatus),
+    },
     'status': {'chapter': media.userProgress ?? 0},
   };
 

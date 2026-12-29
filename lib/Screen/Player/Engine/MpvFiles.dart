@@ -171,6 +171,8 @@ class MpvFiles {
 
   static Directory? _root;
 
+  static void reset() => _root = null;
+
   static Future<Directory> root() async {
     final cached = _root;
     if (cached != null) return cached;

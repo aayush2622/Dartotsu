@@ -8517,6 +8517,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get updateInvalidResponse => 'Phản hồi cập nhật không hợp lệ';
 
   @override
+  String anilistRateLimited(String seconds) {
+    return 'AniList rate limit reached. Try again in $seconds seconds.';
+  }
+
+  @override
   String get commentsRateLimited => 'Tỷ lệ giới hạn';
 
   @override

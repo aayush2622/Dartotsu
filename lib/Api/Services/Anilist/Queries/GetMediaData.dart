@@ -1,6 +1,19 @@
 part of '../Queries.dart';
 
 extension on AnilistQueries {
+  Future<List<Media>> _getMediaBatch(List<String> ids) async {
+    final numbers = [for (final id in ids) ?int.tryParse(id)];
+    if (numbers.isEmpty) return const [];
+    final data = await client.query(
+      _queryMediaBatch(numbers),
+      showErrors: false,
+    );
+    return [
+      for (final m in (data['Page'] as Map?)?['media'] as List? ?? const [])
+        if (m is Map<String, dynamic>) mapAnilistMedia(m),
+    ];
+  }
+
   Future<Media?> _getMedia(String id, {bool mal = false}) async {
     try {
       final data = await client.query(
@@ -22,6 +35,18 @@ extension on AnilistQueries {
     }
   }
 }
+
+String _queryMediaBatch(List<int> ids) =>
+    '''
+{
+  Page(perPage: ${ids.length}) {
+    media(id_in: [${ids.join(',')}]) {
+      $anilistMediaFragment
+      startDate { year month day }
+      endDate { year month day }
+    }
+  }
+}''';
 
 String _queryMediaData(String id, {bool mal = false}) =>
     '''

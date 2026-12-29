@@ -8453,6 +8453,11 @@ class AppLocalizationsTh extends AppLocalizations {
   String get updateInvalidResponse => 'การตอบสนองการอัปเดตไม่ถูกต้อง';
 
   @override
+  String anilistRateLimited(String seconds) {
+    return 'AniList rate limit reached. Try again in $seconds seconds.';
+  }
+
+  @override
   String get commentsRateLimited => 'อัตราจำกัด';
 
   @override

@@ -1,3 +1,4 @@
+import '../../../Logger.dart';
 import '../../../Model/SearchResults.dart';
 import '../Model/Media.dart';
 import '../Model/Review.dart';
@@ -6,6 +7,21 @@ import 'SectionJobs.dart';
 
 abstract class Queries {
   Future<Media?> getMedia(String id);
+
+  /// Several titles at once; a service that can ask for them in one request
+  /// overrides this.
+  Future<List<Media>> getMediaBatch(List<String> ids) async {
+    final found = <Media>[];
+    for (final id in ids) {
+      try {
+        final media = await getMedia(id);
+        if (media != null) found.add(media);
+      } catch (e) {
+        logger('Lookup of $id failed: $e', tag: 'QUERIES');
+      }
+    }
+    return found;
+  }
 
   Future<Media?> mediaDetails(Media media);
 

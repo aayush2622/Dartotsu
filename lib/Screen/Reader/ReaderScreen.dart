@@ -261,10 +261,31 @@ class _ReaderScreenState extends State<ReaderScreen>
     );
   }
 
+  static int? _zoomStep(LogicalKeyboardKey key) {
+    if (key == LogicalKeyboardKey.equal ||
+        key == LogicalKeyboardKey.add ||
+        key == LogicalKeyboardKey.numpadAdd) {
+      return 1;
+    }
+    if (key == LogicalKeyboardKey.minus ||
+        key == LogicalKeyboardKey.numpadSubtract) {
+      return -1;
+    }
+    if (key == LogicalKeyboardKey.digit0 || key == LogicalKeyboardKey.numpad0) {
+      return 0;
+    }
+    return null;
+  }
+
   void _key(KeyEvent event) {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) return;
     final action = KeyBindings.match(BindingGroup.reader, event);
-    if (action == null || (event is KeyRepeatEvent && !action.repeat)) return;
+    if (action == null) {
+      final step = _zoomStep(event.logicalKey);
+      if (step != null) state.keyZoom(step);
+      return;
+    }
+    if (event is KeyRepeatEvent && !action.repeat) return;
     final reversed = state.settings.reversed;
     switch (action.id) {
       case 'readerRight':

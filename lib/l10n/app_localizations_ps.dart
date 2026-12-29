@@ -8500,6 +8500,11 @@ class AppLocalizationsPs extends AppLocalizations {
   String get updateInvalidResponse => 'ناسم تازه ځواب';
 
   @override
+  String anilistRateLimited(String seconds) {
+    return 'AniList rate limit reached. Try again in $seconds seconds.';
+  }
+
+  @override
   String get commentsRateLimited => 'نرخ محدود دی';
 
   @override

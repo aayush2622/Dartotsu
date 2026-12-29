@@ -8545,6 +8545,11 @@ class AppLocalizationsDa extends AppLocalizations {
   String get updateInvalidResponse => 'Ugyldigt opdateringssvar';
 
   @override
+  String anilistRateLimited(String seconds) {
+    return 'AniList rate limit reached. Try again in $seconds seconds.';
+  }
+
+  @override
   String get commentsRateLimited => 'Sats begrænset';
 
   @override

@@ -5,8 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../Core/Cast/CastService.dart';
-import '../../Core/State/State.dart';
 import '../../Core/ThemeManager/LanguageSwitcher.dart';
 import '../../Logger.dart';
 import '../../Widgets/Components/ChoiceSheet.dart';
@@ -144,31 +142,8 @@ Future<bool> webVideoCastInstalled() async {
   }
 }
 
-Future<bool> openInWebVideoCast(v.Video video) async {
-  final headers = video.headers ?? const <String, String>{};
-  final tracks = _subtitles(video);
-  var shared = video;
-  if (headers.isNotEmpty || tracks.isNotEmpty) {
-    final proxy = await find<CastService>().share(
-      url: video.url,
-      headers: headers,
-      subtitles: [
-        for (final t in tracks) CastSubtitle(t.file!, t.label ?? 'Subtitles'),
-      ],
-    );
-    if (proxy == null) return _openChooser(video, package: webVideoCastPackage);
-    shared = v.Video(
-      video.title,
-      proxy.url,
-      video.quality,
-      subtitles: [
-        for (final (i, t) in tracks.indexed)
-          v.Track(file: proxy.subtitles[i], label: t.label),
-      ],
-    );
-  }
-  return _openChooser(shared, package: webVideoCastPackage);
-}
+Future<bool> openInWebVideoCast(v.Video video) =>
+    _openChooser(video, package: webVideoCastPackage);
 
 Future<void> showExternalPlayerSheet(
   BuildContext context,

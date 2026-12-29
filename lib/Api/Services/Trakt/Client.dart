@@ -129,6 +129,28 @@ class TraktClient {
     return _catalog.fetch(key, load, ttl: const Duration(minutes: 10));
   }
 
+  /// Every page of one of the account's lists; Trakt caps how much each holds.
+  Future<List<Object?>> getPages(
+    String path, {
+    Map<String, String>? query,
+  }) async {
+    final rows = <Object?>[];
+    for (var page = 1; ; page++) {
+      final res = await _fetch(path, {
+        ...?query,
+        'page': '$page',
+        'limit': '100',
+      }, true);
+      final body = _decode(res);
+      if (body is! List) return rows;
+      rows.addAll(body);
+      final pages = int.tryParse(
+        res.headers['x-pagination-page-count']?.first ?? '',
+      );
+      if (body.isEmpty || page >= (pages ?? 1)) return rows;
+    }
+  }
+
   Future<NetworkResponse<dynamic>> _fetch(
     String path,
     Map<String, String>? query,

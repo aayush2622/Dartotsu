@@ -1,4 +1,5 @@
 import '../../Utils/Functions/NavigateToScreen.dart';
+
 import 'dart:async';
 import 'dart:io';
 
@@ -12,6 +13,7 @@ import '../../l10n/app_localizations.dart';
 import '../../Utils/Animation/WidgetAnimations.dart';
 import '../../Widgets/Components/ScreenState.dart';
 import '../Login/LoginScreen.dart';
+import '../../Core/Preferences/StorageManager.dart';
 
 class OnboardingState extends ScreenState {
   static final pageCount = Platform.isAndroid ? 6 : 5;
@@ -40,6 +42,7 @@ class OnboardingState extends ScreenState {
   }
 
   Future<void> grant(Permission p) async {
+    if (p == Permission.manageExternalStorage) StorageManager.noteAsked();
     final status = await p.request();
     granted[p] = status.isGranted;
     if (status.isPermanentlyDenied) await openAppSettings();

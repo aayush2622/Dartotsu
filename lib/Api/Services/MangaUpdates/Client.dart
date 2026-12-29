@@ -134,7 +134,15 @@ class MangaUpdatesClient {
       (h) => _net.post(_url(path), data: jsonEncode(body), headers: h),
       json: true,
     );
-    return _checked(res);
+    final answer = _checked(res);
+    if (path.startsWith('/lists/series')) {
+      // A 200 can still refuse single entries, which only the body says.
+      final text = jsonEncode(answer);
+      logger(
+        'MangaUpdates $path: ${text.length > 600 ? text.substring(0, 600) : text}',
+      );
+    }
+    return answer;
   }
 
   Future<Map<String, dynamic>> put(String path, dynamic body) async {

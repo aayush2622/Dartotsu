@@ -9,14 +9,22 @@ import 'PrefManager.dart';
 import '../../Logger.dart';
 
 class StorageManager {
+  /// Prompts for storage access, onboarding included. After these only the
+  /// user's own grant turns it on.
+  static const _maxAsks = 2;
+  static Future<void>? _asking;
+  static final _moving = <String, Future<void>>{};
+
+  static String _withAppRoot(String base) =>
+      base.endsWith('Dartotsu') ? base : path.join(base, 'Dartotsu');
+
   static Future<Directory?> getDirectory({
     String? subPath,
     bool useCustomPath = false,
     bool useSystemPath = true,
+    bool ask = true,
   }) async {
     final appDir = await getApplicationDocumentsDirectory();
-    String withAppRoot(String base) =>
-        base.endsWith('Dartotsu') ? base : path.join(base, 'Dartotsu');
 
     try {
       final customPath = useCustomPath ? loadData(PrefName.customPath) : '';
@@ -37,18 +45,16 @@ class StorageManager {
       }
 
       if (Platform.isAndroid) {
-        final hasPermission = await requestPermission();
-
-        if (!hasPermission || useSystemPath) {
-          final base = withAppRoot(appDir.path);
-          return await ensureDir(path.join(base, subPath ?? ''));
+        final appBase = path.join(_withAppRoot(appDir.path), subPath ?? '');
+        if (useSystemPath || !await _ensurePermission(ask: ask)) {
+          return await ensureDir(appBase);
         }
 
         final emulatedRoot = await getEmulatedRoot();
 
         final basePath = customPath.isNotEmpty
-            ? withAppRoot(customPath)
-            : withAppRoot(emulatedRoot);
+            ? _withAppRoot(customPath)
+            : _withAppRoot(emulatedRoot);
 
         final target = path.join(basePath, subPath ?? '');
         try {
@@ -56,6 +62,9 @@ class StorageManager {
           final probe = File(path.join(dir.path, '.dartotsu_probe'));
           await probe.writeAsString('');
           await probe.delete();
+          if (subPath != null && _isCarried(subPath)) {
+            await (_moving[dir.path] ??= _moveMissing(Directory(appBase), dir));
+          }
           return dir;
         } catch (e) {
           logger(
@@ -63,18 +72,18 @@ class StorageManager {
             logLevel: LogLevel.warning,
           );
           return await ensureDir(
-            path.join(withAppRoot(appDir.path), subPath ?? ''),
+            path.join(_withAppRoot(appDir.path), subPath ?? ''),
           );
         }
       }
 
       final base = customPath.isNotEmpty ? customPath : appDir.path;
-      return await ensureDir(path.join(withAppRoot(base), subPath ?? ''));
+      return await ensureDir(path.join(_withAppRoot(base), subPath ?? ''));
     } catch (e) {
       logger('Error getting directory: $e', logLevel: LogLevel.error);
       // Never the bare documents folder: callers empty or delete what they get.
       final dir = Directory(
-        path.join(withAppRoot(appDir.path), subPath ?? '').fixSeparator,
+        path.join(_withAppRoot(appDir.path), subPath ?? '').fixSeparator,
       );
       try {
         await dir.create(recursive: true);
@@ -82,6 +91,59 @@ class StorageManager {
       return dir;
     }
   }
+
+  /// Installed extensions and mpv files are small and read from one folder, so
+  /// they follow to the public one. Downloads stay and are read from both.
+  static bool _isCarried(String subPath) =>
+      subPath == 'mpv' || subPath.startsWith('bridge/');
+
+  static Future<void> _moveMissing(Directory from, Directory to) async {
+    if (path.equals(from.path, to.path) || !await from.exists()) return;
+    try {
+      await for (final entity in from.list(recursive: true)) {
+        if (entity is! File) continue;
+        final target = File(
+          path.join(to.path, path.relative(entity.path, from: from.path)),
+        );
+        if (await target.exists()) continue;
+        await target.parent.create(recursive: true);
+        await entity.copy(target.path);
+        await entity.delete();
+      }
+    } catch (e) {
+      logger('Moving ${from.path} failed: $e', logLevel: LogLevel.warning);
+    }
+  }
+
+  /// The app storage twin of [current], which was in use while storage access
+  /// was missing. Null when there is none. Read it, never write to it.
+  static Future<Directory?> fallbackDirectory(
+    String subPath,
+    Directory current,
+  ) async {
+    if (!Platform.isAndroid) return null;
+    final appDir = await getApplicationDocumentsDirectory();
+    final dir = Directory(path.join(_withAppRoot(appDir.path), subPath));
+    if (path.equals(dir.path, current.path) || !await dir.exists()) return null;
+    return dir;
+  }
+
+  static Future<bool> _ensurePermission({required bool ask}) async {
+    if (await hasStoragePermission()) return true;
+    if (!ask) return false;
+    await (_asking ??= _askIfDue());
+    return hasStoragePermission();
+  }
+
+  static Future<void> _askIfDue() async {
+    if (!loadData(PrefName.hasCompletedOnboarding)) return;
+    if (loadData(PrefName.storageAsks) >= _maxAsks) return;
+    noteAsked();
+    await requestPermission();
+  }
+
+  static void noteAsked() =>
+      saveData(PrefName.storageAsks, loadData(PrefName.storageAsks) + 1);
 
   static Future<Directory?> getTmpDirectory() async {
     final defaultDirectory = await getDirectory();

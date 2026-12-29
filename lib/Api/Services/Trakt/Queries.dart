@@ -179,7 +179,22 @@ class TraktQueries extends Queries {
   Future<List<Map<String, dynamic>>> _rows(
     String path, {
     Map<String, String>? query,
-  }) async => jsonRows(await client.get(path, query: query)).toList();
+  }) async => jsonRows(await client.getPages(path, query: query)).toList();
+
+  /// Season data only comes with `extended=progress`, which leaves out most of
+  /// the show, so the two answers are joined.
+  Future<List<Map<String, dynamic>>> _watchedShows() async {
+    Object? showId(Map<String, dynamic> row) =>
+        ((row['show'] as Map?)?['ids'] as Map?)?['trakt'];
+    final [full, progress] = await Future.wait([
+      _rows('/sync/watched/shows', query: const {'extended': 'full'}),
+      _rows('/sync/watched/shows', query: const {'extended': 'progress'}),
+    ]);
+    final seasons = {for (final row in progress) showId(row): row['seasons']};
+    return [
+      for (final row in full) {...row, 'seasons': ?seasons[showId(row)]},
+    ];
+  }
 
   Future<Map<String, Media>> _fullSync(String stamp) async {
     const full = {'extended': 'full'};
@@ -192,7 +207,7 @@ class TraktQueries extends Queries {
       ratedShows,
     ] = await Future.wait([
       _rows('/sync/watched/movies', query: full),
-      _rows('/sync/watched/shows', query: full),
+      _watchedShows(),
       _rows('/sync/watchlist/movies', query: full),
       _rows('/sync/watchlist/shows', query: full),
       _rows('/sync/ratings/movies'),

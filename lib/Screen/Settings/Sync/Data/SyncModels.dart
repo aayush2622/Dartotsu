@@ -167,6 +167,7 @@ class SyncItem {
     'progress': progress,
     'score': score,
     'repeat': repeat,
+    'total': total,
     'listId': ?listId,
     if (isPrivate) 'priv': true,
   };
@@ -181,7 +182,9 @@ class SyncItem {
         progress: (j['progress'] as num?)?.toInt() ?? 0,
         score: (j['score'] as num?)?.toInt() ?? 0,
         repeat: (j['repeat'] as num?)?.toInt() ?? 0,
-        total: like.total,
+        total: j.containsKey('total')
+            ? (j['total'] as num?)?.toInt()
+            : like.total,
         listId: (j['listId'] as num?)?.toInt(),
         isPrivate: j['priv'] == true,
         isMovie: like.isMovie,

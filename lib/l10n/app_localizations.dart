@@ -15170,6 +15170,12 @@ abstract class AppLocalizations {
   /// **'Invalid update response'**
   String get updateInvalidResponse;
 
+  /// No description provided for @anilistRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'AniList rate limit reached. Try again in {seconds} seconds.'**
+  String anilistRateLimited(String seconds);
+
   /// No description provided for @commentsRateLimited.
   ///
   /// In en, this message translates to:

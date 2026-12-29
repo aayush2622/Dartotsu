@@ -8283,6 +8283,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get updateInvalidResponse => '更新响应无效';
 
   @override
+  String anilistRateLimited(String seconds) {
+    return 'AniList rate limit reached. Try again in $seconds seconds.';
+  }
+
+  @override
   String get commentsRateLimited => '速率有限';
 
   @override

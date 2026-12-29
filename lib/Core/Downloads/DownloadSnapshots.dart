@@ -37,6 +37,19 @@ class DownloadSnapshots {
     return File(p.join(dir.path, 'media.json'));
   }
 
+  /// A snapshot left beside the downloads when they were written elsewhere, for
+  /// example before storage access was granted.
+  static Future<File?> _beside(String serviceId, String mediaId) async {
+    for (final task in find<DownloadEngine>().tasks) {
+      final path = task.path;
+      if (task.serviceId != serviceId || task.mediaId != mediaId) continue;
+      if (path == null) continue;
+      final file = File(p.join(p.dirname(path), 'media.json'));
+      if (await file.exists()) return file;
+    }
+    return null;
+  }
+
   static Future<Map<String, Object?>?> _readJson(File file) async {
     try {
       if (!await file.exists()) return null;
@@ -54,7 +67,11 @@ class DownloadSnapshots {
   ) async {
     final file = await _file(serviceId, mediaId);
     if (file == null) return null;
-    final json = await _readJson(file);
+    var json = await _readJson(file);
+    if (json == null) {
+      final old = await _beside(serviceId, mediaId);
+      if (old != null) json = await _readJson(old);
+    }
     final media = json?['media'];
     if (media is! Map) return null;
     try {
@@ -85,7 +102,12 @@ class DownloadSnapshots {
     try {
       final file = await _file(serviceId, mediaId, create ? title : null);
       if (file == null) return;
-      final json = await _readJson(file) ?? <String, Object?>{};
+      var json = await _readJson(file);
+      if (json == null) {
+        final old = await _beside(serviceId, mediaId);
+        if (old != null) json = await _readJson(old);
+      }
+      json ??= <String, Object?>{};
       json
         ..['service'] = serviceId
         ..['id'] = mediaId

@@ -9,6 +9,7 @@ import 'package:dartotsu_extension_bridge/toolkit.dart';
 import 'package:path/path.dart' as p;
 
 import '../../Logger.dart';
+import '../Preferences/StorageManager.dart';
 import '../State/State.dart';
 
 const localFolderName = 'other';
@@ -75,7 +76,14 @@ class LocalLibrary {
       final path = await folder();
       final dir = Directory(path);
       if (!await dir.exists()) await dir.create(recursive: true);
-      final found = await Isolate.run(() => scanLocalFolder(path));
+      final old = await StorageManager.fallbackDirectory(
+        'downloads/$localFolderName',
+        dir,
+      );
+      final paths = [path, ?old?.path];
+      final found = await Isolate.run(
+        () => [for (final folder in paths) ...scanLocalFolder(folder)],
+      );
       final next = <ItemType, List<LocalTitle>>{};
       for (final title in found) {
         (next[title.type] ??= []).add(title);

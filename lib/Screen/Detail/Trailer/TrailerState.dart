@@ -19,6 +19,9 @@ import '../../Player/Engine/StreamProxy.dart';
 const _agent =
     'com.google.ios.youtube/20.10.4 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X;)';
 
+/// YouTube asks an app's embedded player to name itself by its own id.
+const _embedReferer = 'https://ani.aayush262.dartotsu';
+
 String? youtubeId(String url) {
   final uri = Uri.tryParse(url.trim());
   if (uri == null) return null;
@@ -174,7 +177,7 @@ class TrailerState extends ScreenState {
         'rel': '0',
         'modestbranding': '1',
       }),
-      headers: const {'Referer': 'https://www.youtube.com/'},
+      headers: const {'Referer': _embedReferer},
     );
     web = c;
     embed.value = true;

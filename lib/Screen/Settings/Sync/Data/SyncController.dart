@@ -524,7 +524,13 @@ class SyncController extends AppController {
     for (final target in targets) {
       final other = target.syncAdapter!;
       try {
-        final targetId = await _targetIdFor(target, other, ids, isAnime);
+        final targetId = await _targetIdFor(
+          target,
+          other,
+          ids,
+          isAnime,
+          media.mainName,
+        );
         if (targetId == null) {
           logger(
             'Instant sync: no ${target.name} id for ${media.id} ($ids)',
@@ -625,6 +631,7 @@ class SyncController extends AppController {
     SyncAdapter other,
     Map<String, int> ids,
     bool isAnime,
+    String title,
   ) async {
     var targetId = switch (ids[other.key]) {
       final native? => other.targetId(native, anime: isAnime),
@@ -635,6 +642,7 @@ class SyncController extends AppController {
       if (targetId != null || ref == null) continue;
       var native = _memory.native(target.id, isAnime, ref, from);
       if (native == null && other.canResolve) {
+        other.noteTitle(from, ref, title);
         final (found, used) = await other.resolveBy(from, [
           ref,
         ], anime: isAnime);
@@ -661,7 +669,13 @@ class SyncController extends AppController {
     for (final target in targets) {
       final other = target.syncAdapter!;
       try {
-        final targetId = await _targetIdFor(target, other, ids, isAnime);
+        final targetId = await _targetIdFor(
+          target,
+          other,
+          ids,
+          isAnime,
+          media.mainName,
+        );
         if (targetId == null) continue;
         await target.getMutations?.deleteFromList(
           want.toMedia(anime: isAnime, idOverride: targetId),
@@ -926,6 +940,9 @@ class SyncController extends AppController {
           (at + adapter.resolveBatch).clamp(0, open.length),
         );
         try {
+          for (final p in chunk) {
+            adapter.noteTitle(from, p.main.ids[from]!, p.main.title);
+          }
           final (found, used) = await adapter.resolveBy(from, [
             for (final p in chunk) p.main.ids[from]!,
           ], anime: isAnime);
