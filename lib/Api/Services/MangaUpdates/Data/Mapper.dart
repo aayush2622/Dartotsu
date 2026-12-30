@@ -72,7 +72,7 @@ class MangaUpdatesExtras {
 
 final mangaUpdatesExtras = Expando<MangaUpdatesExtras>('mangaUpdatesExtras');
 
-String? _coverUrl(Object? image) {
+String? mangaUpdatesCoverUrl(Object? image) {
   if (image is! Map) return null;
   final urlObj = image['url'];
   if (urlObj is Map) {
@@ -149,7 +149,7 @@ Media mapMangaUpdatesSeries(Map<String, dynamic> s) {
     id: '$id',
     name: title,
     nameRomaji: title,
-    cover: _coverUrl(s['image']),
+    cover: mangaUpdatesCoverUrl(s['image']),
     isAdult: isAdult,
     meanScore: bayesian != null && bayesian > 0
         ? (bayesian * 10).round().clamp(0, 100)
@@ -187,7 +187,7 @@ Media mapMangaUpdatesSeries(Map<String, dynamic> s) {
         Media(
           id: '${rec['series_id']}',
           name: '${rec['series_name'] ?? ''}',
-          cover: _coverUrl(rec['series_image']),
+          cover: mangaUpdatesCoverUrl(rec['series_image']),
           shareLink: '${rec['series_url'] ?? ''}',
         ),
   ];

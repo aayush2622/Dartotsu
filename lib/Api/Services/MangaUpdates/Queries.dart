@@ -20,7 +20,8 @@ import 'Data/Mapper.dart';
 import 'Prefs.dart';
 
 const mangaUpdatesPageSize = 20;
-const _listsPerPage = 100;
+const _listsPerPage = 500;
+const _coversPerPage = 100;
 const _readingTypes = ['Manga', 'Manhwa', 'Manhua'];
 const _adultGenres = ['Adult', 'Hentai', 'Smut', 'Lolicon', 'Shotacon'];
 
@@ -227,7 +228,59 @@ class MangaUpdatesQueries extends Queries {
       if (results.isEmpty || out.length >= total) break;
       page++;
     }
+    await _attachCovers(listId, out);
     return out;
+  }
+
+  final _coverCache = <String, String?>{};
+
+  Future<void> _attachCovers(int listId, List<Media> items) async {
+    if (items.isEmpty) return;
+    final missing = {
+      for (final m in items)
+        if ((m.cover ?? '').isEmpty && !_coverCache.containsKey(m.id)) m.id,
+    };
+    if (missing.isNotEmpty) {
+      try {
+        var fetched = 0;
+        var page = 1;
+        while (missing.isNotEmpty) {
+          final res = await client.post('/series/search', {
+            'list': listId,
+            'page': page,
+            'perpage': _coversPerPage,
+          });
+          final results = (res['results'] as List?) ?? const [];
+          for (final r in results) {
+            if (r is! Map || r['record'] is! Map) continue;
+            final record = _record(r['record']);
+            final id = record['series_id'] ?? record['id'];
+            if (id == null) continue;
+            final key = '$id';
+            final cover = mangaUpdatesCoverUrl(record['image']);
+            _coverCache[key] = cover;
+            if (cover != null) missing.remove(key);
+          }
+          fetched += results.length;
+          final total = (res['total_hits'] as num?)?.toInt() ?? 0;
+          if (results.isEmpty) break;
+          if (total > 0 && fetched >= total) break;
+          page++;
+        }
+        if (fetched > 0) {
+          for (final id in missing) {
+            _coverCache[id] = null;
+          }
+        }
+      } catch (e, st) {
+        logError('Queries', e, st);
+      }
+    }
+    for (final media in items) {
+      if ((media.cover ?? '').isNotEmpty) continue;
+      final cover = _coverCache[media.id];
+      if (cover != null) media.cover = cover;
+    }
   }
 
   Future<List<Media>> _loadLibrary() async {
