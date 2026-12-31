@@ -3,6 +3,7 @@ import '../../../Widgets/Components/ScrollConfig.dart';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../Core/Services/Screens/EntityHost.dart';
 import '../../../Utils/Extensions/ContextExtensions.dart';
@@ -11,6 +12,7 @@ import '../../../Utils/Function.dart';
 import '../../../Utils/Functions/CopyToClip.dart';
 import '../../../Widgets/Components/AppBars.dart';
 import '../../../Widgets/Components/CachedNetworkImage.dart';
+import '../../../Widgets/Components/Clickable.dart';
 import '../../../Core/State/State.dart';
 import '../../../Core/ThemeManager/LanguageSwitcher.dart';
 import '../../../Widgets/Components/ScrimOverlay.dart';
@@ -246,23 +248,29 @@ class EntityHeaderDelegate extends SliverPersistentHeaderDelegate {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          _copyableName(
             profile.name,
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-            style: context.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w600,
+            Text(
+              profile.name,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: context.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
           if (profile.nativeName != null &&
               profile.nativeName != profile.name) ...[
             const SizedBox(height: 2),
-            Text(
+            _copyableName(
               profile.nativeName!,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: context.textTheme.bodyMedium?.copyWith(
-                color: scheme.onSurfaceVariant,
+              Text(
+                profile.nativeName!,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: context.textTheme.bodyMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
               ),
             ),
           ],
@@ -291,6 +299,18 @@ class EntityHeaderDelegate extends SliverPersistentHeaderDelegate {
       ),
     );
   }
+
+  Widget _copyableName(String name, Widget child) => Clickable(
+    press: false,
+    behavior: HitTestBehavior.translucent,
+    onLongPress: name.isEmpty
+        ? null
+        : () {
+            HapticFeedback.mediumImpact();
+            copyToClipboard(name);
+          },
+    child: child,
+  );
 
   Widget _count(BuildContext context, IconData icon, int value) {
     final scheme = context.colorScheme;
