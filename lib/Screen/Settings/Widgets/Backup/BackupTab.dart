@@ -54,6 +54,7 @@ class _BackupTabState extends State<BackupTab> {
       snackString(getString.backupProtectedNeedsPassword);
       return;
     }
+    await StorageManager.requestPermission();
     final folder = await StorageManager.getDirectory(
       subPath: 'backups',
       useCustomPath: true,

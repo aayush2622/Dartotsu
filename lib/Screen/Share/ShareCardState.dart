@@ -186,6 +186,7 @@ class ShareCardState extends ScreenState {
     try {
       final bytes = await _capture();
       if (bytes == null) throw StateError('capture failed');
+      await StorageManager.requestPermission();
       final dir = await StorageManager.getDirectory(
         subPath: 'screenshots',
         useCustomPath: true,

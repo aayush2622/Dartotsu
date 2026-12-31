@@ -37,10 +37,26 @@ class StorageManager {
       }
 
       if (Platform.isAndroid) {
-        final hasPermission = await requestPermission();
+        // Lookups (logging, caches, startup) never prompt: useSystemPath=true
+        // stays in app storage. User-triggered saves call requestPermission()
+        // first; if they pass useSystemPath=false, prompt here as a fallback.
+        final hasPermission = !useSystemPath && await hasStoragePermission();
 
-        if (!hasPermission || useSystemPath) {
-          final base = withAppRoot(appDir.path);
+        if (!hasPermission) {
+          if (!useSystemPath && !PrefName.storagePermissionDeclined.value) {
+            final granted = await requestPermission();
+            if (!granted) {
+              // Keep user saves reachable after a decline.
+              final base = withAppRoot(appDir.path);
+              return await ensureDir(path.join(base, subPath ?? ''));
+            }
+          }
+          // Keep user saves reachable after a decline. App-specific external
+          // storage is visible to file managers and ADB; private documents are not.
+          final external = useSystemPath ? null : await getExternalStorageDirectory();
+          final base = external != null
+              ? withAppRoot(external.path)
+              : withAppRoot(appDir.path);
           return await ensureDir(path.join(base, subPath ?? ''));
         }
 
@@ -106,23 +122,26 @@ class StorageManager {
     }
   }
 
-  static Future<bool> requestPermission() async {
+  /// Asks for storage access from a user-triggered save. A decline is remembered
+  /// so later saves fall back without prompting again; [force] is for the
+  /// explicit "grant storage access" row in settings.
+  static Future<bool> requestPermission({bool force = false}) async {
     if (!Platform.isAndroid) return true;
-
-    DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
-    final androidInfo = await deviceInfo.androidInfo;
-    if (androidInfo.version.sdkInt <= 29) {
-      final storagePermission = Permission.storage;
-      if (await storagePermission.isGranted) return true;
-      final storageStatus = await storagePermission.request();
-      return storageStatus.isGranted;
+    if (await hasStoragePermission()) {
+      PrefName.storagePermissionDeclined.value = false;
+      return true;
     }
+    if (!force && PrefName.storagePermissionDeclined.value) return false;
 
-    final manageStoragePermission = Permission.manageExternalStorage;
-
-    if (await manageStoragePermission.isGranted) return true;
-    final manageStorageStatus = await manageStoragePermission.request();
-    return manageStorageStatus.isGranted;
+    final androidInfo = await DeviceInfoPlugin().androidInfo;
+    final permission = androidInfo.version.sdkInt <= 29
+        ? Permission.storage
+        : Permission.manageExternalStorage;
+    final status = await permission.request();
+    final granted = status.isGranted;
+    PrefName.storagePermissionDeclined.value = !granted;
+    if (force && status.isPermanentlyDenied) await openAppSettings();
+    return granted;
   }
 
   static Future<bool> hasStoragePermission() async {

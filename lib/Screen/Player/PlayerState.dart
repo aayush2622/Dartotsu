@@ -1268,6 +1268,7 @@ class PlayerState extends ScreenState {
         RegExp(r'[\\/:*?"<>|]'),
         '',
       );
+      await StorageManager.requestPermission();
       final dir = await StorageManager.getDirectory(
         subPath: 'screenshots',
         useCustomPath: true,

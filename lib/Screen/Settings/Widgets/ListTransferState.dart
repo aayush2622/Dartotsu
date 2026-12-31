@@ -94,6 +94,7 @@ class ExportListsState extends ScreenState {
         final file = await ExternalListService.save(dir!.path, format, bytes);
         shareFile(file.path, 'Dartotsu library');
       } else {
+        await StorageManager.requestPermission();
         final dir = await StorageManager.getDirectory(
           subPath: 'exports',
           useCustomPath: true,
