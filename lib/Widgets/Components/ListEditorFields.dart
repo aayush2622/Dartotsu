@@ -140,9 +140,22 @@ class _ListScoreFieldState extends State<ListScoreField> {
   late final _controller = TextEditingController(
     text: ScoreFormat.current.input(widget.draft.score.value),
   );
+  Disposer? _sub;
+
+  @override
+  void initState() {
+    super.initState();
+    _sub = onChange(widget.draft.score, (v) {
+      final format = ScoreFormat.current;
+      if (format.toRaw(_controller.text) != v) {
+        _controller.text = format.input(v);
+      }
+    });
+  }
 
   @override
   void dispose() {
+    _sub?.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -188,6 +201,83 @@ class _ListScoreFieldState extends State<ListScoreField> {
           suffixText: '/ ${format.max}',
         ),
         onChanged: (v) => widget.draft.score.value = format.toRaw(v),
+      ),
+    );
+  }
+}
+
+class ListAdvancedScoresField extends StatefulWidget {
+  final ListEditorDraft draft;
+
+  const ListAdvancedScoresField({super.key, required this.draft});
+
+  @override
+  State<ListAdvancedScoresField> createState() =>
+      _ListAdvancedScoresFieldState();
+}
+
+class _ListAdvancedScoresFieldState extends State<ListAdvancedScoresField> {
+  final _format = ScoreFormat.current;
+  late final _controllers = {
+    for (final e in widget.draft.advancedScores.entries)
+      e.key: TextEditingController(text: _text(e.value)),
+  };
+
+  String _text(double value) => value <= 0
+      ? ''
+      : value == value.roundToDouble()
+      ? '${value.round()}'
+      : value.toStringAsFixed(1);
+
+  @override
+  void dispose() {
+    for (final c in _controllers.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  void _changed(String name, String text) {
+    final draft = widget.draft;
+    final value = double.tryParse(text) ?? 0;
+    draft.advancedScores[name] = value.clamp(0, _format.max).toDouble();
+    draft.advancedEdited = true;
+    final rated = draft.advancedScores.values.where((v) => v > 0);
+    if (rated.isEmpty) return;
+    final average = rated.reduce((a, b) => a + b) / rated.length;
+    draft.score.value = _format == ScoreFormat.point100
+        ? average.round()
+        : (average * 10).round();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final allowed = _format == ScoreFormat.point100
+        ? RegExp(r'^(100|\d{0,2})$')
+        : RegExp(r'^(10(\.0?)?|\d(\.\d?)?)?$');
+    return ListEditorPad(
+      child: LabeledField(
+        label: getString.advancedScores,
+        child: Column(
+          children: [
+            for (final entry in _controllers.entries)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: TextField(
+                  controller: entry.value,
+                  keyboardType: TextInputType.numberWithOptions(
+                    decimal: _format.decimal,
+                  ),
+                  inputFormatters: [FilteringTextInputFormatter.allow(allowed)],
+                  decoration: InputDecoration(
+                    labelText: entry.key,
+                    suffixText: '/ ${_format.max}',
+                  ),
+                  onChanged: (v) => _changed(entry.key, v),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

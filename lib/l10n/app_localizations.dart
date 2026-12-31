@@ -3248,6 +3248,126 @@ abstract class AppLocalizations {
   /// **'Replace anime and manga names (and their cover and link) with \"Something private\".'**
   String get discordHideTitlesDesc;
 
+  /// No description provided for @discordHideAdult.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide adult titles'**
+  String get discordHideAdult;
+
+  /// No description provided for @discordHideAdultDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Show nothing on Discord while you view, watch or read an adult title.'**
+  String get discordHideAdultDesc;
+
+  /// No description provided for @pressBackAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Press back again to quit'**
+  String get pressBackAgain;
+
+  /// No description provided for @readerWidePages.
+  ///
+  /// In en, this message translates to:
+  /// **'Wide pages'**
+  String get readerWidePages;
+
+  /// No description provided for @readerWideOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as they are'**
+  String get readerWideOff;
+
+  /// No description provided for @readerWideSplit.
+  ///
+  /// In en, this message translates to:
+  /// **'Split in two'**
+  String get readerWideSplit;
+
+  /// No description provided for @readerWideRotate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate to fit'**
+  String get readerWideRotate;
+
+  /// No description provided for @readerWideInvert.
+  ///
+  /// In en, this message translates to:
+  /// **'Other way round'**
+  String get readerWideInvert;
+
+  /// No description provided for @readerWideInvertDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the other half first, or rotate the other way'**
+  String get readerWideInvertDesc;
+
+  /// No description provided for @readerTint.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom color filter'**
+  String get readerTint;
+
+  /// No description provided for @readerTintStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter strength'**
+  String get readerTintStrength;
+
+  /// No description provided for @readerTintStrengthDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'0 turns the filter off'**
+  String get readerTintStrengthDesc;
+
+  /// No description provided for @readerFlash.
+  ///
+  /// In en, this message translates to:
+  /// **'Flash on page change'**
+  String get readerFlash;
+
+  /// No description provided for @readerFlashDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Helps e-ink screens clear ghosting'**
+  String get readerFlashDesc;
+
+  /// No description provided for @readerFlashDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Flash length'**
+  String get readerFlashDuration;
+
+  /// No description provided for @readerFlashEvery.
+  ///
+  /// In en, this message translates to:
+  /// **'Flash every few pages'**
+  String get readerFlashEvery;
+
+  /// No description provided for @readerFlashColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Flash color'**
+  String get readerFlashColor;
+
+  /// No description provided for @readerFlashBlack.
+  ///
+  /// In en, this message translates to:
+  /// **'Black'**
+  String get readerFlashBlack;
+
+  /// No description provided for @readerFlashWhite.
+  ///
+  /// In en, this message translates to:
+  /// **'White'**
+  String get readerFlashWhite;
+
+  /// No description provided for @readerFlashBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'White, then black'**
+  String get readerFlashBoth;
+
   /// No description provided for @listSearchHint.
   ///
   /// In en, this message translates to:
@@ -16537,6 +16657,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Last page'**
   String get shortcutReaderLastPage;
+
+  /// No description provided for @cardSpacing.
+  ///
+  /// In en, this message translates to:
+  /// **'Card spacing'**
+  String get cardSpacing;
+
+  /// No description provided for @anilistNewRecommendations.
+  ///
+  /// In en, this message translates to:
+  /// **'New titles only in Recommended'**
+  String get anilistNewRecommendations;
+
+  /// No description provided for @anilistNewRecommendationsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide titles already on your AniList from the recommended row'**
+  String get anilistNewRecommendationsDesc;
+
+  /// No description provided for @advancedScores.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced scores'**
+  String get advancedScores;
+
+  /// No description provided for @downloadSizeEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'About {size}'**
+  String downloadSizeEstimate(String size);
 }
 
 class _AppLocalizationsDelegate

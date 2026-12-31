@@ -26,6 +26,7 @@ class PresenceStyle {
   final bool buttons;
   final bool timer;
   final bool hideTitles;
+  final bool hideAdult;
   final String activity;
   final String nameMode;
   final String customName;
@@ -46,6 +47,7 @@ class PresenceStyle {
     this.buttons = true,
     this.timer = true,
     this.hideTitles = false,
+    this.hideAdult = false,
     this.activity = 'auto',
     this.nameMode = 'app',
     this.customName = '',
@@ -67,6 +69,7 @@ class PresenceStyle {
     buttons: PrefName.discordButtons.value,
     timer: PrefName.discordTimer.value,
     hideTitles: PrefName.discordHideTitles.value,
+    hideAdult: PrefName.discordHideAdult.value,
     activity: PrefName.discordActivity.value,
     nameMode: discordActivityNameMode(
       userToken: MobileTokenManager.saved,
@@ -86,6 +89,9 @@ class PresenceStyle {
     buttonUrl: PrefName.discordButtonUrl.value,
     privateText: PrefName.discordPrivateText.value,
   );
+
+  bool allows(DiscordPresence presence) =>
+      shows(presence.kind) && !(hideAdult && presence.adult);
 
   bool shows(PresenceKind kind) => switch (kind) {
     PresenceKind.browsing ||
@@ -138,6 +144,7 @@ class DiscordPresence {
   final int? end;
   final bool live;
   final bool sensitive;
+  final bool adult;
   final int statusDisplay;
   final Map<String, String> vars;
   final List<PresenceButton> buttons;
@@ -157,6 +164,7 @@ class DiscordPresence {
     this.end,
     this.live = false,
     this.sensitive = false,
+    this.adult = false,
     this.statusDisplay = 0,
     this.vars = const {},
     this.buttons = const [PresenceButton('Open Dartotsu', discordRepo)],
@@ -174,6 +182,7 @@ class DiscordPresence {
   factory DiscordPresence.viewing(Media media) => DiscordPresence(
     kind: PresenceKind.viewing,
     sensitive: true,
+    adult: _adult(media),
     details: media.mainName,
     state: media.isAnime ? 'Viewing an anime' : 'Viewing a manga',
     largeImage: media.cover ?? discordLogo,
@@ -201,6 +210,7 @@ class DiscordPresence {
       kind: PresenceKind.reading,
       type: PresenceType.watching,
       sensitive: true,
+      adult: _adult(media),
       details: media.mainName,
       state: 'Chapter $number/${total ?? '?'}',
       largeImage: media.cover ?? discordLogo,
@@ -245,6 +255,7 @@ class DiscordPresence {
       kind: media.isAnime ? PresenceKind.watching : PresenceKind.reading,
       type: media.isAnime ? PresenceType.watching : PresenceType.playing,
       sensitive: true,
+      adult: _adult(media),
       details: media.mainName,
       state: state,
       largeImage: thumbnail ?? media.cover ?? discordLogo,
@@ -271,6 +282,9 @@ class DiscordPresence {
       buttons: _buttons(media, media.isAnime ? 'View anime' : 'View manga'),
     );
   }
+
+  static bool _adult(Media media) =>
+      media.isAdult || media.genres.contains('Hentai');
 
   static List<PresenceButton> _buttons(Media media, String label) => [
     if (media.webLink.startsWith('http')) PresenceButton(label, media.webLink),
@@ -312,6 +326,7 @@ class DiscordPresence {
     end: end == null ? this.end : end(),
     live: live,
     sensitive: sensitive,
+    adult: adult,
     statusDisplay: statusDisplay ?? this.statusDisplay,
     vars: vars,
     buttons: buttons ?? this.buttons,
@@ -421,6 +436,7 @@ class DiscordPresence {
       other.end == end &&
       other.live == live &&
       other.sensitive == sensitive &&
+      other.adult == adult &&
       other.statusDisplay == statusDisplay &&
       _same(other.buttons, buttons);
 
@@ -447,6 +463,7 @@ class DiscordPresence {
     end,
     live,
     sensitive,
+    adult,
     statusDisplay,
     Object.hashAll(buttons),
   );

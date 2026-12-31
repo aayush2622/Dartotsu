@@ -20,13 +20,26 @@ class ReaderPage extends ReaderItem {
   final int count;
   final PageUrl url;
 
+  /// Which side of a split wide page this is: 0 left, 1 right.
+  final int? half;
+
   const ReaderPage({
     required this.segment,
     required this.chapter,
     required this.page,
     required this.count,
     required this.url,
+    this.half,
   });
+
+  ReaderPage asHalf(int side) => ReaderPage(
+    segment: segment,
+    chapter: chapter,
+    page: page,
+    count: count,
+    url: url,
+    half: side,
+  );
 }
 
 class ReaderSpread extends ReaderItem {
@@ -54,12 +67,18 @@ List<ReaderItem> buildReaderItems(
   bool spreads = false,
   bool startGap = true,
   int Function(int chapter)? nextOf,
+  int? Function(int chapter)? previousOf,
+  Set<String> wide = const {},
+  int firstHalf = 0,
 }) {
   if (segments.isEmpty) return const [];
   final items = <ReaderItem>[];
   final first = segments.first.chapter;
-  if (first > 0 && startGap) {
-    items.add(ReaderGap(chapter: first, target: first - 1, atStart: true));
+  final previous = previousOf != null
+      ? previousOf(first)
+      : (first > 0 ? first - 1 : null);
+  if (previous != null && startGap) {
+    items.add(ReaderGap(chapter: first, target: previous, atStart: true));
   }
   for (final (s, segment) in segments.indexed) {
     final pages = [
@@ -84,7 +103,14 @@ List<ReaderItem> buildReaderItems(
         }
       }
     } else {
-      items.addAll(pages);
+      for (final page in pages) {
+        if (wide.contains(page.url.url)) {
+          items.add(page.asHalf(firstHalf));
+          items.add(page.asHalf(1 - firstHalf));
+        } else {
+          items.add(page);
+        }
+      }
     }
     final next = nextOf?.call(segment.chapter) ?? segment.chapter + 1;
     items.add(

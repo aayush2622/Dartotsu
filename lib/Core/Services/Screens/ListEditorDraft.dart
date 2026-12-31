@@ -15,8 +15,14 @@ class ListEditorDraft {
   final startedAt = Live<Date?>(null);
   final completedAt = Live<Date?>(null);
   final customLists = <String, bool>{}.liveMap;
+  final advancedScores = <String, double>{}.liveMap;
+  bool advancedEdited = false;
 
-  ListEditorDraft(Media media, {Map<String, bool> customLists = const {}}) {
+  ListEditorDraft(
+    Media media, {
+    Map<String, bool> customLists = const {},
+    Map<String, double> advancedScores = const {},
+  }) {
     status.value = media.userStatus ?? 'PLANNING';
     progress.value = media.userProgress ?? 0;
     volume.value = media.userVolume ?? 0;
@@ -28,6 +34,7 @@ class ListEditorDraft {
     startedAt.value = media.userStartedAt;
     completedAt.value = media.userCompletedAt;
     this.customLists.addAll(customLists);
+    this.advancedScores.addAll(advancedScores);
   }
 
   List<String> get selectedCustomLists => [
@@ -46,7 +53,11 @@ class ListEditorDraft {
     final notes = media.notes;
     final startedAt = media.userStartedAt;
     final completedAt = media.userCompletedAt;
+    final advanced = media.advancedScores;
+    final advancedEdit = media.advancedScoresEdited;
     return () => media
+      ..advancedScores = advanced
+      ..advancedScoresEdited = advancedEdit
       ..userStatus = status
       ..userProgress = progress
       ..userVolume = volume
@@ -86,5 +97,10 @@ class ListEditorDraft {
       ..notes = notes.value
       ..userStartedAt = nextStarted
       ..userCompletedAt = nextCompleted;
+    if (advancedEdited) {
+      media
+        ..advancedScores = {...advancedScores}
+        ..advancedScoresEdited = true;
+    }
   }
 }

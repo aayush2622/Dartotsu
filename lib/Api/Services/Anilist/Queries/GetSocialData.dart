@@ -36,28 +36,40 @@ extension on AnilistQueries {
   Future<SocialProfile?> _socialBundle({String? id, String? name}) async {
     final userId = id != null ? int.tryParse(id) : await _userIdByName(name!);
     if (userId == null) return null;
-    if (AnilistPref.queryLoadMode.value != QueryLoadMode.stacked) {
-      final user = await _socialProfile(id: '$userId');
-      if (user == null) return null;
-      Future<T?> soft<T>(Future<T> Function() run) async {
-        try {
-          return await run();
-        } catch (e, st) {
-          logError('GetSocialData', e, st);
-          return null;
-        }
+    if (!splitsQueries('profile')) {
+      try {
+        return await _oneBigBundle(userId);
+      } on AnilistException catch (e) {
+        if (!_refuse('profile', e)) rethrow;
       }
-
-      final results = await Future.wait<Object?>([
-        soft(() => _socialFavourites(user.id)),
-        soft(() => _activityHistory(user.id)),
-      ]);
-      return SocialProfile(
-        user,
-        favourites: results[0] as SocialFavourites?,
-        history: results[1] as List<ActivityDay>?,
-      );
     }
+    return _splitBundle(userId);
+  }
+
+  Future<SocialProfile?> _splitBundle(int userId) async {
+    final user = await _socialProfile(id: '$userId');
+    if (user == null) return null;
+    Future<T?> soft<T>(Future<T> Function() run) async {
+      try {
+        return await run();
+      } catch (e, st) {
+        logError('GetSocialData', e, st);
+        return null;
+      }
+    }
+
+    final results = await Future.wait<Object?>([
+      soft(() => _socialFavourites(user.id)),
+      soft(() => _activityHistory(user.id)),
+    ]);
+    return SocialProfile(
+      user,
+      favourites: results[0] as SocialFavourites?,
+      history: results[1] as List<ActivityDay>?,
+    );
+  }
+
+  Future<SocialProfile?> _oneBigBundle(int userId) async {
     final data = await client.query(
       _querySocialBundle,
       variables: {'id': userId, 'page': 1},
@@ -293,8 +305,7 @@ query (\$id: Int!, \$page: Int) {
       ActivityScope.sent =>
         'type: MESSAGE, messengerId: ${int.parse(userId!)},',
       ActivityScope.global => 'isFollowing: false, hasRepliesOrTypeText: true,',
-      ActivityScope.following =>
-        'isFollowing: true, type_in: [TEXT, ANIME_LIST, MANGA_LIST, MEDIA_LIST],',
+      ActivityScope.following => 'isFollowing: true, type_in: [TEXT, ANIME_LIST, MANGA_LIST, MEDIA_LIST],',
     };
     final data = await client.query('''
 {

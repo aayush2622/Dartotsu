@@ -103,6 +103,12 @@ class AnilistPref {
     PrefLocation.OTHER,
   );
 
+  static const newRecommendations = Pref(
+    'anilistNewRecommendations',
+    false,
+    PrefLocation.OTHER,
+  );
+
   static bool get excludeListActive =>
       excludeList.value && token.value.isNotEmpty;
 }

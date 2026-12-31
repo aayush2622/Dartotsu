@@ -58,6 +58,40 @@ class AnilistQueries extends Queries {
   final ({String rowOrder, String titleLanguage}) Function() listPrefs;
 
   final MediaIndexClient _mediaIndex = MediaIndexClient();
+  final _refused = <String>{};
+
+  bool splitsQueries(String kind) =>
+      AnilistPref.queryLoadMode.value == QueryLoadMode.sequential ||
+      _refused.contains(kind);
+
+  bool _refuse(String kind, AnilistException error) {
+    if (!error.tooComplex) return false;
+    _refused.add(kind);
+    logger('AniList refused the one big $kind query, splitting it: $error');
+    return true;
+  }
+
+  List<SectionJob> _oneBigOrSplit(
+    String kind,
+    SectionJob oneBig,
+    List<SectionJob> split,
+  ) {
+    if (splitsQueries(kind)) return split;
+    return [
+      () async {
+        try {
+          return await oneBig();
+        } on AnilistException catch (e) {
+          if (!_refuse(kind, e)) rethrow;
+          final out = <String, List<Media>>{};
+          await for (final (_, patch) in runSectionJobsIndexed(split)) {
+            out.addAll(patch);
+          }
+          return out;
+        }
+      },
+    ];
+  }
 
   AnilistQueries(
     this.client, {

@@ -122,12 +122,16 @@ class GroupedStreams extends StatefulWidget {
   final int selected;
   final ValueChanged<int> onPick;
 
+  /// Extra text for a row, by stream url.
+  final Map<String, String> notes;
+
   const GroupedStreams({
     super.key,
     required this.list,
     required this.icon,
     required this.onPick,
     this.selected = -1,
+    this.notes = const {},
   });
 
   @override
@@ -139,14 +143,17 @@ class _GroupedStreamsState extends State<GroupedStreams> {
 
   Widget _tile(int index, int position, int count) {
     final video = widget.list[index];
+    final details = [
+      if (video.quality.isNotEmpty && video.quality != video.title)
+        video.quality,
+      ?widget.notes[video.url],
+    ].join(' • ');
     return SheetTile(
       tinted: true,
       radius: groupedRadius(position, count),
       leading: Icon(widget.icon),
       title: Text(hosterTitle(video)),
-      subtitle: video.quality.isNotEmpty && video.quality != video.title
-          ? Text(video.quality)
-          : null,
+      subtitle: details.isEmpty ? null : Text(details),
       selected: index == widget.selected,
       onTap: () => widget.onPick(index),
       onLongPress: () => unawaited(showExternalPlayerSheet(context, video)),

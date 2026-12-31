@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/painting.dart';
 
 import '../../../Core/Preferences/PrefManager.dart';
@@ -15,6 +17,9 @@ const readerBackgrounds = ['black', 'gray', 'white', 'theme'];
 const readerFilters = ['none', 'grayscale', 'invert', 'sepia'];
 const readerFilterQualities = ['none', 'low', 'medium', 'high', 'lanczos'];
 const readerOrientations = ['free', 'portrait', 'landscape'];
+const readerWideModes = ['off', 'split', 'rotate'];
+const readerFlashColors = ['black', 'white', 'both'];
+const readerDefaultTint = 0xFF9E50;
 const novelThemes = ['theme', 'light', 'sepia', 'dark', 'black'];
 const novelAligns = ['start', 'center', 'justify', 'end'];
 
@@ -129,6 +134,22 @@ class ReaderSettings {
   set longPressSave(bool v) => _v['longPressSave'] = v;
   bool get volumeKeys => _get('volumeKeys', false);
   set volumeKeys(bool v) => _v['volumeKeys'] = v;
+  String get widePages => _get('widePages', 'off');
+  set widePages(String v) => _v['widePages'] = v;
+  bool get wideInvert => _get('wideInvert', false);
+  set wideInvert(bool v) => _v['wideInvert'] = v;
+  bool get flash => _get('flash', false);
+  set flash(bool v) => _v['flash'] = v;
+  int get flashDuration => _get('flashDuration', 100).clamp(20, 1000);
+  set flashDuration(int v) => _v['flashDuration'] = v;
+  int get flashEvery => math.max(1, _get('flashEvery', 1));
+  set flashEvery(int v) => _v['flashEvery'] = v;
+  String get flashColor => _get('flashColor', 'black');
+  set flashColor(String v) => _v['flashColor'] = v;
+  int get tint => _get('tint', readerDefaultTint) & 0xFFFFFF;
+  set tint(int v) => _v['tint'] = v & 0xFFFFFF;
+  int get tintStrength => _get('tintStrength', 0).clamp(0, 80);
+  set tintStrength(int v) => _v['tintStrength'] = v;
   int get autoScrollSpeed => _get('autoScrollSpeed', 4);
   set autoScrollSpeed(int v) => _v['autoScrollSpeed'] = v;
   bool get saveProgress => _get('saveProgress', true);

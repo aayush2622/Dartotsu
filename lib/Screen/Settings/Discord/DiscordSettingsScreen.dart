@@ -479,6 +479,12 @@ class _DiscordSettingsScreenState extends BaseScreen<DiscordSettingsScreen>
           value: hide,
           onChanged: (v) => PrefName.discordHideTitles.rx.value = v,
         ),
+        DToggle(
+          title: getString.discordHideAdult,
+          subtitle: getString.discordHideAdultDesc,
+          value: PrefName.discordHideAdult.rx.value,
+          onChanged: (v) => PrefName.discordHideAdult.rx.value = v,
+        ),
         if (hide)
           DLabeled(
             title: getString.dcPrivateText,

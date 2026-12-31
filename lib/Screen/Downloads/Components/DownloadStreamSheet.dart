@@ -2,10 +2,12 @@ import 'package:dartotsu_extension_bridge/Models/Video.dart' as v;
 import 'package:dartotsu_extension_bridge/dartotsu_extension_bridge.dart';
 import 'package:flutter/material.dart';
 
+import '../../../Core/Downloads/StreamSize.dart';
 import '../../../Core/State/State.dart';
 import '../../../Core/ThemeManager/LanguageSwitcher.dart';
 import '../../../Logger.dart';
 import '../../../Utils/Extensions/ContextExtensions.dart';
+import '../../../Utils/Function.dart';
 import '../../../Utils/Functions/NavigateToScreen.dart';
 import '../../../Widgets/Components/AppSheet.dart';
 import '../../../Widgets/Components/EmptyState.dart';
@@ -31,6 +33,7 @@ class DownloadStreamSheet extends StatefulWidget {
 class _DownloadStreamSheetState extends State<DownloadStreamSheet> {
   final _feed = Live<StreamFeed?>(null);
   final _error = Live<String?>(null);
+  final _sizes = <String, String>{}.liveMap;
 
   @override
   void initState() {
@@ -55,10 +58,14 @@ class _DownloadStreamSheetState extends State<DownloadStreamSheet> {
       if (!mounted || _feed.value != feed) return;
       logger('Download streams: ${list.length}', tag: 'DOWNLOAD');
       if (list.length == 1) {
-        popPage(context, StreamPick(list, 0));
+        final only = list.first;
+        if (!await _measure(only)) {
+          if (mounted) popPage(context, StreamPick(list, 0));
+        }
         return;
       }
       if (list.isEmpty) _error.value = getString.playerNoStreams;
+      await _measureAll(list);
     } catch (e, st) {
       logger(
         'Download streams failed: $e\n$st',
@@ -67,6 +74,24 @@ class _DownloadStreamSheetState extends State<DownloadStreamSheet> {
       );
       if (mounted) _error.value = e.toString();
     }
+  }
+
+  Future<bool> _measure(v.Video video) async {
+    final size = await directStreamSize(video.url, video.headers);
+    if (size == null || !mounted) return false;
+    _sizes[video.url] = formatBytes(size);
+    return true;
+  }
+
+  Future<void> _measureAll(List<v.Video> list) async {
+    final queue = list.take(16).toList();
+    Future<void> worker() async {
+      while (mounted && queue.isNotEmpty) {
+        await _measure(queue.removeAt(0));
+      }
+    }
+
+    await Future.wait([worker(), worker(), worker()]);
   }
 
   @override
@@ -116,6 +141,7 @@ class _DownloadStreamSheetState extends State<DownloadStreamSheet> {
             if (!feed.done.value) const LinearProgressIndicator(),
             GroupedStreams(
               list: list,
+              notes: {..._sizes},
               icon: Icons.download_rounded,
               onPick: (i) => popPage(context, StreamPick(feed.videos.value, i)),
             ),

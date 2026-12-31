@@ -42,6 +42,9 @@ class CardStyle {
   final double radius;
   final int titleLines;
 
+  /// Multiplier for the gap between cards in shelves and grids.
+  final double spacing;
+
   /// Cover + title only — hides score, progress, airing dot and the info line.
   final bool compact;
 
@@ -60,6 +63,7 @@ class CardStyle {
     this.aspect = 1.5,
     this.radius = 14,
     this.titleLines = 2,
+    this.spacing = 1.0,
     this.compact = false,
     this.progress = CardProgressStyle.pill,
     this.scoreCorner = CardCorner.topLeft,
@@ -77,6 +81,7 @@ class CardStyle {
     double? aspect,
     double? radius,
     int? titleLines,
+    double? spacing,
     bool? compact,
     CardProgressStyle? progress,
     CardCorner? scoreCorner,
@@ -92,6 +97,7 @@ class CardStyle {
     aspect: aspect ?? this.aspect,
     radius: radius ?? this.radius,
     titleLines: titleLines ?? this.titleLines,
+    spacing: spacing ?? this.spacing,
     compact: compact ?? this.compact,
     progress: progress ?? this.progress,
     scoreCorner: scoreCorner ?? this.scoreCorner,
@@ -197,6 +203,7 @@ class CardStyle {
     'aspect': aspect,
     'radius': radius,
     'titleLines': titleLines,
+    'spacing': spacing,
     'compact': compact,
     'progress': progress.name,
     'scoreCorner': scoreCorner.name,
@@ -220,6 +227,7 @@ class CardStyle {
       aspect: (j['aspect'] as num?)?.toDouble() ?? 1.5,
       radius: (j['radius'] as num?)?.toDouble() ?? 16,
       titleLines: (j['titleLines'] as num?)?.toInt() ?? 2,
+      spacing: (j['spacing'] as num?)?.toDouble() ?? 1.0,
       compact: j['compact'] as bool? ?? false,
       progress: progress,
       scoreCorner: pick(

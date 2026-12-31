@@ -38,13 +38,10 @@ extension on AnilistQueries {
 
   List<SectionJob> _browseJobs({required bool anime}) {
     final rails = _enabledRails(anime: anime);
-    if (AnilistPref.queryLoadMode.value == QueryLoadMode.stacked) {
-      return [() => _fetchRails(rails)];
-    }
-    return [
+    return _oneBigOrSplit(anime ? 'anime' : 'manga', () => _fetchRails(rails), [
       for (var i = 0; i < rails.length; i += 2)
         () => _fetchRails(rails.sublist(i, min(i + 2, rails.length))),
-    ];
+    ]);
   }
 
   Future<Map<String, List<Media>>> _fetchRails(List<_BrowseRail> rails) async {

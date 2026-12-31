@@ -1839,6 +1839,29 @@ class PlayerState extends ScreenState {
 
   bool get hasChapters => shownChapters.isNotEmpty || stamps.isNotEmpty;
 
+  void seekChapter(int step) {
+    final chapters = shownChapters;
+    final marks = chapters.isNotEmpty
+        ? [for (final c in chapters) c.start]
+        : [
+            for (final s in stamps.value) ...[s.start, s.end],
+          ];
+    marks.sort();
+    final at = shownPosition.inMilliseconds / 1000;
+    double? target;
+    for (final mark in step > 0 ? marks : marks.reversed) {
+      if (step > 0 ? mark > at + 0.5 : mark < at - 3) {
+        target = mark;
+        break;
+      }
+    }
+    if (target == null) return;
+    unawaited(HapticFeedback.selectionClick());
+    final title = chapters.where((c) => c.start == target).firstOrNull?.title;
+    if (title != null && title.isNotEmpty) flashOsd(title);
+    seekTo(Duration(milliseconds: (target * 1000).round()));
+  }
+
   Future<void> setColor(ColorValues values) async {
     updateSettings((s) => s.color = values);
     colorValues.value = values;

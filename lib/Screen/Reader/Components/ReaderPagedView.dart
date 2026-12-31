@@ -35,13 +35,20 @@ class _ReaderPagedViewState extends State<ReaderPagedView> {
     _lastPage = state.current.value;
     _controller = PageController(initialPage: _lastPage);
     state.jumper = _jump;
+    state.snapper = _snap;
   }
 
   @override
   void dispose() {
     if (state.jumper == _jump) state.jumper = null;
+    if (state.snapper == _snap) state.snapper = null;
     _controller.dispose();
     super.dispose();
+  }
+
+  void _snap(int index) {
+    _lastPage = index;
+    if (_controller.hasClients) _controller.jumpToPage(index);
   }
 
   Future<void> _jump(int index) async {
@@ -172,8 +179,9 @@ class _ReaderPagedViewState extends State<ReaderPagedView> {
         );
       case ReaderPage page:
         return ReaderZoom(
-          key: ValueKey('${page.chapter}-${page.page}'),
+          key: ValueKey('${page.chapter}-${page.page}-${page.half}'),
           page: page.url,
+          half: page.half,
           scale: settings.scale,
           doubleTap: settings.doubleTapZoom,
           onZoom: (z) => _zoomed.value = z,

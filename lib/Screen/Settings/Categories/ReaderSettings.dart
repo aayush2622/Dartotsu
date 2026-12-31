@@ -62,6 +62,18 @@ String readerFilterQualityLabel(String id) => switch (id) {
   _ => getString.readerFilterQualityMedium,
 };
 
+String readerWideLabel(String id) => switch (id) {
+  'split' => getString.readerWideSplit,
+  'rotate' => getString.readerWideRotate,
+  _ => getString.readerWideOff,
+};
+
+String readerFlashColorLabel(String id) => switch (id) {
+  'white' => getString.readerFlashWhite,
+  'both' => getString.readerFlashBoth,
+  _ => getString.readerFlashBlack,
+};
+
 String readerOrientationLabel(String id) => switch (id) {
   'portrait' => getString.readerOrientationPortrait,
   'landscape' => getString.readerOrientationLandscape,
@@ -219,6 +231,23 @@ List<Setting> mangaReaderRows(
       s.cropBorders,
       (v) => update((x) => x.cropBorders = v),
     ),
+    choiceSetting<String>(
+      context,
+      name: getString.readerWidePages,
+      icon: Icons.vertical_split_rounded,
+      value: s.widePages,
+      values: readerWideModes,
+      label: readerWideLabel,
+      onPick: (v) => update((x) => x.widePages = v),
+    ),
+    if (s.widePages != 'off')
+      switchSetting(
+        getString.readerWideInvert,
+        getString.readerWideInvertDesc,
+        Icons.swap_horiz_rounded,
+        s.wideInvert,
+        (v) => update((x) => x.wideInvert = v),
+      ),
     switchSetting(
       getString.readerLongPressSave,
       getString.readerLongPressSaveDesc,
@@ -313,6 +342,58 @@ List<Setting> mangaReaderRows(
       80,
       (v) => update((x) => x.dim = v),
     ),
+    colorSetting(
+      context,
+      getString.readerTint,
+      Icons.palette_outlined,
+      0xFF000000 | s.tint,
+      (v) => update((x) => x.tint = v),
+    ),
+    sliderSetting(
+      getString.readerTintStrength,
+      getString.readerTintStrengthDesc,
+      Icons.opacity_rounded,
+      s.tintStrength,
+      0,
+      80,
+      (v) => update((x) => x.tintStrength = v),
+    ),
+    switchSetting(
+      getString.readerFlash,
+      getString.readerFlashDesc,
+      Icons.flash_on_rounded,
+      s.flash,
+      (v) => update((x) => x.flash = v),
+    ),
+    if (s.flash) ...[
+      sliderSetting(
+        getString.readerFlashDuration,
+        '${s.flashDuration} ms',
+        Icons.timer_outlined,
+        s.flashDuration,
+        50,
+        600,
+        (v) => update((x) => x.flashDuration = v),
+      ),
+      sliderSetting(
+        getString.readerFlashEvery,
+        '${s.flashEvery}',
+        Icons.pin_rounded,
+        s.flashEvery,
+        1,
+        10,
+        (v) => update((x) => x.flashEvery = v),
+      ),
+      choiceSetting<String>(
+        context,
+        name: getString.readerFlashColor,
+        icon: Icons.format_color_fill_rounded,
+        value: s.flashColor,
+        values: readerFlashColors,
+        label: readerFlashColorLabel,
+        onPick: (v) => update((x) => x.flashColor = v),
+      ),
+    ],
     switchSetting(
       getString.readerPageNumber,
       getString.readerPageNumberDesc,

@@ -275,6 +275,8 @@ class ListEditorScreenView {
 
   Map<String, bool> customLists(Media media) => const {};
 
+  Map<String, double> advancedScores(Media media) => const {};
+
   List<ScreenWidget> build(Media media, ListEditorDraft draft) => [
     ScreenWidget.extra(
       ListStatusField(
@@ -286,6 +288,8 @@ class ListEditorScreenView {
       ListProgressField(draft: draft, total: media.totalUnits),
     ),
     ScreenWidget.extra(ListScoreField(draft: draft)),
+    if (draft.advancedScores.isNotEmpty)
+      ScreenWidget.extra(ListAdvancedScoresField(draft: draft)),
     if (advanced) ScreenWidget.extra(ListDatesField(draft: draft)),
     if (advanced) ...[
       ScreenWidget.extra(ListPrivateField(draft: draft)),

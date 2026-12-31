@@ -190,8 +190,8 @@ query {
     }
     mediaListOptions {
       scoreFormat rowOrder
-      animeList { customLists }
-      mangaList { customLists }
+      animeList { customLists advancedScoring advancedScoringEnabled }
+      mangaList { customLists advancedScoring advancedScoringEnabled }
     }
     statistics { anime { episodesWatched } manga { chaptersRead } }
   }

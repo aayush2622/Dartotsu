@@ -128,6 +128,13 @@ void _applyEntry(Media media, Map<String, dynamic>? entry) {
       mapAnilistDate(entry['startedAt']) ?? media.userStartedAt;
   media.userCompletedAt =
       mapAnilistDate(entry['completedAt']) ?? media.userCompletedAt;
+  final advanced = entry['advancedScores'];
+  if (advanced is Map) {
+    media.advancedScores = {
+      for (final e in advanced.entries)
+        '${e.key}': (e.value as num?)?.toDouble() ?? 0,
+    };
+  }
   final custom = entry['customLists'];
   if (media is AnilistMedia && custom is Map) {
     media.inCustomListsOf = custom.map(
@@ -149,6 +156,7 @@ const anilistAuthorRoles = ['Original Creator', 'Story & Art', 'Story', 'Art'];
 
 void mapAnilistDetail(Media media, Map<String, dynamic> json) {
   media.source = json['source'] as String? ?? media.source;
+  media.isAdult = json['isAdult'] as bool? ?? media.isAdult;
   media.status = json['status'] as String? ?? media.status;
   media.countryOfOrigin =
       json['countryOfOrigin'] as String? ?? media.countryOfOrigin;

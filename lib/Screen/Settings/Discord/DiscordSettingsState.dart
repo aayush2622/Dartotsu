@@ -101,6 +101,7 @@ class DiscordSettingsState extends ScreenState {
     PrefName.discordButtons.rx,
     PrefName.discordTimer.rx,
     PrefName.discordHideTitles.rx,
+    PrefName.discordHideAdult.rx,
     PrefName.discordActivity.rx,
     PrefName.discordStatus.rx,
     PrefName.discordLive.rx,

@@ -133,7 +133,7 @@ class _CardStyleScreenState extends BaseScreen<CardStyleScreen>
                       )
                     else
                       c,
-                    SizedBox(width: Dimens.cardGap),
+                    SizedBox(width: s.gap),
                   ],
                 ],
               ),
@@ -283,6 +283,14 @@ class _CardStyleScreenState extends BaseScreen<CardStyleScreen>
             max: 28,
             valueLabel: '${s.radius.round()}',
             onChanged: (v) => state.edit((c) => c.copyWith(radius: v)),
+          ),
+          LabeledSlider(
+            label: getString.cardSpacing,
+            value: s.spacing,
+            min: 0.2,
+            max: 1.6,
+            valueLabel: '${(s.spacing * 100).round()}%',
+            onChanged: (v) => state.edit((c) => c.copyWith(spacing: v)),
           ),
         ],
       ),

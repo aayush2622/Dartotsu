@@ -41,14 +41,11 @@ extension on AnilistQueries {
       return chunk;
     };
 
-    if (AnilistPref.queryLoadMode.value == QueryLoadMode.stacked) {
-      return [job(sections), ?sequel];
-    }
-    return [
+    final pairs = [
       for (var i = 0; i < sections.length; i += 2)
         job(sections.sublist(i, min(i + 2, sections.length))),
-      ?sequel,
     ];
+    return [..._oneBigOrSplit('home', job(sections), pairs), ?sequel];
   }
 
   Future<Map<String, List<Media>>> _parseSections(
@@ -60,6 +57,7 @@ extension on AnilistQueries {
     'removeList': AnilistPref.removeList.value,
     'hidePrivate': AnilistPref.hidePrivate.value,
     'excludeList': AnilistPref.excludeListActive,
+    'newRecommendations': AnilistPref.newRecommendations.value,
     'continueAnime': anilistContinueOrder.read(anime: true),
     'continueManga': anilistContinueOrder.read(anime: false),
   });
@@ -113,6 +111,7 @@ Map<String, List<Media>> _parseHome(Map<String, dynamic> args) {
   final removeList = (args['removeList'] as List).cast<String>().toSet();
   final hidePrivate = args['hidePrivate'] as bool;
   final excludeList = args['excludeList'] as bool;
+  final newRecommendations = args['newRecommendations'] as bool;
   final out = <String, List<Media>>{};
   final hidden = <Media>[];
 
@@ -151,7 +150,10 @@ Map<String, List<Media>> _parseHome(Map<String, dynamic> args) {
       ),
       'Favourite Anime' => _favouriteMedia(data['favoriteAnime'], anime: true),
       'Favourite Manga' => _favouriteMedia(data['favoriteManga'], anime: false),
-      'Recommended' => _recommended(data, newOnly: excludeList),
+      'Recommended' => _recommended(
+        data,
+        newOnly: excludeList || newRecommendations,
+      ),
       _ => const <Media>[],
     };
     out[section] = keep(media);

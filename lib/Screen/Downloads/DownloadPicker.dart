@@ -10,6 +10,7 @@ import '../../Core/Downloads/DownloadEngine.dart';
 import '../../Core/Downloads/DownloadSnapshots.dart';
 import '../../Core/Downloads/DownloadQueue.dart';
 import '../../Core/Downloads/DownloadTask.dart';
+import '../../Core/Downloads/StreamSize.dart';
 
 import 'package:dartotsu_extension_bridge/toolkit.dart';
 
@@ -18,6 +19,7 @@ import 'package:dartotsu_extension_bridge/downloads.dart';
 import '../../Core/State/State.dart';
 import '../../Core/ThemeManager/LanguageSwitcher.dart';
 import '../../Logger.dart';
+import '../../Utils/Function.dart';
 import '../../Utils/Functions/SnackBar.dart';
 import '../../Widgets/Components/AlertDialogBuilder.dart';
 import '../../Widgets/Components/ChoiceSheet.dart';
@@ -145,13 +147,21 @@ Future<void> downloadUnits(
       if (variants.length > 1) {
         final sorted = [...variants]
           ..sort((a, b) => b.bandwidth.compareTo(a.bandwidth));
+        final seconds = await hlsDuration(sorted.first, video.headers);
+        String? estimate(HlsVariant variant) =>
+            seconds == null || variant.bandwidth <= 0
+            ? null
+            : getString.downloadSizeEstimate(
+                formatBytes((variant.bandwidth * seconds / 8).round()),
+              );
         final picked = await showChoiceSheet<int>(
           live(),
           title: getString.playerQuality,
           icon: Icons.hd_rounded,
           selected: 0,
           options: [
-            for (final (i, v) in sorted.indexed) ChoiceOption(i, v.label),
+            for (final (i, v) in sorted.indexed)
+              ChoiceOption(i, v.label, subtitle: estimate(v)),
           ],
         );
         if (picked == null) return;

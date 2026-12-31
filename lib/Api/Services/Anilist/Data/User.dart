@@ -30,6 +30,10 @@ class AnilistUser implements ServiceUser {
   final List<String> animeCustomLists;
   final List<String> mangaCustomLists;
 
+  /// Category names, empty when advanced scoring is off for that type.
+  final List<String> animeAdvancedScoring;
+  final List<String> mangaAdvancedScoring;
+
   const AnilistUser({
     required this.id,
     required this.name,
@@ -50,6 +54,8 @@ class AnilistUser implements ServiceUser {
     this.rowOrder = 'score',
     this.animeCustomLists = const [],
     this.mangaCustomLists = const [],
+    this.animeAdvancedScoring = const [],
+    this.mangaAdvancedScoring = const [],
   });
 
   @override
@@ -57,6 +63,12 @@ class AnilistUser implements ServiceUser {
 
   static List<String> _lists(Object? list) =>
       ((list as Map?)?['customLists'] as List?)?.cast<String>() ?? const [];
+
+  static List<String> _scoring(Object? list) {
+    final map = list as Map?;
+    if (map?['advancedScoringEnabled'] != true) return const [];
+    return (map?['advancedScoring'] as List?)?.cast<String>() ?? const [];
+  }
 
   factory AnilistUser.fromViewer(Map<String, dynamic> viewer) {
     final avatar = viewer['avatar'];
@@ -89,6 +101,8 @@ class AnilistUser implements ServiceUser {
       rowOrder: listOptions?['rowOrder'] as String? ?? 'score',
       animeCustomLists: _lists(listOptions?['animeList']),
       mangaCustomLists: _lists(listOptions?['mangaList']),
+      animeAdvancedScoring: _scoring(listOptions?['animeList']),
+      mangaAdvancedScoring: _scoring(listOptions?['mangaList']),
     );
   }
 
@@ -112,6 +126,8 @@ class AnilistUser implements ServiceUser {
     'rowOrder': rowOrder,
     'animeCustomLists': animeCustomLists,
     'mangaCustomLists': mangaCustomLists,
+    'animeAdvancedScoring': animeAdvancedScoring,
+    'mangaAdvancedScoring': mangaAdvancedScoring,
   };
 
   factory AnilistUser.fromJson(Map<String, dynamic> json) => AnilistUser(
@@ -137,5 +153,9 @@ class AnilistUser implements ServiceUser {
         (json['animeCustomLists'] as List?)?.cast<String>() ?? const [],
     mangaCustomLists:
         (json['mangaCustomLists'] as List?)?.cast<String>() ?? const [],
+    animeAdvancedScoring:
+        (json['animeAdvancedScoring'] as List?)?.cast<String>() ?? const [],
+    mangaAdvancedScoring:
+        (json['mangaAdvancedScoring'] as List?)?.cast<String>() ?? const [],
   );
 }

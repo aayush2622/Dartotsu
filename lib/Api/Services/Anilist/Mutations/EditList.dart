@@ -9,12 +9,14 @@ extension on AnilistMutations {
 mutation (
   \$mediaId: Int, \$progress: Int, \$private: Boolean, \$hidden: Boolean, \$repeat: Int,
   \$notes: String, \$customLists: [String], \$scoreRaw: Int,
-  \$status: MediaListStatus, \$startedAt: FuzzyDateInput, \$completedAt: FuzzyDateInput
+  \$status: MediaListStatus, \$startedAt: FuzzyDateInput, \$completedAt: FuzzyDateInput,
+  \$advancedScores: [Float]
 ) {
   SaveMediaListEntry(
     mediaId: \$mediaId, progress: \$progress, repeat: \$repeat, notes: \$notes,
     private: \$private, hiddenFromStatusLists: \$hidden, scoreRaw: \$scoreRaw, status: \$status,
-    startedAt: \$startedAt, completedAt: \$completedAt, customLists: \$customLists
+    startedAt: \$startedAt, completedAt: \$completedAt, customLists: \$customLists,
+    advancedScores: \$advancedScores
   ) {
     id status progress
   }
@@ -33,9 +35,12 @@ mutation (
       'customLists': ?customList,
       if (start?.year != null) 'startedAt': _fuzzy(start!),
       if (completed?.year != null) 'completedAt': _fuzzy(completed!),
+      if (media.advancedScoresEdited)
+        'advancedScores': [...?media.advancedScores?.values],
     };
 
     await client.query(query, variables: variables, showErrors: true);
+    media.advancedScoresEdited = false;
     _signalRefresh();
   }
 }

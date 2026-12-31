@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../../../../Core/Services/ScoreFormat.dart';
 import '../../../../Core/Services/MediaService.dart';
 import '../../../../Core/Services/Model/Media.dart';
 import '../../../../Screen/Detail/Components/DetailRelated.dart';
@@ -221,6 +222,22 @@ class AnilistListEditorView extends ListEditorScreenView {
           name: false,
       if (media is AnilistMedia) ...media.inCustomListsOf,
     };
+  }
+
+  @override
+  Map<String, double> advancedScores(Media media) {
+    final user = anilistAuth.user.value;
+    if (user is! AnilistUser) return const {};
+    if (!const {
+      ScoreFormat.point100,
+      ScoreFormat.point10Decimal,
+    }.contains(user.scoreFormat)) {
+      return const {};
+    }
+    final names = media.isAnime
+        ? user.animeAdvancedScoring
+        : user.mangaAdvancedScoring;
+    return {for (final name in names) name: media.advancedScores?[name] ?? 0};
   }
 }
 

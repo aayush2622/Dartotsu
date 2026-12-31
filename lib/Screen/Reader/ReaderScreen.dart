@@ -137,11 +137,30 @@ class _ReaderScreenState extends State<ReaderScreen>
                     ),
                   ),
                 ),
+              if (settings.tintStrength > 0)
+                Positioned.fill(
+                  key: const ValueKey('reader-tint'),
+                  child: IgnorePointer(
+                    child: ColoredBox(
+                      color: Color(0xFF000000 | settings.tint)
+                          .withValues(alpha: settings.tintStrength / 100),
+                    ),
+                  ),
+                ),
               if (!state.loading.value && settings.pageNumber)
                 Watch(
                   key: const ValueKey('reader-number'),
                   () => _pageNumber(context),
                 ),
+              Positioned.fill(
+                key: const ValueKey('reader-flash'),
+                child: Watch(() {
+                  final color = state.flash.value;
+                  return color == null
+                      ? const SizedBox.shrink()
+                      : IgnorePointer(child: ColoredBox(color: color));
+                }),
+              ),
               Positioned.fill(
                 key: const ValueKey('reader-controls'),
                 child: ReaderControls(state: state),
@@ -166,6 +185,13 @@ class _ReaderScreenState extends State<ReaderScreen>
     final scoped = ReaderCropScope(
       enabled: settings.cropBorders,
       quality: settings.filterQuality,
+      wide: ReaderWide(
+        mode: settings.widePages,
+        invert: settings.wideInvert,
+        stacked: settings.scrolls,
+        rightFirst: state.rightFirst,
+      ),
+      onShape: state.noteShape,
       onLongPress: settings.longPressSave ? state.openPageSheet : null,
       child: view,
     );

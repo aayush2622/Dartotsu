@@ -1755,6 +1755,68 @@ class AppLocalizationsFil extends AppLocalizations {
       'Palitan ng \"Something private\" ang mga pangalan ng anime at manga (pati cover at link).';
 
   @override
+  String get discordHideAdult => 'Hide adult titles';
+
+  @override
+  String get discordHideAdultDesc =>
+      'Show nothing on Discord while you view, watch or read an adult title.';
+
+  @override
+  String get pressBackAgain => 'Press back again to quit';
+
+  @override
+  String get readerWidePages => 'Wide pages';
+
+  @override
+  String get readerWideOff => 'Show as they are';
+
+  @override
+  String get readerWideSplit => 'Split in two';
+
+  @override
+  String get readerWideRotate => 'Rotate to fit';
+
+  @override
+  String get readerWideInvert => 'Other way round';
+
+  @override
+  String get readerWideInvertDesc =>
+      'Read the other half first, or rotate the other way';
+
+  @override
+  String get readerTint => 'Custom color filter';
+
+  @override
+  String get readerTintStrength => 'Filter strength';
+
+  @override
+  String get readerTintStrengthDesc => '0 turns the filter off';
+
+  @override
+  String get readerFlash => 'Flash on page change';
+
+  @override
+  String get readerFlashDesc => 'Helps e-ink screens clear ghosting';
+
+  @override
+  String get readerFlashDuration => 'Flash length';
+
+  @override
+  String get readerFlashEvery => 'Flash every few pages';
+
+  @override
+  String get readerFlashColor => 'Flash color';
+
+  @override
+  String get readerFlashBlack => 'Black';
+
+  @override
+  String get readerFlashWhite => 'White';
+
+  @override
+  String get readerFlashBoth => 'White, then black';
+
+  @override
   String get listSearchHint => 'Hanapin sa listahang ito';
 
   @override
@@ -9378,4 +9440,22 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get shortcutReaderLastPage => 'Last page';
+
+  @override
+  String get cardSpacing => 'Card spacing';
+
+  @override
+  String get anilistNewRecommendations => 'New titles only in Recommended';
+
+  @override
+  String get anilistNewRecommendationsDesc =>
+      'Hide titles already on your AniList from the recommended row';
+
+  @override
+  String get advancedScores => 'Advanced scores';
+
+  @override
+  String downloadSizeEstimate(String size) {
+    return 'About $size';
+  }
 }

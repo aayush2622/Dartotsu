@@ -122,7 +122,7 @@ class PlayerSettings {
   set subtitleBottomPadding(int v) => _v['subtitleBottomPadding'] = v;
   int get subtitleWeight => _get('subtitleWeight', 5);
   set subtitleWeight(int v) => _v['subtitleWeight'] = v;
-  bool get useLibass => _get('useLibass', false);
+  bool get useLibass => _get('useLibass', true);
   set useLibass(bool v) => _v['useLibass'] = v;
 
   String get decoder => _get(

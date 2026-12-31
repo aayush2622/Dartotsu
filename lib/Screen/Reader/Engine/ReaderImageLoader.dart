@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
+import 'dart:ui';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dartotsu_extension_bridge/dartotsu_extension_bridge.dart';
@@ -92,6 +93,26 @@ class ReaderImageLoader {
       await manager.downloadFile(page.url, authHeaders: page.headers);
     } catch (e, st) {
       logError('ReaderImageLoader', e, st);
+    }
+  }
+
+  /// The page's size in pixels, read from its header.
+  static Future<Size?> sizeOf(PageUrl page) async {
+    try {
+      final file = await fileFor(page);
+      if (file == null) return null;
+      final buffer = await ImmutableBuffer.fromFilePath(file.path);
+      try {
+        final info = await ImageDescriptor.encoded(buffer);
+        final size = Size(info.width.toDouble(), info.height.toDouble());
+        info.dispose();
+        return size;
+      } finally {
+        buffer.dispose();
+      }
+    } catch (e, st) {
+      logError('ReaderImageLoader', e, st);
+      return null;
     }
   }
 

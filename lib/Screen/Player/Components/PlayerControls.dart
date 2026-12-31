@@ -118,8 +118,10 @@ class PlayerControls extends StatelessWidget {
     VoidCallback onTap, {
     double size = 24,
     String? tooltip,
+    VoidCallback? onLongPress,
   }) => IconButton(
     onPressed: onTap,
+    onLongPress: onLongPress,
     tooltip: tooltip,
     iconSize: size,
     color: Colors.white,
@@ -275,8 +277,13 @@ class PlayerControls extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (state.hasPrevious)
-            _icon(Icons.skip_previous_rounded, state.openPrevious, size: 44)
+          if (state.hasPrevious || state.hasChapters)
+            _icon(
+              Icons.skip_previous_rounded,
+              state.openPrevious,
+              size: 44,
+              onLongPress: () => state.seekChapter(-1),
+            )
           else
             const SizedBox(width: 56),
           const SizedBox(width: 28),
@@ -297,8 +304,13 @@ class PlayerControls extends StatelessWidget {
                   ),
           ),
           const SizedBox(width: 28),
-          if (state.hasNext)
-            _icon(Icons.skip_next_rounded, state.openNext, size: 44)
+          if (state.hasNext || state.hasChapters)
+            _icon(
+              Icons.skip_next_rounded,
+              state.openNext,
+              size: 44,
+              onLongPress: () => state.seekChapter(1),
+            )
           else
             const SizedBox(width: 56),
         ],

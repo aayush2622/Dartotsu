@@ -41,6 +41,12 @@ class Media {
   bool isListPrivate;
   @JsonKey(includeFromJson: false, includeToJson: false)
   bool? hiddenFromStatusLists;
+
+  /// Score per category in the account's score format, in category order.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  Map<String, double>? advancedScores;
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  bool advancedScoresEdited = false;
   String? notes;
   int? userProgress;
   int? userVolume;
@@ -206,6 +212,7 @@ extension M on Pages {
         userPreferredName: e.title ?? '',
         shareLink: e.url!,
         minimal: true,
+        isAdult: source?.isNsfw ?? false,
         anime: isAnime ? Anime() : null,
         manga: isAnime ? null : Manga(),
         sourceData: source,

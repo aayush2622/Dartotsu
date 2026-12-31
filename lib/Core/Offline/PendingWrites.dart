@@ -97,8 +97,15 @@ class PendingWrites extends AppController {
     'items': [for (final e in entries) e.toJson()],
   });
 
-  Map<String, Object?> _snapshot(Media media) =>
-      Map<String, Object?>.from(jsonDecode(jsonEncode(media.toJson())) as Map);
+  Map<String, Object?> _snapshot(Media media) => {
+    ...Map<String, Object?>.from(jsonDecode(jsonEncode(media.toJson())) as Map),
+    if (media.advancedScoresEdited) 'advancedScores': media.advancedScores,
+  };
+
+  Map<String, double>? _advanced(PendingWrite write) =>
+      (write.media['advancedScores'] as Map?)?.map(
+        (k, v) => MapEntry('$k', (v as num).toDouble()),
+      );
 
   void record(
     MediaService service,
@@ -157,7 +164,8 @@ class PendingWrites extends AppController {
           ..userProgress = (w.media['userProgress'] as num?)?.toInt()
           ..userScore = (w.media['userScore'] as num?)?.toInt() ?? 0
           ..userRepeat = (w.media['userRepeat'] as num?)?.toInt() ?? 0
-          ..notes = w.media['notes'] as String?;
+          ..notes = w.media['notes'] as String?
+          ..advancedScores = _advanced(w) ?? media.advancedScores;
     }
   }
 
@@ -213,7 +221,10 @@ class PendingWrites extends AppController {
     Mutations api,
     PendingWrite write,
   ) async {
-    final media = Media.fromJson(Map<String, dynamic>.from(write.media));
+    final advanced = _advanced(write);
+    final media = Media.fromJson(Map<String, dynamic>.from(write.media))
+      ..advancedScores = advanced
+      ..advancedScoresEdited = advanced != null;
     switch (write.kind) {
       case PendingKind.delete:
         await api.deleteFromList(media);

@@ -49,7 +49,7 @@ String _queryMediaDetails(Media media) =>
     '''
 {
   Media(id: ${media.id}) {
-    id idMal favourites popularity meanScore episodes chapters duration status
+    id idMal isAdult favourites popularity meanScore episodes chapters duration status
     isFavourite siteUrl source countryOfOrigin format season seasonYear
     bannerImage genres synonyms description(asHtml: true)
     coverImage { large extraLarge }
@@ -64,7 +64,7 @@ String _queryMediaDetails(Media media) =>
     externalLinks { site url language }
     mediaListEntry {
       id status score(format: POINT_100) progress private notes repeat
-      hiddenFromStatusLists updatedAt
+      hiddenFromStatusLists updatedAt advancedScores
       startedAt { year month day }
       completedAt { year month day }
       customLists

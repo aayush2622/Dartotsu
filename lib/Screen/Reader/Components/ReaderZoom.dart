@@ -10,6 +10,7 @@ import 'ReaderPinch.dart';
 
 class ReaderZoom extends StatefulWidget {
   final PageUrl page;
+  final int? half;
   final String scale;
   final bool doubleTap;
   final ValueChanged<bool> onZoom;
@@ -19,6 +20,7 @@ class ReaderZoom extends StatefulWidget {
   const ReaderZoom({
     super.key,
     required this.page,
+    this.half,
     required this.scale,
     required this.doubleTap,
     required this.onZoom,
@@ -219,7 +221,12 @@ class _ReaderZoomState extends State<ReaderZoom>
     if (scale == 'width') {
       return _pinch(
         Axis.vertical,
-        ReaderImage(page: widget.page, fit: BoxFit.fitWidth, width: size.width),
+        ReaderImage(
+          page: widget.page,
+          half: widget.half,
+          fit: BoxFit.fitWidth,
+          width: size.width,
+        ),
       );
     }
     if (scale == 'height') {
@@ -227,6 +234,7 @@ class _ReaderZoomState extends State<ReaderZoom>
         Axis.horizontal,
         ReaderImage(
           page: widget.page,
+          half: widget.half,
           fit: BoxFit.fitHeight,
           height: size.height,
         ),
@@ -235,6 +243,7 @@ class _ReaderZoomState extends State<ReaderZoom>
     _original = scale == 'original';
     final image = ReaderImage(
       page: widget.page,
+      half: widget.half,
       fit: _original ? BoxFit.none : BoxFit.contain,
       width: double.infinity,
       height: double.infinity,

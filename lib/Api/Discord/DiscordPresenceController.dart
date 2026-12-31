@@ -76,6 +76,7 @@ class DiscordPresenceController extends AppController
       PrefName.discordButtons.rx,
       PrefName.discordTimer.rx,
       PrefName.discordHideTitles.rx,
+      PrefName.discordHideAdult.rx,
       PrefName.discordActivity.rx,
       PrefName.discordLive.rx,
       PrefName.discordNameMode.rx,
@@ -214,7 +215,7 @@ class DiscordPresenceController extends AppController
     if (_hidden || _held || _stack.isEmpty) return null;
     final style = PresenceStyle.fromPrefs();
     final shown = current;
-    if (shown == null || !style.shows(shown.kind)) return null;
+    if (shown == null || !style.allows(shown)) return null;
     return shown.styled(style);
   }
 

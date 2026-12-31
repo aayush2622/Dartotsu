@@ -92,6 +92,17 @@ class AnilistSettingsView extends SettingsScreenView {
           findBuilt<RefreshController>()?.all();
         },
       ),
+      Setting.switchType(
+        name: getString.anilistNewRecommendations,
+        description: getString.anilistNewRecommendationsDesc,
+        icon: Icons.auto_awesome_rounded,
+        isVisible: auth.isLoggedIn && !AnilistPref.excludeList.rx.value,
+        isChecked: AnilistPref.newRecommendations.rx.value,
+        onSwitchChange: (v) {
+          AnilistPref.newRecommendations.rx.value = v;
+          findBuilt<RefreshController>()?.all();
+        },
+      ),
       Setting.header(getString.sectionPrivacy),
       Setting.switchType(
         name: getString.hidePrivateEntries,

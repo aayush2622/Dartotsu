@@ -110,9 +110,14 @@ class NovelState extends ScreenState {
 
   String get title => unitTitle(unit, false);
 
-  bool get hasNext => nextUnitIndex(units, index.value) < units.length;
+  late final Set<String> _hidden = record.watch.hiddenScanlators.toSet();
 
-  bool get hasPrevious => index.value > 0;
+  int? _neighbour(bool forward) =>
+      neighbourUnitIndex(units, index.value, forward: forward, hidden: _hidden);
+
+  bool get hasNext => _neighbour(true) != null;
+
+  bool get hasPrevious => _neighbour(false) != null;
 
   @override
   void onInit() {
@@ -461,9 +466,15 @@ class NovelState extends ScreenState {
     unawaited(_open(target));
   }
 
-  void next() => openChapter(nextUnitIndex(units, index.value));
+  void next() {
+    final target = _neighbour(true);
+    if (target != null) openChapter(target);
+  }
 
-  void previous() => openChapter(index.value - 1);
+  void previous() {
+    final target = _neighbour(false);
+    if (target != null) openChapter(target);
+  }
 
   void _onScroll() {
     if (!scroll.hasClients || _restoring) return;

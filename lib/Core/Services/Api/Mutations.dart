@@ -32,6 +32,7 @@ void clearListEntry(Media media) {
   media.userProgress = null;
   media.userVolume = null;
   media.userScore = null;
+  media.advancedScores = null;
   media.userRepeat = 0;
   media.userUpdatedAt = null;
   media.userAddedAt = null;

@@ -26,7 +26,11 @@ class ListEditorSession {
     required this.view,
     required this.mutations,
     required this.onSaved,
-  }) : draft = ListEditorDraft(media, customLists: view.customLists(media));
+  }) : draft = ListEditorDraft(
+         media,
+         customLists: view.customLists(media),
+         advancedScores: view.advancedScores(media),
+       );
 
   final ListEditorDraft draft;
 

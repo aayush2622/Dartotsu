@@ -7,7 +7,8 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart' show BuildContext, GlobalKey;
+import 'package:flutter/widgets.dart'
+    show BuildContext, GlobalKey, WidgetsBinding;
 
 import 'package:dartotsu_extension_bridge/dartotsu_extension_bridge.dart';
 import 'package:flutter/services.dart';
@@ -58,6 +59,12 @@ class ReaderState extends ScreenState {
   final perTitle = false.live;
 
   Future<void> Function(int index)? jumper;
+  void Function(int index)? snapper;
+  final flash = Live<Color?>(null);
+  int _flashes = 0;
+  int _flashRun = 0;
+  final _wide = <String>{};
+  final _measured = <String>{};
   Future<void> Function(double fraction)? scroller;
   void Function(double pixels)? nudger;
   final autoScrolling = false.live;
@@ -81,6 +88,8 @@ class ReaderState extends ScreenState {
   bool _closed = false;
 
   MediaRecord get record => MediaRecords.of(request.service, request.media);
+
+  late final Set<String> _hidden = record.watch.hiddenScanlators.toSet();
 
   List<WatchUnit> get units => request.units;
 
@@ -319,8 +328,8 @@ class ReaderState extends ScreenState {
       );
 
   void _warm(int around) {
-    for (final n in [_nextOf(around), around - 1]) {
-      if (n < 0 || n >= units.length) continue;
+    for (final n in [_nextOf(around), _previousOf(around)]) {
+      if (n == null || n >= units.length) continue;
       if (_isLocal(n) != _isLocal(around)) continue;
       final key = unitKey(units[n]);
       if (!_warmed.add(key)) continue;
@@ -440,13 +449,21 @@ class ReaderState extends ScreenState {
 
   void openNextChapter() => openChapter(_nextOf(chapter));
 
-  void openPreviousChapter() => openChapter(chapter - 1);
+  void openPreviousChapter() {
+    final previous = _previousOf(chapter);
+    if (previous != null) openChapter(previous);
+  }
 
   bool get hasNextChapter => _nextOf(chapter) < units.length;
 
-  bool get hasPreviousChapter => chapter > 0;
+  bool get hasPreviousChapter => _previousOf(chapter) != null;
 
-  int _nextOf(int chapter) => nextUnitIndex(units, chapter);
+  int _nextOf(int chapter) =>
+      neighbourUnitIndex(units, chapter, forward: true, hidden: _hidden) ??
+      units.length;
+
+  int? _previousOf(int chapter) =>
+      neighbourUnitIndex(units, chapter, forward: false, hidden: _hidden);
 
   void _rebuild() {
     items.value = buildReaderItems(
@@ -455,6 +472,9 @@ class ReaderState extends ScreenState {
       spreads: spreads.value && !settings.scrolls,
       startGap: !settings.scrolls,
       nextOf: _nextOf,
+      previousOf: _previousOf,
+      wide: _splitsPages ? _wide : const {},
+      firstHalf: rightFirst ? 1 : 0,
     );
   }
 
@@ -487,6 +507,7 @@ class ReaderState extends ScreenState {
 
   void onVisible(int index) {
     if (index < 0 || index >= items.length) return;
+    if (index != current.value) _flashScreen();
     current.value = index;
     final it = items[index];
     if (it is ReaderGap) {
@@ -568,18 +589,104 @@ class ReaderState extends ScreenState {
     return segments.any((s) => s.chapter == next);
   }
 
+  bool get rightFirst =>
+      (settings.scrolls || settings.effectiveMode == 'rtl') !=
+      settings.wideInvert;
+
+  bool get _splitsPages =>
+      settings.widePages == 'split' && !settings.scrolls && !spreads.value;
+
+  void noteShape(String url, bool wide) {
+    if (!wide || _closed || !_wide.add(url) || !_splitsPages) return;
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        if (_closed) return;
+        final was = item;
+        _rebuild();
+        final at = _find(was);
+        if (at == current.value) return;
+        current.value = at;
+        // In the same frame as the new list, so no other page is ever drawn.
+        snapper?.call(at);
+      })
+      ..ensureVisualUpdate();
+  }
+
+  /// Where [was] is now that the list of items has been rebuilt.
+  int _find(ReaderItem? was) {
+    switch (was) {
+      case ReaderPage p:
+        final first = _locate(p.chapter, p.page);
+        final next = first + 1 < items.length ? items[first + 1] : null;
+        return p.half != null &&
+                next is ReaderPage &&
+                next.page == p.page &&
+                next.chapter == p.chapter &&
+                next.half == p.half
+            ? first + 1
+            : first;
+      case ReaderSpread s:
+        return _locate(s.first.chapter, s.first.page);
+      case ReaderGap g:
+        final at = items.indexWhere(
+          (i) =>
+              i is ReaderGap &&
+              i.chapter == g.chapter &&
+              i.atStart == g.atStart,
+        );
+        return at < 0 ? 0 : at;
+      case null:
+        return 0;
+    }
+  }
+
+  Future<void> _measure(PageUrl page) async {
+    if (!_measured.add(page.url)) return;
+    final size = await ReaderImageLoader.sizeOf(page);
+    if (size == null) {
+      _measured.remove(page.url);
+    } else {
+      noteShape(page.url, size.width > size.height);
+    }
+  }
+
+  void _flashScreen() {
+    if (!settings.flash || ++_flashes % settings.flashEvery != 0) return;
+    final run = ++_flashRun;
+    final time = Duration(milliseconds: settings.flashDuration);
+    final both = settings.flashColor == 'both';
+    const black = Color(0xFF000000);
+    flash.value = settings.flashColor == 'black'
+        ? black
+        : const Color(0xFFFFFFFF);
+    unawaited(() async {
+      await Future<void>.delayed(time);
+      if (both && run == _flashRun && !_closed) {
+        flash.value = black;
+        await Future<void>.delayed(time);
+      }
+      if (run == _flashRun && !_closed) flash.value = null;
+    }());
+  }
+
   void _precache(int chapterIndex, int from) {
     ReaderSegment? segment;
     for (final s in segments) {
       if (s.chapter == chapterIndex) segment = s;
     }
     if (segment == null) return;
+    final splits = _splitsPages;
+    // Pages behind are measured too, so splitting one does not move a swipe.
     for (
-      var i = from;
+      var i = splits ? math.max(0, from - 3) : from;
       i < from + settings.preload && i < segment.pages.length;
       i++
     ) {
-      unawaited(ReaderImageLoader.prefetch(segment.pages[i]));
+      final page = segment.pages[i];
+      unawaited(
+        ReaderImageLoader.prefetch(page)
+            .then((_) => splits ? _measure(page) : null),
+      );
     }
   }
 
@@ -691,6 +798,8 @@ class ReaderState extends ScreenState {
 
   void updateSettings(void Function(ReaderSettings s) change) {
     final before = (settings.mode, settings.effectiveMode);
+    final wideBefore = (settings.widePages, settings.wideInvert);
+    final was = item;
     change(settings);
     if (perTitle.value) {
       record.reader = settings.diff(_baseSettings);
@@ -703,7 +812,15 @@ class ReaderState extends ScreenState {
     settingsVersion.value++;
     if (settings.scrolls) spreads.value = false;
     _rebuild();
-    if ((settings.mode, settings.effectiveMode) != before) generation.value++;
+    final at = _find(was);
+    final moved = at != current.value;
+    current.value = at;
+    if (moved ||
+        (settings.mode, settings.effectiveMode) != before ||
+        (settings.widePages, settings.wideInvert) != wideBefore) {
+      generation.value++;
+    }
+    if (_splitsPages) _precache(chapter, page);
     if (autoScrolling.value && !autoPaused.value) {
       setAutoScroll(true, hide: false);
     }
@@ -812,23 +929,24 @@ class ReaderState extends ScreenState {
     if (segments.isEmpty || !settings.autoNext || !settings.scrolls) return;
     if (loadingPrevious.value) return;
     final first = segments.first.chapter;
-    if (first <= 0 || _failedPrevious.contains(first - 1)) return;
-    if (_isLocal(first - 1) != _isLocal(first)) return;
+    final previous = _previousOf(first);
+    if (previous == null || _failedPrevious.contains(previous)) return;
+    if (_isLocal(previous) != _isLocal(first)) return;
     loadingPrevious.value = true;
     unawaited(() async {
       try {
-        final pages = await _fetch(first - 1);
+        final pages = await _fetch(previous);
         if (_closed || segments.isEmpty || segments.first.chapter != first) {
           return;
         }
         final before = items.length;
         final at = current.value;
-        segments.value = [ReaderSegment(first - 1, pages), ...segments];
+        segments.value = [ReaderSegment(previous, pages), ...segments];
         _rebuild();
         current.value = at + items.length - before;
-        _precache(first - 1, math.max(0, pages.length - settings.preload));
+        _precache(previous, math.max(0, pages.length - settings.preload));
       } catch (e) {
-        _failedPrevious.add(first - 1);
+        _failedPrevious.add(previous);
         logger(
           'Reader previous chapter failed: $e',
           logLevel: LogLevel.error,
@@ -842,9 +960,8 @@ class ReaderState extends ScreenState {
 
   void pullPrevious() {
     if (segments.isEmpty || !settings.scrolls) return;
-    final first = segments.first.chapter;
-    if (first <= 0) return;
-    openChapter(first - 1, atEnd: true);
+    final previous = _previousOf(segments.first.chapter);
+    if (previous != null) openChapter(previous, atEnd: true);
   }
 
   void pullNext() {

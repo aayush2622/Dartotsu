@@ -61,16 +61,32 @@ class WatchUnit {
   bool isWatched(int progress) => value <= progress;
 }
 
-int nextUnitIndex(List<WatchUnit> units, int from) {
-  if (from < 0 || from >= units.length) return units.length;
+/// The upload to open after [from], or before it, and null at either end. Every
+/// upload of one number is the same chapter, [hidden] groups are passed over and
+/// the current group is kept when it has the chapter.
+int? neighbourUnitIndex(
+  List<WatchUnit> units,
+  int from, {
+  required bool forward,
+  Set<String> hidden = const {},
+}) {
+  if (from < 0 || from >= units.length) return null;
   final current = units[from];
-  var i = from + 1;
-  while (i < units.length &&
-      units[i].value == current.value &&
-      units[i].scanlator != current.scanlator) {
-    i++;
+  bool shown(int i) =>
+      units[i].value != current.value && !hidden.contains(units[i].scanlator);
+  final step = forward ? 1 : -1;
+  var nearest = from + step;
+  while (nearest >= 0 && nearest < units.length && !shown(nearest)) {
+    nearest += step;
   }
-  return i;
+  if (nearest < 0 || nearest >= units.length) return null;
+  int? first;
+  for (var i = 0; i < units.length; i++) {
+    if (units[i].value != units[nearest].value || !shown(i)) continue;
+    if (units[i].scanlator == current.scanlator) return i;
+    first ??= i;
+  }
+  return first;
 }
 
 List<WatchUnit> withoutDuplicateChapters(List<WatchUnit> units) {

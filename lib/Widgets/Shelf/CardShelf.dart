@@ -73,7 +73,7 @@ class _CardShelfState extends State<CardShelf> {
 
   double get _railH => _style.itemHeightFor(context);
 
-  double get _gap => Dimens.cardGap;
+  double get _gap => _style.gap;
 
   static const _pop = 4.0;
 

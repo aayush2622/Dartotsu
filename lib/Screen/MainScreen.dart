@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 import '../Core/Services/MediaServiceController.dart';
@@ -82,7 +84,7 @@ class MainScreenState extends BaseScreen<MainScreen>
       );
     });
 
-    return Stack(
+    final shell = Stack(
       children: [
         Row(
           children: [
@@ -93,6 +95,15 @@ class MainScreenState extends BaseScreen<MainScreen>
         ),
         if (context.isPhone) _navbar(shellLaneKey),
       ],
+    );
+    return Watch(
+      () => PopScope(
+        canPop: !Platform.isAndroid || state.mayLeave.value,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) state.askBeforeLeaving();
+        },
+        child: shell,
+      ),
     );
   }
 }

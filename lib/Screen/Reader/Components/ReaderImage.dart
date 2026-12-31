@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:dartotsu_extension_bridge/dartotsu_extension_bridge.dart';
 import 'package:dartotsu_image_rust/dartotsu_image_rust.dart';
@@ -14,18 +15,58 @@ import '../../../Utils/Extensions/ContextExtensions.dart';
 import '../../../Utils/Functions/NavigateToScreen.dart';
 import '../../Webview/WebView.dart';
 
+class ReaderWide {
+  /// `off`, `split` or `rotate`.
+  final String mode;
+  final bool invert;
+
+  /// Scrolling modes stack the two halves of a split page.
+  final bool stacked;
+  final bool rightFirst;
+
+  const ReaderWide({
+    this.mode = 'off',
+    this.invert = false,
+    this.stacked = false,
+    this.rightFirst = false,
+  });
+
+  @override
+  bool operator ==(Object other) =>
+      other is ReaderWide &&
+      other.mode == mode &&
+      other.invert == invert &&
+      other.stacked == stacked &&
+      other.rightFirst == rightFirst;
+
+  @override
+  int get hashCode => Object.hash(mode, invert, stacked, rightFirst);
+}
+
+enum _Shape { whole, half, stacked, rotated }
+
 class ReaderCropScope extends InheritedWidget {
   final bool enabled;
   final String quality;
+  final ReaderWide wide;
+  final void Function(String url, bool wide)? onShape;
   final void Function(BuildContext context, PageUrl page)? onLongPress;
 
   const ReaderCropScope({
     super.key,
     required this.enabled,
     this.quality = 'medium',
+    this.wide = const ReaderWide(),
+    this.onShape,
     this.onLongPress,
     required super.child,
   });
+
+  static ReaderCropScope? _find(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ReaderCropScope>();
+
+  static ReaderWide wideOf(BuildContext context) =>
+      _find(context)?.wide ?? const ReaderWide();
 
   static void Function(BuildContext context, PageUrl page)? longPressOf(
     BuildContext context,
@@ -45,6 +86,7 @@ class ReaderCropScope extends InheritedWidget {
   bool updateShouldNotify(ReaderCropScope old) =>
       old.enabled != enabled ||
       old.quality != quality ||
+      old.wide != wide ||
       (old.onLongPress == null) != (onLongPress == null);
 }
 
@@ -57,6 +99,9 @@ class ReaderImage extends StatefulWidget {
   final double placeholderHeight;
   final ValueChanged<Size>? onSize;
 
+  /// The side of a split wide page to show: 0 left, 1 right.
+  final int? half;
+
   const ReaderImage({
     super.key,
     required this.page,
@@ -66,6 +111,7 @@ class ReaderImage extends StatefulWidget {
     this.height,
     this.placeholderHeight = 480,
     this.onSize,
+    this.half,
   });
 
   @override
@@ -81,7 +127,7 @@ class _ReaderImageState extends State<ReaderImage> {
   ImageStreamListener? _cropListener;
   ImageStream? _sizeStream;
   ImageStreamListener? _sizeListener;
-  Size? _natural;
+  final natural = Live<Size?>(null);
   Disposer? _cropWatch;
   bool _shown = false;
   bool _logged = false;
@@ -114,8 +160,9 @@ class _ReaderImageState extends State<ReaderImage> {
 
   void _syncSize() {
     _detachSize();
-    _natural = null;
     if (widget.onSize == null &&
+        widget.half == null &&
+        ReaderCropScope.wideOf(context).mode == 'off' &&
         widget.fit != BoxFit.fitWidth &&
         ReaderImageLoader.aspectProbe == null) {
       return;
@@ -129,7 +176,7 @@ class _ReaderImageState extends State<ReaderImage> {
         _sizeStream = null;
         _sizeListener = null;
       }
-      _natural = Size(
+      natural.value = Size(
         info.image.width.toDouble(),
         info.image.height.toDouble(),
       );
@@ -140,19 +187,47 @@ class _ReaderImageState extends State<ReaderImage> {
     stream.addListener(listener);
   }
 
+  Size _cropped(Size size) {
+    final rect = crop.value?.rect;
+    return rect == null
+        ? size
+        : Size(size.width * rect.width, size.height * rect.height);
+  }
+
+  _Shape _shape(Size? size) {
+    if (size == null) return _Shape.whole;
+    if (widget.half != null) return _Shape.half;
+    final wide = ReaderCropScope.wideOf(context);
+    final shown = _cropped(size);
+    if (shown.width <= shown.height) return _Shape.whole;
+    if (wide.mode == 'split' && wide.stacked) return _Shape.stacked;
+    final screen = MediaQuery.sizeOf(context);
+    if (wide.mode == 'rotate' && screen.height >= screen.width) {
+      return _Shape.rotated;
+    }
+    return _Shape.whole;
+  }
+
   void _emitSize() {
-    final natural = _natural;
-    if (natural == null || !mounted) return;
-    if (natural.width > 0) {
+    final size = natural.value;
+    if (size == null || !mounted) return;
+    if (size.width > 0) {
       ReaderImageLoader.aspectProbe?.call(
         widget.page.url,
-        natural.height / natural.width,
+        size.height / size.width,
       );
     }
-    final rect = crop.value?.rect;
-    final shown = rect == null
-        ? natural
-        : Size(natural.width * rect.width, natural.height * rect.height);
+    final cropped = _cropped(size);
+    context.getInheritedWidgetOfExactType<ReaderCropScope>()?.onShape?.call(
+      widget.page.url,
+      cropped.width > cropped.height,
+    );
+    final shown = switch (_shape(size)) {
+      _Shape.whole => cropped,
+      _Shape.half => Size(cropped.width / 2, cropped.height),
+      _Shape.stacked => Size(cropped.width / 2, cropped.height * 2),
+      _Shape.rotated => Size(cropped.height, cropped.width),
+    };
     if (widget.fit == BoxFit.fitWidth && shown.width > 0) {
       ReaderImageLoader.noteAspect(widget.page.url, shown.height / shown.width);
     }
@@ -160,11 +235,18 @@ class _ReaderImageState extends State<ReaderImage> {
   }
 
   ImageProvider _baseProvider(BuildContext context) {
+    final wide = ReaderCropScope.wideOf(context);
+    // Half a page or a turned page fills the width, so it needs more pixels.
+    final sharper =
+        widget.half != null ||
+        wide.mode == 'rotate' ||
+        (wide.mode == 'split' && wide.stacked);
     final decode = widget.fit == BoxFit.fitWidth
         ? (MediaQuery.sizeOf(context).width *
-                  MediaQuery.devicePixelRatioOf(context))
+                  MediaQuery.devicePixelRatioOf(context) *
+                  (sharper ? 2 : 1))
               .round()
-              .clamp(320, 2400)
+              .clamp(320, sharper ? 4800 : 2400)
         : null;
     final base = ReaderImageLoader.providerFor(widget.page);
     return decode == null
@@ -185,11 +267,18 @@ class _ReaderImageState extends State<ReaderImage> {
       BoxFit.fitHeight => (0, height),
       _ => (width, height),
     };
+    final long = math.max(width, height);
+    final (cutW, cutH) = switch (_shape(natural.value)) {
+      _Shape.whole => (maxW, maxH),
+      _Shape.half => (maxW * 2, maxH * 2),
+      _Shape.stacked => (maxW * 2, 0),
+      _Shape.rotated => (long, long),
+    };
     return DartotsuScaledImage(
       id: widget.page.url,
       loadFile: () => ReaderImageLoader.fileFor(widget.page),
-      maxWidth: maxW,
-      maxHeight: maxH,
+      maxWidth: cutW,
+      maxHeight: cutH,
     );
   }
 
@@ -253,8 +342,11 @@ class _ReaderImageState extends State<ReaderImage> {
       _shown = false;
       _logged = false;
       _refetched = false;
+      natural.value = null;
       _watch();
       _syncCrop();
+      _syncSize();
+    } else if (old.half != widget.half) {
       _syncSize();
     }
   }
@@ -326,13 +418,17 @@ class _ReaderImageState extends State<ReaderImage> {
     final fQuality = _filterQuality(quality);
     final info = crop.value;
     final rect = info?.rect;
+    final size = natural.value;
+    final pixels = info != null ? Size(info.width, info.height) : size;
+    final shape = _shape(size);
+    final cut = rect != null || (shape != _Shape.whole && pixels != null);
     final image = Image(
       key: ValueKey('${widget.page.url}#${attempt.value}'),
       image: provider,
-      fit: rect == null ? widget.fit : BoxFit.fill,
-      alignment: rect == null ? widget.alignment : Alignment.center,
-      width: rect == null ? widget.width : info!.width,
-      height: rect == null ? widget.height : info!.height,
+      fit: cut ? BoxFit.fill : widget.fit,
+      alignment: cut ? Alignment.center : widget.alignment,
+      width: cut ? pixels!.width : widget.width,
+      height: cut ? pixels!.height : widget.height,
       gaplessPlayback: true,
       filterQuality: fQuality,
       frameBuilder: (context, child, frame, sync) {
@@ -355,24 +451,49 @@ class _ReaderImageState extends State<ReaderImage> {
         return _box(_failure(context, downloadError ?? '$error'));
       },
     );
-    if (rect == null) return _press(image);
-    final wf = rect.width;
-    final hf = rect.height;
+    if (!cut) return _press(image);
+    final base = rect ?? const Rect.fromLTWH(0, 0, 1, 1);
+    Widget half(int side) => _part(
+      Rect.fromLTWH(
+        base.left + side * base.width / 2,
+        base.top,
+        base.width / 2,
+        base.height,
+      ),
+      image,
+    );
+    final wide = ReaderCropScope.wideOf(context);
+    final first = wide.rightFirst ? 1 : 0;
+    final content = switch (shape) {
+      _Shape.whole => _part(base, image),
+      _Shape.half => half(widget.half!),
+      _Shape.stacked => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [half(first), half(1 - first)],
+      ),
+      _Shape.rotated => RotatedBox(
+        quarterTurns: wide.invert ? 3 : 1,
+        child: _part(base, image),
+      ),
+    };
     return _press(
-      FittedBox(
-        fit: widget.fit,
-        alignment: widget.alignment,
-        child: ClipRect(
-          child: Align(
-            alignment: Alignment(
-              wf >= 1 ? 0 : -1 + 2 * rect.left / (1 - wf),
-              hf >= 1 ? 0 : -1 + 2 * rect.top / (1 - hf),
-            ),
-            widthFactor: wf,
-            heightFactor: hf,
-            child: image,
-          ),
+      FittedBox(fit: widget.fit, alignment: widget.alignment, child: content),
+    );
+  }
+
+  /// The [area] of the page, in fractions of its width and height.
+  Widget _part(Rect area, Widget image) {
+    final wf = area.width;
+    final hf = area.height;
+    return ClipRect(
+      child: Align(
+        alignment: Alignment(
+          wf >= 1 ? 0 : -1 + 2 * area.left / (1 - wf),
+          hf >= 1 ? 0 : -1 + 2 * area.top / (1 - hf),
         ),
+        widthFactor: wf,
+        heightFactor: hf,
+        child: image,
       ),
     );
   }

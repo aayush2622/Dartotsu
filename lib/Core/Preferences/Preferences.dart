@@ -222,6 +222,11 @@ class PrefName {
     false,
     PrefLocation.COMMON,
   );
+  static const discordHideAdult = Pref(
+    'discordHideAdult',
+    false,
+    PrefLocation.COMMON,
+  );
   static const discordActivity = Pref(
     'discordActivity',
     'auto',

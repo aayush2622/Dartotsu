@@ -10,6 +10,7 @@ import '../../../Core/ThemeManager/LanguageSwitcher.dart';
 class AnilistException implements Exception {
   final String message;
   AnilistException(this.message);
+  bool get tooComplex => message.contains('query complexity');
   @override
   String toString() => message;
 }

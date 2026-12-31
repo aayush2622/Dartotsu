@@ -29,15 +29,20 @@ class HomeHeader extends StatelessWidget {
 
   MediaServiceController get _controller => find();
 
-  void _step(int by) {
+  MediaService? _target(int by) {
     final current = _controller.currentService.peek;
     final cycle = [
       for (final s in _controller.shown)
         if (s.id == current.id || s.auth == null || s.auth!.isLoggedIn) s,
     ];
-    if (cycle.length < 2) return;
+    if (cycle.length < 2) return null;
     final at = cycle.indexWhere((s) => s.id == current.id);
-    _controller.switchService(cycle[(at + by) % cycle.length].id);
+    return cycle[(at + by) % cycle.length];
+  }
+
+  void _step(int by) {
+    final next = _target(by);
+    if (next != null) _controller.switchService(next.id);
   }
 
   @override
@@ -139,6 +144,7 @@ class HomeHeader extends StatelessWidget {
                   AvatarSwitcher(
                     id: service.id,
                     onSwitch: _step,
+                    nameOf: (step) => _target(step)?.name,
                     child: HeaderAvatar(
                       url: user?.avatar,
                       badge: user?.unreadNotifications ?? 0,

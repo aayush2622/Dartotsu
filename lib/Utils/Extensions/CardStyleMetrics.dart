@@ -10,12 +10,14 @@ extension CardStyleMetrics on CardStyle {
 
   double get imageHeight => itemWidth * aspect;
 
+  double get gap => Dimens.cardGap * spacing;
+
   SliverGridDelegate posterGrid(BuildContext context) =>
       SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: itemWidth + Dimens.cardGap + 6,
+        maxCrossAxisExtent: itemWidth + gap + 6,
         mainAxisExtent: itemHeightFor(context),
-        crossAxisSpacing: Dimens.cardGap,
-        mainAxisSpacing: Dimens.gap,
+        crossAxisSpacing: gap,
+        mainAxisSpacing: Dimens.gap * spacing,
       );
 
   /// Height a horizontal shelf must reserve for one card in this style.

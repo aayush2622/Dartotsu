@@ -74,103 +74,107 @@ class _CustomBottomDialogState extends State<CustomBottomDialog> {
         ),
         child: Material(
           type: MaterialType.transparency,
-          child: CustomScrollConfig(
-            context,
-            shrinkWrap: true,
-            physics: const ClampingScrollPhysics(),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              const SliverToBoxAdapter(child: SheetHandle()),
-              if (widget.title != null)
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: EdgeInsets.zero,
-                    child: Center(
-                      child: Text(
-                        widget.title!,
-                        textAlign: TextAlign.center,
-                        style: textTheme.titleMedium,
-                      ),
-                    ),
-                  ),
-                ),
-
-              if (widget.viewList.isNotEmpty)
-                SliverList(
-                  delegate: SliverChildListDelegate(
-                    widget.viewList,
-                    addAutomaticKeepAlives: false,
-                    addRepaintBoundaries: false,
-                  ),
-                ),
-              if (widget.checkText != null)
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                    child: Watch(() {
-                      return Row(
-                        children: [
-                          Checkbox(
-                            value: isChecked.value,
-                            activeColor: colorScheme.primary,
-                            onChanged: (value) {
-                              final v = value ?? false;
-                              isChecked.value = v;
-                              widget.checkCallback?.call(v);
-                            },
-                          ),
-                          Expanded(
+              Flexible(
+                child: CustomScrollConfig(
+                  context,
+                  shrinkWrap: true,
+                  physics: const ClampingScrollPhysics(),
+                  children: [
+                    const SliverToBoxAdapter(child: SheetHandle()),
+                    if (widget.title != null)
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: EdgeInsets.zero,
+                          child: Center(
                             child: Text(
-                              widget.checkText!,
-                              style: textTheme.bodyMedium?.copyWith(
-                                fontWeight: FontWeight.bold,
-                              ),
+                              widget.title!,
+                              textAlign: TextAlign.center,
+                              style: textTheme.titleMedium,
                             ),
                           ),
-                        ],
-                      );
-                    }),
-                  ),
-                ),
+                        ),
+                      ),
 
+                    if (widget.viewList.isNotEmpty)
+                      SliverList(
+                        delegate: SliverChildListDelegate(
+                          widget.viewList,
+                          addAutomaticKeepAlives: false,
+                          addRepaintBoundaries: false,
+                        ),
+                      ),
+                    if (widget.checkText != null)
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 24),
+                          child: Watch(() {
+                            return Row(
+                              children: [
+                                Checkbox(
+                                  value: isChecked.value,
+                                  activeColor: colorScheme.primary,
+                                  onChanged: (value) {
+                                    final v = value ?? false;
+                                    isChecked.value = v;
+                                    widget.checkCallback?.call(v);
+                                  },
+                                ),
+                                Expanded(
+                                  child: Text(
+                                    widget.checkText!,
+                                    style: textTheme.bodyMedium?.copyWith(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            );
+                          }),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
               if (widget.negativeText != null || widget.positiveText != null)
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 18.0),
-                    child: Row(
-                      children: [
-                        if (widget.negativeText != null) ...[
-                          Expanded(
-                            child: DpadFocusable(
-                              onSelect: widget.negativeCallback,
-                              child: OutlinedButton(
-                                onPressed: widget.negativeCallback,
-                                style: buttonStyle,
-                                child: Text(
-                                  widget.negativeText!,
-                                  style: textTheme.labelLarge,
-                                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
+                  child: Row(
+                    children: [
+                      if (widget.negativeText != null) ...[
+                        Expanded(
+                          child: DpadFocusable(
+                            onSelect: widget.negativeCallback,
+                            child: OutlinedButton(
+                              onPressed: widget.negativeCallback,
+                              style: buttonStyle,
+                              child: Text(
+                                widget.negativeText!,
+                                style: textTheme.labelLarge,
                               ),
                             ),
                           ),
-                          const SizedBox(width: 18.0),
-                        ],
-                        if (widget.positiveText != null) ...[
-                          Expanded(
-                            child: DpadFocusable(
-                              onSelect: widget.positiveCallback,
-                              child: OutlinedButton(
-                                onPressed: widget.positiveCallback,
-                                style: buttonStyle,
-                                child: Text(
-                                  widget.positiveText!,
-                                  style: textTheme.labelLarge,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
+                        ),
+                        const SizedBox(width: 18.0),
                       ],
-                    ),
+                      if (widget.positiveText != null) ...[
+                        Expanded(
+                          child: DpadFocusable(
+                            onSelect: widget.positiveCallback,
+                            child: OutlinedButton(
+                              onPressed: widget.positiveCallback,
+                              style: buttonStyle,
+                              child: Text(
+                                widget.positiveText!,
+                                style: textTheme.labelLarge,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
             ],
