@@ -10,7 +10,7 @@ extension on AnilistQueries {
     final sections = layout.entries
         .where((e) => e.value && e.key != kHiddenMediaTitle)
         .map((e) => e.key)
-        .where(_isHomeSection)
+        .where((s) => _homeFragments(s, id, plannedSort) != null)
         .toList();
     final sequel = layout[_missingSequelTitle] == true
         ? _missingSequelJob(id)
@@ -20,7 +20,9 @@ extension on AnilistQueries {
     final hidden = <String, Media>{};
 
     SectionJob job(List<String> wanted) => () async {
-      final gql = _homeQuery(wanted, id, plannedSort);
+      final gql = wanted
+          .expand((s) => _homeFragments(s, id, plannedSort)!)
+          .join('\n');
       final chunk = await _parseSections('{$gql}', wanted);
 
       for (final media in chunk.remove(kHiddenMediaTitle) ?? const <Media>[]) {
@@ -76,50 +78,34 @@ String _plannedSort(({String rowOrder, String titleLanguage}) prefs) =>
       _ => 'UPDATED_TIME_DESC',
     };
 
-const _homeSections = {
-  'Continue Watching',
-  'Continue Reading',
-  'Planned Anime',
-  'Planned Manga',
-  'Favourite Anime',
-  'Favourite Manga',
-  'Recommended',
+List<String>? _homeFragments(
+  String section,
+  int userId,
+  String plannedSort,
+) => switch (section) {
+  'Continue Watching' => [
+    'currentAnime: ${_statusList(userId, 'ANIME', 'CURRENT')}',
+    'repeatingAnime: ${_statusList(userId, 'ANIME', 'REPEATING')}',
+  ],
+  'Continue Reading' => [
+    'currentManga: ${_statusList(userId, 'MANGA', 'CURRENT')}',
+    'repeatingManga: ${_statusList(userId, 'MANGA', 'REPEATING')}',
+  ],
+  'Planned Anime' => [
+    'plannedAnime: ${_statusList(userId, 'ANIME', 'PLANNING', sort: plannedSort)}',
+  ],
+  'Planned Manga' => [
+    'plannedManga: ${_statusList(userId, 'MANGA', 'PLANNING', sort: plannedSort)}',
+  ],
+  'Favourite Anime' => ['favoriteAnime: ${_favourites(userId, anime: true)}'],
+  'Favourite Manga' => ['favoriteManga: ${_favourites(userId, anime: false)}'],
+  'Recommended' => [
+    'recommended: ${_recommendationsQuery()}',
+    'recommendedAnime: ${_statusList(userId, 'ANIME', 'PLANNING', sort: 'MEDIA_POPULARITY_DESC')}',
+    'recommendedManga: ${_statusList(userId, 'MANGA', 'PLANNING')}',
+  ],
+  _ => null,
 };
-
-bool _isHomeSection(String section) => _homeSections.contains(section);
-
-// AniList caps query complexity at 500. Status lists are fetched once per
-// media type and filtered locally so the stacked home query stays under it.
-String _homeQuery(List<String> sections, int userId, String plannedSort) {
-  final parts = <String>[];
-  if (sections.contains('Continue Watching') ||
-      sections.contains('Planned Anime')) {
-    parts.add(
-      'animeLists: ${_allStatusLists(userId, 'ANIME', sort: plannedSort)}',
-    );
-  }
-  if (sections.contains('Continue Reading') ||
-      sections.contains('Planned Manga')) {
-    parts.add(
-      'mangaLists: ${_allStatusLists(userId, 'MANGA', sort: plannedSort)}',
-    );
-  }
-  if (sections.contains('Favourite Anime')) {
-    parts.add('favoriteAnime: ${_favourites(userId, anime: true)}');
-  }
-  if (sections.contains('Favourite Manga')) {
-    parts.add('favoriteManga: ${_favourites(userId, anime: false)}');
-  }
-  if (sections.contains('Recommended')) {
-    parts
-      ..add('recommended: ${_recommendationsQuery()}')
-      ..add(
-        "recommendedAnime: ${_statusList(userId, 'ANIME', 'PLANNING', sort: 'MEDIA_POPULARITY_DESC')}",
-      )
-      ..add("recommendedManga: ${_statusList(userId, 'MANGA', 'PLANNING')}");
-  }
-  return parts.join('\n');
-}
 
 Map<String, List<Media>> _parseHome(Map<String, dynamic> args) {
   final data = anilistData(args['body'] as String);
@@ -147,21 +133,21 @@ Map<String, List<Media>> _parseHome(Map<String, dynamic> args) {
     final media = switch (section) {
       'Continue Watching' => _continueMedia(
         data,
-        'animeLists',
+        'currentAnime',
+        'repeatingAnime',
         (args['continueAnime'] as Map).cast<String, int>(),
       ),
       'Continue Reading' => _continueMedia(
         data,
-        'mangaLists',
+        'currentManga',
+        'repeatingManga',
         (args['continueManga'] as Map).cast<String, int>(),
       ),
-      'Planned Anime' => _homeCollectionMedia(
-        data['animeLists'],
-        statuses: const {'PLANNING'},
+      'Planned Anime' => anilistCollectionMedia(
+        data['plannedAnime'] as Map<String, dynamic>?,
       ),
-      'Planned Manga' => _homeCollectionMedia(
-        data['mangaLists'],
-        statuses: const {'PLANNING'},
+      'Planned Manga' => anilistCollectionMedia(
+        data['plannedManga'] as Map<String, dynamic>?,
       ),
       'Favourite Anime' => _favouriteMedia(data['favoriteAnime'], anime: true),
       'Favourite Manga' => _favouriteMedia(data['favoriteManga'], anime: false),
@@ -183,37 +169,21 @@ int _lastModified(Media media, Map<String, int> touched) {
 
 List<Media> _continueMedia(
   Map<String, dynamic> data,
-  String collection,
+  String current,
+  String repeating,
   Map<String, int> touched,
 ) {
   final byId = <String, Media>{};
-  for (final media in _homeCollectionMedia(
-    data[collection],
-    statuses: const {'CURRENT', 'REPEATING'},
-  )) {
+  for (final media in [
+    ...anilistCollectionMedia(data[current] as Map<String, dynamic>?),
+    ...anilistCollectionMedia(data[repeating] as Map<String, dynamic>?),
+  ]) {
     media.cameFromContinue = true;
     byId[media.id] = media;
   }
 
   return byId.values.toList()
     ..sort((a, b) => _lastModified(b, touched) - _lastModified(a, touched));
-}
-
-List<Media> _homeCollectionMedia(Object? collection, {Set<String>? statuses}) {
-  final out = <Media>[];
-  final lists =
-      ((collection as Map<String, dynamic>?)?['lists'] as List?) ?? const [];
-  for (final list in lists.cast<Map<String, dynamic>>()) {
-    if (list['isCustomList'] == true) continue;
-    final entries = ((list['entries'] as List?) ?? const [])
-        .cast<Map<String, dynamic>>();
-    for (final entry in entries) {
-      if (entry['media'] == null) continue;
-      if (statuses != null && !statuses.contains(entry['status'])) continue;
-      out.add(mapAnilistListEntry(entry));
-    }
-  }
-  return out;
 }
 
 List<Media> _favouriteMedia(Object? user, {required bool anime}) {
@@ -259,16 +229,6 @@ List<Media> _recommended(Map<String, dynamic> data, {bool newOnly = false}) {
   return byId.values.toList()
     ..sort((a, b) => (b.meanScore ?? 0).compareTo(a.meanScore ?? 0));
 }
-
-String _allStatusLists(
-  int userId,
-  String type, {
-  String sort = 'UPDATED_TIME_DESC',
-}) =>
-    '''
-MediaListCollection(userId: $userId, type: $type, sort: $sort) {
-    lists { isCustomList entries { progress private score(format: POINT_100) status updatedAt media { $anilistMediaFragment } } }
-  }''';
 
 String _statusList(
   int userId,
