@@ -34,7 +34,9 @@ class ExtensionQueries extends Queries {
     if (detail.description?.isNotEmpty == true) {
       media.description = detail.description;
     }
-    if (detail.cover?.isNotEmpty == true) media.cover = detail.cover;
+    if (detail.cover?.isNotEmpty == true) {
+      media.cover = resolveExtensionUrl(source.baseUrl, detail.cover);
+    }
     if (detail.genre?.isNotEmpty ?? false) media.genres = detail.genre!;
     final units = detail.episodes?.length;
     if (units != null && units > 0) {

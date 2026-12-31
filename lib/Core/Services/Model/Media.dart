@@ -197,10 +197,10 @@ extension M on Pages {
       return Media(
         id: id,
         name: e.title,
-        cover: e.cover,
+        cover: resolveExtensionUrl(source?.baseUrl, e.cover),
         nameRomaji: e.title ?? '',
         userPreferredName: e.title ?? '',
-        shareLink: e.url!,
+        shareLink: resolveExtensionUrl(source?.baseUrl, e.url) ?? '',
         minimal: true,
         anime: isAnime ? Anime() : null,
         manga: isAnime ? null : Manga(),
@@ -219,4 +219,21 @@ String _stableId(String key) {
     hash *= 0x100000001b3;
   }
   return (hash & 0x7fffffffffffffff).toString();
+}
+
+/// Resolves a URL returned by an extension against the source's base URL.
+/// Absolute URLs pass through unchanged; relative ones (e.g. Komga's
+/// `/api/v1/series/...`) are joined to [baseUrl] so covers and links load.
+String? resolveExtensionUrl(String? baseUrl, String? url) {
+  if (url == null || url.isEmpty) return null;
+  final u = Uri.tryParse(url);
+  if (u == null) return null;
+  if (u.hasAuthority && u.host.isNotEmpty) return url;
+  final b = Uri.tryParse(baseUrl ?? '');
+  if (b == null || !b.hasAuthority) return url;
+  var base = b.toString();
+  if (!base.endsWith('/')) base = '$base/';
+  var ref = u.toString();
+  if (!ref.startsWith('/')) ref = '/$ref';
+  return base.replaceFirst(RegExp(r'/+$'), '') + ref;
 }
