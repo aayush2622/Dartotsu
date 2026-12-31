@@ -523,6 +523,7 @@ class PlayerState extends ScreenState {
     );
     PlayerEngine.fallBackToSoftware();
     final at = engine.position.value;
+    settings.defaultAudioDelay = engine.audioDelay.value;
     final old = engine;
     engine = PlayerEngine(settings);
     _bindEngine();
