@@ -65,6 +65,7 @@ class GlassBackground extends StatelessWidget {
                 url: url,
                 fallback: kFallbackGlassBackground,
                 saturation: GlassStyle.backdropSaturation,
+                animated: true,
               ),
       ),
     );

@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:image/image.dart' as img;
 
@@ -16,12 +17,14 @@ class BlurredImage extends StatefulWidget {
   final String url;
   final String? fallback;
   final double saturation;
+  final bool animated;
 
   const BlurredImage({
     super.key,
     required this.url,
     this.fallback,
     this.saturation = 1,
+    this.animated = false,
   });
 
   static final _done = Lru<String, ui.Image>(24);
@@ -53,9 +56,114 @@ class BlurredImage extends StatefulWidget {
     }();
   }
 
+  static final _movies = Lru<String, _Movie>(3);
+  static final _moviesPending = <String, Future<_Movie?>>{};
+  static final _stills = <String>{};
+
+  static Future<_Movie?> _loadMovie(String url, double saturation) {
+    final key = '$saturation|$url';
+    final hit = _movies[key];
+    if (hit != null) return SynchronousFuture(hit);
+    if (_stills.contains(key)) return SynchronousFuture(null);
+    return _moviesPending[key] ??= () async {
+      try {
+        final file = File(url).isAbsolute
+            ? File(url)
+            : await DefaultCacheManager().getSingleFile(url);
+        final shrunk = await _shrinkFrames(await file.readAsBytes());
+        if (shrunk == null) {
+          _stills.add(key);
+          return null;
+        }
+        final raws = await compute(_blurAll, (shrunk.$1, saturation));
+        final images = <ui.Image>[];
+        for (final raw in raws) {
+          images.add(await _decode(raw));
+        }
+        var elapsed = 0;
+        final ends = [for (final delay in shrunk.$2) elapsed += delay];
+        final out = _Movie(images, ends);
+        _movies[key] = out;
+        return out;
+      } catch (e) {
+        logger('Animated blurred image failed: $e');
+        return null;
+      } finally {
+        unawaited(_moviesPending.remove(key));
+      }
+    }();
+  }
+
   @override
   State<BlurredImage> createState() => _BlurredImageState();
 }
+
+class _Movie {
+  final List<ui.Image> frames;
+  final List<int> ends;
+
+  _Movie(this.frames, this.ends);
+
+  int get total => ends.last;
+
+  ui.Image at(int milliseconds) {
+    final t = milliseconds % total;
+    for (var i = 0; i < ends.length; i++) {
+      if (t < ends[i]) return frames[i];
+    }
+    return frames.last;
+  }
+}
+
+const _maxFrames = 96;
+const _minDelay = 40;
+
+Future<(List<_Raw>, List<int>)?> _shrinkFrames(Uint8List bytes) async {
+  final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
+  final descriptor = await ui.ImageDescriptor.encoded(buffer);
+  try {
+    final portrait = descriptor.height > descriptor.width;
+    final codec = await descriptor.instantiateCodec(
+      targetWidth: portrait ? _side : null,
+      targetHeight: portrait ? null : _side,
+    );
+    try {
+      final count = codec.frameCount;
+      if (count < 2) return null;
+      final step = (count / _maxFrames).ceil();
+      final raws = <_Raw>[];
+      final delays = <int>[];
+      for (var i = 0; i < count; i++) {
+        final frame = await codec.getNextFrame();
+        final delay = frame.duration.inMilliseconds < _minDelay
+            ? _minDelay
+            : frame.duration.inMilliseconds;
+        if (i % step == 0) {
+          final data = await frame.image.toByteData();
+          raws.add((
+            frame.image.width,
+            frame.image.height,
+            data!.buffer.asUint8List(),
+          ));
+          delays.add(delay);
+        } else {
+          delays[delays.length - 1] += delay;
+        }
+        frame.image.dispose();
+      }
+      return (raws, delays);
+    } finally {
+      codec.dispose();
+    }
+  } finally {
+    descriptor.dispose();
+    buffer.dispose();
+  }
+}
+
+List<_Raw> _blurAll((List<_Raw>, double) input) => [
+  for (final raw in input.$1) _blur((raw, input.$2)),
+];
 
 typedef _Raw = (int, int, Uint8List);
 
@@ -109,7 +217,9 @@ _Raw _blur((_Raw, double) input) {
   );
 }
 
-class _BlurredImageState extends State<BlurredImage> {
+class _BlurredImageState extends State<BlurredImage>
+    with SingleTickerProviderStateMixin {
+  Ticker? _ticker;
   late final _image = Live<ui.Image?>(
     BlurredImage.peek(widget.url, widget.saturation),
   );
@@ -130,18 +240,45 @@ class _BlurredImageState extends State<BlurredImage> {
     }
   }
 
+  @override
+  void dispose() {
+    _ticker?.dispose();
+    super.dispose();
+  }
+
+  void _stop() {
+    _ticker?.dispose();
+    _ticker = null;
+  }
+
+  void _play(_Movie movie) {
+    _stop();
+    ui.Image? shown;
+    _ticker = createTicker((elapsed) {
+      final frame = movie.at(elapsed.inMilliseconds);
+      if (identical(frame, shown)) return;
+      shown = frame;
+      _image.value = frame;
+    })..start();
+  }
+
   void _start() {
     final run = ++_run;
     final url = widget.url;
     final fallback = widget.fallback;
+    _stop();
     unawaited(() async {
+      var used = url;
       var out = await BlurredImage.load(url, widget.saturation);
       if (out == null && fallback != null && fallback != url) {
+        used = fallback;
         out = await BlurredImage.load(fallback, widget.saturation);
       }
-      if (mounted && run == _run && out != null) {
-        _image.value = out;
-      }
+      if (!mounted || run != _run || out == null) return;
+      _image.value = out;
+      if (!widget.animated || animationsOff) return;
+      final movie = await BlurredImage._loadMovie(used, widget.saturation);
+      if (movie != null && mounted && run == _run) _play(movie);
     }());
   }
 
