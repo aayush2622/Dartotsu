@@ -141,10 +141,15 @@ class ScreenWidgetListState extends ScreenState {
     for (final title in cached.keys) {
       types[title] = sectionTypeOf?.call(title) ?? SectionLayout.shelf;
     }
-    current.value = [
-      for (final e in cached.entries)
-        ScreenWidget.media(e.key, e.value, sectionType: typeFor(e.key)),
-    ];
+    final painted = <ScreenWidget>[];
+    for (final e in cached.entries) {
+      final media = e.value;
+      if (media.isEmpty) continue;
+      painted.add(
+        ScreenWidget.media(e.key, media, sectionType: typeFor(e.key)),
+      );
+    }
+    current.value = painted;
   }
 
   Future<void> pull() async {
@@ -273,15 +278,18 @@ class ScreenWidgetListState extends ScreenState {
   }
 
   void compose(List<ScreenWidget> latest) {
+    final sections = <ScreenWidget>[];
+    for (final title in order) {
+      final media = mediaByTitle[title]!;
+      if (media.isEmpty) continue;
+      sections.add(
+        ScreenWidget.media(title, media, sectionType: typeFor(title)),
+      );
+    }
     current.value = [
       for (final item in latest)
         if (!item.isMedia) item,
-      for (final title in order)
-        ScreenWidget.media(
-          title,
-          mediaByTitle[title]!,
-          sectionType: typeFor(title),
-        ),
+      ...sections,
     ];
   }
 
@@ -369,7 +377,9 @@ class ScreenWidgetListState extends ScreenState {
     try {
       final picked = chips.firstWhere((c) => c.id == id);
       final media = await onChip(picked);
-      if (chip.value == id) chipMedia.value = media;
+      if (chip.value == id) {
+        chipMedia.value = media == null ? null : media;
+      }
     } catch (e, st) {
       logError('ScreenWidgetListState', e, st);
       if (chip.value == id) chipMedia.value = null;

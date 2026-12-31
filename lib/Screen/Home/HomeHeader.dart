@@ -130,6 +130,7 @@ class HomeHeader extends StatelessWidget {
                       ],
                     ),
                   ),
+                  const SizedBox(width: 6),
                   if (service.searchView != null)
                     IconButton(
                       icon: const Icon(Icons.search_rounded),

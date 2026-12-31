@@ -176,7 +176,23 @@ class ResumeStore {
   static const _verifyEvery = Duration(minutes: 15);
 
   static final entries = <ResumeEntry>[].liveList;
-  static final _verified = <String, DateTime>{};
+  static const _verifiedKey = 'resumeVerified';
+  static Map<String, DateTime>? _stamps;
+
+  static Map<String, DateTime> get _verified {
+    final cached = _stamps;
+    if (cached != null) return cached;
+    final raw = PrefManager.getCustomVal<Map>(_verifiedKey);
+    return _stamps = {
+      if (raw != null)
+        for (final e in raw.entries)
+          if (e.value is int)
+            e.key.toString(): DateTime.fromMillisecondsSinceEpoch(
+              e.value as int,
+            ),
+    };
+  }
+
   static bool _loaded = false;
   static final sessionTick = 0.live;
   static String? sessionKey;
@@ -407,13 +423,14 @@ class ResumeStore {
     final queries = service.getQueries;
     if (queries == null || !service.isLoggedIn) return;
     final now = DateTime.now();
+    final stamps = _verified;
     final due = [
       for (final e in visible(service).take(8))
-        if (now.difference(_verified[e.slot] ?? DateTime(2000)) > _verifyEvery)
-          e,
+        if (now.difference(stamps[e.slot] ?? DateTime(2000)) > _verifyEvery) e,
     ];
+    if (due.isEmpty) return;
     for (final entry in due) {
-      _verified[entry.slot] = now;
+      stamps[entry.slot] = now;
       try {
         final fresh = await queries.getMedia(entry.mediaId);
         if (fresh == null) continue;
@@ -422,5 +439,10 @@ class ResumeStore {
         logger('Resume check failed: $e', tag: 'RESUME');
       }
     }
+    PrefManager.setCustomVal<Map>(_verifiedKey, {
+      for (final e in stamps.entries)
+        if (now.difference(e.value) < const Duration(days: 7))
+          e.key: e.value.millisecondsSinceEpoch,
+    });
   }
 }
