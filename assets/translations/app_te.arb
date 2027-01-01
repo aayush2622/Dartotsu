@@ -3433,5 +3433,47 @@
     "shortcutReaderScrollDown": "Scroll down",
     "shortcutReaderScrollUp": "Scroll up",
     "shortcutReaderFirstPage": "First page",
-    "shortcutReaderLastPage": "Last page"
+    "shortcutReaderLastPage": "Last page",
+    "trendzOpening": "Opening themes",
+    "trendzEnding": "Ending themes",
+    "discordHideAdult": "Hide adult titles",
+    "discordHideAdultDesc": "Show nothing on Discord while you view, watch or read an adult title.",
+    "pressBackAgain": "Press back again to quit",
+    "readerWidePages": "Wide pages",
+    "readerWideOff": "Show as they are",
+    "readerWideSplit": "Split in two",
+    "readerWideRotate": "Rotate to fit",
+    "downloadSizeEstimate": "About {size}",
+    "@downloadSizeEstimate": {
+        "placeholders": {
+            "size": {
+                "type": "String"
+            }
+        }
+    },
+    "readerWideInvert": "Other way round",
+    "readerWideInvertDesc": "Read the other half first, or rotate the other way",
+    "readerTint": "Custom color filter",
+    "readerTintStrength": "Filter strength",
+    "readerTintStrengthDesc": "0 turns the filter off",
+    "readerFlash": "Flash on page change",
+    "readerFlashDesc": "Helps e-ink screens clear ghosting",
+    "readerFlashDuration": "Flash length",
+    "readerFlashEvery": "Flash every few pages",
+    "readerFlashColor": "Flash color",
+    "readerFlashBlack": "Black",
+    "readerFlashWhite": "White",
+    "readerFlashBoth": "White, then black",
+    "anilistRateLimited": "AniList rate limit reached. Try again in {seconds} seconds.",
+    "@anilistRateLimited": {
+        "placeholders": {
+            "seconds": {
+                "type": "String"
+            }
+        }
+    },
+    "cardSpacing": "Card spacing",
+    "anilistNewRecommendations": "New titles only in Recommended",
+    "anilistNewRecommendationsDesc": "Hide titles already on your AniList from the recommended row",
+    "advancedScores": "Advanced scores"
 }
