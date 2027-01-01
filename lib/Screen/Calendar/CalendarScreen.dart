@@ -42,7 +42,6 @@ class _CalendarScreenState extends BaseScreen<CalendarScreen>
   @override
   Widget buildContent(BuildContext context) {
     final locale = Localizations.localeOf(context).toString();
-    final days = state.days;
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppScreenBar(
@@ -74,7 +73,27 @@ class _CalendarScreenState extends BaseScreen<CalendarScreen>
       body: Column(
         children: [
           Watch(() {
-            final selected = state.day.value;
+            final off = state.seasonOffset.value;
+            return Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: Dimens.gap,
+                vertical: Dimens.gapXs,
+              ),
+              child: AppChoiceChips<int>(
+                scrollable: true,
+                value: off,
+                onChanged: (v) => state.seasonOffset.value = v,
+                options: [
+                  AppSegment(-1, label: getString.previousSeason),
+                  AppSegment(0, label: getString.thisSeason),
+                  AppSegment(1, label: getString.nextSeason),
+                ],
+              ),
+            );
+          }),
+          Watch(() {
+            final d = state.days;
+            final i = state.day.value.clamp(0, d.isEmpty ? 0 : d.length - 1).toInt();
             return ScrollConfig(
               context,
               child: SingleChildScrollView(
@@ -84,15 +103,15 @@ class _CalendarScreenState extends BaseScreen<CalendarScreen>
                   vertical: Dimens.gapXs,
                 ),
                 child: AppChoiceChips<int>(
-                  value: selected,
+                  value: i,
                   onChanged: (v) => state.day.value = v,
                   options: [
-                    for (var i = 0; i < days.length; i++)
+                    for (var idx = 0; idx < d.length; idx++)
                       AppSegment(
-                        i - 1,
-                        label: i == 1
+                        idx,
+                        label: d[idx] == state.today
                             ? getString.calendarToday
-                            : DateFormat('EEE d', locale).format(days[i]),
+                            : DateFormat('EEE d', locale).format(d[idx]),
                       ),
                   ],
                 ),

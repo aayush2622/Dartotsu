@@ -20,6 +20,7 @@ class CalendarState extends ScreenState {
   final loading = true.live;
   final failed = false.live;
   final day = 0.live;
+  final seasonOffset = 0.live;
   final filter = CalendarFilter.all.live;
   final dubOnly = false.live;
   final dubLoading = false.live;
@@ -34,10 +35,51 @@ class CalendarState extends ScreenState {
   MediaService get service =>
       find<MediaServiceController>().currentService.value;
 
-  DateTime _day(int offset) =>
-      DateTime(today.year, today.month, today.day + offset);
+  /// 0 = winter (Dec–Feb), 1 = spring, 2 = summer, 3 = fall.
+  static int _seasonOf(DateTime t) {
+    final m = t.month;
+    if (m == 12 || m <= 2) return 0;
+    if (m <= 5) return 1;
+    if (m <= 8) return 2;
+    return 3;
+  }
 
-  List<DateTime> get days => [for (var i = -1; i <= 5; i++) _day(i)];
+  static DateTime _seasonStartOf(DateTime t) {
+    final m = t.month, y = t.year;
+    if (m == 12 || m <= 2) return DateTime(m == 12 ? y : y - 1, 12, 1);
+    if (m <= 5) return DateTime(y, 3, 1);
+    if (m <= 8) return DateTime(y, 6, 1);
+    return DateTime(y, 9, 1);
+  }
+
+  DateTime get seasonStart {
+    final cur = _seasonStartOf(today);
+    return DateTime(cur.year, cur.month + seasonOffset.value * 3, 1);
+  }
+
+  DateTime get seasonEnd {
+    final s = seasonStart;
+    var m = s.month + 2;
+    var y = s.year;
+    while (m > 12) {
+      m -= 12;
+      y += 1;
+    }
+    return DateTime(y, m, DateTime(y, m + 1, 0).day);
+  }
+
+  List<DateTime> get days {
+    final loBound = DateTime(today.year, today.month, today.day - 1);
+    final hiBound = DateTime(today.year, today.month, today.day + 5);
+    var lo = seasonStart.isAfter(loBound) ? seasonStart : loBound;
+    var hi = seasonEnd.isBefore(hiBound) ? seasonEnd : hiBound;
+    final out = <DateTime>[];
+    while (!lo.isAfter(hi)) {
+      out.add(dayOf(lo));
+      lo = DateTime(lo.year, lo.month, lo.day + 1);
+    }
+    return out;
+  }
 
   bool get hasBothKinds =>
       entries.any((e) => e.chapter) && entries.any((e) => !e.chapter);
@@ -80,18 +122,30 @@ class CalendarState extends ScreenState {
       e.chapter ? null : dubFeed.value?.latestEpisode(e.media);
 
   List<CalendarEntry> get selectedEntries {
-    final selected = _day(day.value);
+    final d = days;
+    if (d.isEmpty) return const [];
+    final i = day.value.clamp(0, d.length - 1).toInt();
+    final selected = d[i];
     return [
       for (final e in entries)
         if (dayOf(e.airingAt) == selected && _shown(e)) e,
     ];
   }
 
+  void _setDayToToday() {
+    final d = days;
+    final idx = d.indexWhere((x) => x == today);
+    day.value = idx >= 0 ? idx : (d.isEmpty ? 0 : d.length - 1);
+  }
+
   DiscordPresence get presence =>
       DiscordPresence.browsing(getString.calendarTitle);
 
   @override
-  void onInit() => unawaited(load());
+  void onInit() {
+    _setDayToToday();
+    unawaited(load());
+  }
 
   void _show(List<CalendarEntry> list, List<CalendarEntry> extra) {
     entries.value = [...list, ...extra]
